@@ -133,7 +133,7 @@ export interface ChangeEffect {
   effect: string
 }
 
-export interface ConsultationResult {
+export interface RecommendationResult {
   status: ResultStatus
   primary: string[]
   /** The one option the page leads with (null for contradictions and out-of-scope requests). */
@@ -164,7 +164,7 @@ export interface EvaluateResponse {
   questions: Question[]
   pending: string[]
   ignored_answers: string[]
-  result: ConsultationResult | null
+  result: RecommendationResult | null
 }
 
 export interface Category {

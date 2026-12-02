@@ -2,7 +2,7 @@
 
 *Find the algorithm that fits.*
 
-AlgoRhythm is a rule-based expert system that recommends algorithms from requirements the user selects. It works like a consultation with an experienced developer. The system asks the questions that matter and rules out algorithms that cannot work. It then recommends one or more candidates with reasons, alternatives, a certainty level, and a list of what it is still unsure about.
+AlgoRhythm is a rule-based expert system that recommends algorithms from requirements the user selects. It works like asking an experienced developer for advice. The system asks the questions that matter and rules out algorithms that cannot work. It then recommends one or more candidates with reasons, alternatives, a certainty level, and a list of what it is still unsure about.
 
 It was built for the CM3610 Expert Systems assignment: investigate expert-system shells, choose one, build an expert system with a local application context, and demonstrate the essential characteristics of an expert system.
 
@@ -77,7 +77,7 @@ cd frontend && npx playwright test                            # 12 browser smoke
 
 The **Knowledge base** page lists every rule with its salience, sources and review status. The **How it works** page maps each lecture characteristic to where it can be seen in the application.
 
-**Editing the knowledge base.** On the Knowledge base page, **Add a rule** creates an IF ... THEN rule (IF these answers, THEN recommend more, recommend less, rule out, or add advice, FOR these algorithms). Built-in rules that judge algorithms can be switched off and on. Edits are validated, saved as JSON in `backend/data/user_rules/<module>.json`, turned into real Experta rules, and used from the next consultation on. Question and answer-checking rules cannot be switched off.
+**Editing the knowledge base.** On the Knowledge base page, **Add a rule** creates an IF ... THEN rule (IF these answers, THEN recommend more, recommend less, rule out, or add advice, FOR these algorithms). Built-in rules that judge algorithms can be switched off and on. Edits are validated, saved as JSON in `backend/data/user_rules/<module>.json`, turned into real Experta rules, and used from the next session on. Question and answer-checking rules cannot be switched off.
 
 ## Repository layout
 
@@ -85,11 +85,11 @@ The **Knowledge base** page lists every rule with its salience, sources and revi
 backend/
   app/engine/          shared inference: Experta adapter, facts, rule registry, instrumented run loop, certainty factors
   app/knowledge/       one folder per module: module.json, questions.json, algorithms.json, rules.py; common/ holds sources and the example cases used as test fixtures
-  app/services/        consultation (question settling, counterfactuals), results assembly, validation, knowledge views
+  app/services/        recommendation (question settling, counterfactuals), results assembly, validation, knowledge views
   app/api, app/schemas FastAPI routes and Pydantic contracts
   tests/               pytest suite
 frontend/
-  src/features/        consultation, results, knowledge explorer
+  src/features/        finder (questions), results, knowledge explorer
   e2e/                 Playwright smoke tests
 docs/                  architecture, shell comparison, sources, CF method, demo guide, limitations, knowledge acquisition
 ```

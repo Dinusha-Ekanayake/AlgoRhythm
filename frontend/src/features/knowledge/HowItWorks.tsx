@@ -21,7 +21,7 @@ const COMPONENTS = [
   },
   {
     title: 'Working memory',
-    where: 'Facts held during one consultation',
+    where: 'Facts held during one session',
     text: 'Your answers, the facts worked out from them (for example "large list"), and every conclusion: ruled out, uncertain, scored.',
   },
   {
@@ -32,7 +32,7 @@ const COMPONENTS = [
   {
     title: 'Knowledge acquisition',
     where: 'Knowledge base page',
-    text: 'Lets an expert add new rules or switch built-in ones off without programming. Changes apply to the next consultation.',
+    text: 'Lets an expert add new rules or switch built-in ones off without programming. Changes apply to the next finder.',
   },
 ]
 
@@ -280,7 +280,7 @@ THEN rule the algorithm out
           On the Knowledge base page an expert can add a rule (IF these answers THEN recommend more, recommend less, rule out or add
           advice, FOR these algorithms) or switch a built-in rule off. New rules are checked before they are saved, become real rules in
           the engine, and show up in explanations like the built-in ones. Rules that ask questions or check answers cannot be switched
-          off, so a consultation always works.
+          off, so a session always works.
         </p>
         <p>
           Built-in rules cite their sources (textbooks, papers and official documentation). Rules of thumb that have not yet been

@@ -1,4 +1,4 @@
-from app.services.consultation import evaluate
+from app.services.recommendation import evaluate
 
 from .conftest import cand, ids
 

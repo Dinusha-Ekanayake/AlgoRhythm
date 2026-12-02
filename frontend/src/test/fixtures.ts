@@ -1,4 +1,4 @@
-import type { CandidateResult, ConsultationResult, EvaluateResponse, Question } from '../types/api'
+import type { CandidateResult, RecommendationResult, EvaluateResponse, Question } from '../types/api'
 
 export function question(overrides: Partial<Question> = {}): Question {
   return {
@@ -55,7 +55,7 @@ export function candidate(overrides: Partial<CandidateResult> = {}): CandidateRe
   }
 }
 
-export function result(overrides: Partial<ConsultationResult> = {}): ConsultationResult {
+export function result(overrides: Partial<RecommendationResult> = {}): RecommendationResult {
   return {
     status: 'recommendation',
     primary: ['timsort'],
@@ -104,6 +104,6 @@ export function pendingResponse(questions: Question[]): EvaluateResponse {
   }
 }
 
-export function completeResponse(r: ConsultationResult = result()): EvaluateResponse {
+export function completeResponse(r: RecommendationResult = result()): EvaluateResponse {
   return { ...pendingResponse([question({ answer: 'nearly_sorted' })]), complete: true, pending: [], result: r }
 }

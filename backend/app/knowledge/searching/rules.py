@@ -6,7 +6,7 @@ different problem), then correctness conditions, then suitability.
 
 from __future__ import annotations
 
-from app.engine.base import UNKNOWN, ConsultationEngine
+from app.engine.base import UNKNOWN, RecommendationEngine
 from app.engine.compat import MATCH, NOT, TEST, P
 from app.engine.facts import Answer, Candidate, Derived, Prop
 from app.engine.registry import rule
@@ -20,13 +20,13 @@ NON_NEGATIVE_METHODS = P(lambda c: c in ("dijkstra", "astar", "ucs"))
 SINGLE_SOURCE_METHODS = P(lambda c: c in ("bfs", "dijkstra", "bellman_ford"))
 
 
-class SearchingEngine(ConsultationEngine):
+class SearchingEngine(RecommendationEngine):
     category = "searching"
 
     # ------------------------------------------------------------ questions
     @rule(
         "SRCH-Q01", "question",
-        conditions="A searching consultation has started.",
+        conditions="A searching session has started.",
         conclusion="Ask for the objective.",
         explanation="Different goals need completely different methods, so the goal comes first.",
         status="sourced", sources=("NX-SP",),
@@ -162,7 +162,7 @@ class SearchingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="considered_for", value=MATCH.f),
         TEST(lambda o, f: o not in f),
         conditions="Candidate does not address the chosen objective.",
-        conclusion="Remove the candidate from the consultation scope.",
+        conclusion="Remove the candidate from the session scope.",
         explanation="{name} solves a different problem from the one you described.",
         status="sourced", sources=("NX-SP", "CLRS4"),
     )

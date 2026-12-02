@@ -16,7 +16,7 @@ Alternatively run `./start.ps1` and open <http://127.0.0.1:8765>.
 - Filter the sorting rules by type. Point out the salience column (validation 100 … explanation 20), the IF/THEN text, the weights and the **provisional** status labels.
 - Open the Sources tab to show that knowledge is cited.
 
-## 3. System-led consultation (2 min): **Sorting** from scratch
+## 3. System-led questions (2 min): **Sorting** from scratch
 
 - The system asks the questions, grouped into short steps, and each has **Why are you asking?** with the rule id that asked it (for example `SORT-Q01`).
 - For "What are you sorting by?" choose *Whole numbers*: a follow-up step **Value range** appears (`SORT-Q02`). Only relevant questions are asked.

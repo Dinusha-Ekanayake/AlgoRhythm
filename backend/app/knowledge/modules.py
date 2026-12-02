@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.engine.base import ConsultationEngine
+from app.engine.base import RecommendationEngine
 
 from .loader import KnowledgeModule, load_module
 from .user_rules import configured_engine
@@ -16,10 +16,10 @@ from .sorting.rules import SortingEngine
 @dataclass(frozen=True)
 class ModuleBinding:
     module: KnowledgeModule
-    engine_cls: type[ConsultationEngine]
+    engine_cls: type[RecommendationEngine]
 
 
-_ENGINES: dict[str, type[ConsultationEngine]] = {
+_ENGINES: dict[str, type[RecommendationEngine]] = {
     "sorting": SortingEngine,
     "searching": SearchingEngine,
     "machine_learning": MachineLearningEngine,
@@ -36,7 +36,7 @@ def get_binding(category: str) -> ModuleBinding:
     return ModuleBinding(module, configured_engine(module, _ENGINES[category]))
 
 
-def base_engine(category: str) -> type[ConsultationEngine]:
+def base_engine(category: str) -> type[RecommendationEngine]:
     """The engine with only the built-in rules (used to list and switch them)."""
     if category not in _ENGINES:
         raise KeyError(category)

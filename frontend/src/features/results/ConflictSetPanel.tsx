@@ -1,4 +1,4 @@
-import type { ConsultationResult } from '../../types/api'
+import type { RecommendationResult } from '../../types/api'
 
 /** What each kind of rule does, and its place in the priority order (1 fires first). */
 const KIND: Record<string, { word: string; order: number }> = {
@@ -14,7 +14,7 @@ const KIND: Record<string, { word: string; order: number }> = {
 /** Moments in the run when several different rules were ready at once (the conflict set), and which one fired. */
 const MAX_SNAPSHOTS = 8
 
-export function ConflictSetPanel({ result }: { result: ConsultationResult }) {
+export function ConflictSetPanel({ result }: { result: RecommendationResult }) {
   const contested = result.agenda.filter((a) => new Set(a.members.map((m) => m.rule)).size > 1)
   return (
     <div className="space-y-3 text-sm">
@@ -22,7 +22,7 @@ export function ConflictSetPanel({ result }: { result: ConsultationResult }) {
         When several rules match at the same time, they form the <strong className="text-ink">conflict set</strong>. The inference
         engine resolves the conflict by priority: check answers, work out facts, rule out, mark uncertain, ask, score, advise. That is
         why an algorithm that cannot work is always removed before any preference is counted. This happened {contested.length} times
-        in your consultation:
+        in your finder:
       </p>
       <ol className="space-y-2">
         {contested.slice(0, MAX_SNAPSHOTS).map((a) => (

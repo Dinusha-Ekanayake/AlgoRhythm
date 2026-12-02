@@ -1,16 +1,16 @@
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import type { ConsultationApi } from './useConsultation'
+import type { FinderApi } from './useFinder'
 import { QuestionField } from './QuestionField'
 import { ErrorBanner } from '../../components/ErrorBanner'
 
-interface ConsultationStepProps {
-  consultation: ConsultationApi
+interface QuestionStepProps {
+  finder: FinderApi
   categoryTitle: string
 }
 
-export function ConsultationStep({ consultation, categoryTitle }: ConsultationStepProps) {
-  const { state, setAnswer, next } = consultation
+export function QuestionStep({ finder, categoryTitle }: QuestionStepProps) {
+  const { state, setAnswer, next } = finder
   const heading = useRef<HTMLHeadingElement>(null)
   const response = state.response
 
@@ -19,7 +19,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
   }, [state.step])
 
   if (!response) {
-    return state.error ? <ErrorBanner error={state.error} onRetry={consultation.retry} /> : <Loading />
+    return state.error ? <ErrorBanner error={state.error} onRetry={finder.retry} /> : <Loading />
   }
 
   const step = response.steps.find((s) => s.id === state.step)
@@ -31,7 +31,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
   return (
     <section aria-labelledby="step-heading" className="animate-fade-in">
       {visitedSteps.length > 1 && (
-        <nav aria-label="Consultation progress" className="mb-6">
+        <nav aria-label="Question progress" className="mb-6">
           <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {visitedSteps.map((s) => (
               <li
@@ -76,7 +76,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
           />
         ))}
 
-        {state.error && <ErrorBanner error={state.error} onRetry={consultation.retry} />}
+        {state.error && <ErrorBanner error={state.error} onRetry={finder.retry} />}
 
         <div className="flex items-center justify-end gap-3 border-t border-line pt-5">
           <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
 function Loading() {
   return (
     <p role="status" className="flex items-center gap-2 text-muted">
-      <Loader2 aria-hidden className="size-4 animate-spin" /> Preparing the consultation...
+      <Loader2 aria-hidden className="size-4 animate-spin" /> Preparing the finder...
     </p>
   )
 }

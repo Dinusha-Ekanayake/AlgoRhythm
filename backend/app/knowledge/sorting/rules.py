@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from app.engine.base import UNKNOWN, ConsultationEngine
+from app.engine.base import UNKNOWN, RecommendationEngine
 from app.engine.compat import MATCH, NOT, P
 from app.engine.facts import Answer, Candidate, Derived, Prop
 from app.engine.registry import rule
@@ -26,13 +26,13 @@ NEIGHBOUR_SWAP_SORTS = P(lambda c: c in ("insertion_sort", "bubble_sort"))
 H = ("ALGORHYTHM-HEURISTIC",)
 
 
-class SortingEngine(ConsultationEngine):
+class SortingEngine(RecommendationEngine):
     category = "sorting"
 
     # ------------------------------------------------------------ questions
     @rule(
         "SORT-Q01", "question",
-        conditions="A sorting consultation has started.",
+        conditions="A sorting session has started.",
         conclusion="Ask the core sorting questions.",
         explanation="Core sorting requirements.",
         status="sourced", sources=("CLRS4",),

@@ -7,7 +7,7 @@ the candidate rather than recommending the bare model.
 
 from __future__ import annotations
 
-from app.engine.base import UNKNOWN, ConsultationEngine
+from app.engine.base import UNKNOWN, RecommendationEngine
 from app.engine.compat import MATCH, TEST, P
 from app.engine.facts import Answer, Candidate, Derived, Prop
 from app.engine.registry import rule
@@ -31,13 +31,13 @@ def lacks_or_unknown(step: str) -> P:
     return P(lambda v: v == UNKNOWN or (isinstance(v, tuple) and step not in v))
 
 
-class MachineLearningEngine(ConsultationEngine):
+class MachineLearningEngine(RecommendationEngine):
     category = "machine_learning"
 
     # ------------------------------------------------------------ questions
     @rule(
         "ML-Q01", "question",
-        conditions="A machine-learning consultation has started.",
+        conditions="A machine-learning session has started.",
         conclusion="Ask for the prediction task.",
         explanation="Predicting a group and predicting an amount need different models.",
         status="sourced", sources=("SKL-SUPERVISED",),
@@ -184,7 +184,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="considered_for", value=MATCH.f),
         TEST(lambda t, f: t not in f),
         conditions="Candidate belongs to the other task.",
-        conclusion="Remove it from the consultation scope.",
+        conclusion="Remove it from the session scope.",
         explanation="{name} here is the variant for a different task.",
         status="sourced", sources=("SKL-SUPERVISED",),
     )
@@ -280,7 +280,7 @@ class MachineLearningEngine(ConsultationEngine):
                 0.5,
             ),
             steps=(
-                "Label a representative sample of rows, then return to this consultation.",
+                "Label a representative sample of rows, then return to this session.",
                 "If you want to discover structure rather than predict a target, unsupervised methods such as clustering apply; they are outside this module.",
             )
         )

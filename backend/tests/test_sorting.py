@@ -71,7 +71,7 @@ def test_data_larger_than_memory_is_unsupported_with_next_steps(sort_run) -> Non
 
 
 def test_unsupported_request_stops_further_questions() -> None:
-    from app.services.consultation import evaluate
+    from app.services.recommendation import evaluate
 
     response = evaluate("sorting", {"sort_fits_memory": "no"})
     assert response["complete"] is True

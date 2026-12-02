@@ -145,11 +145,11 @@ export function ComplexityLine({ summary }: { summary: ComplexitySummary | undef
         <span className="font-semibold text-ink">{summary.kind === 'cases' ? 'Time' : 'Cost'}</span>
         {parts.map(([label, value]) => (
           <span key={label} className="text-muted">
-            {label} <span className="font-mono text-ink">{formatBound(value)}</span>
+            {label} <span className="font-semibold text-ink">{formatBound(value)}</span>
           </span>
         ))}
         <span className="text-muted">
-          <span className="font-semibold text-ink">Space</span> <span className="font-mono text-ink">{formatBound(summary.space)}</span>
+          <span className="font-semibold text-ink">Space</span> <span className="font-semibold text-ink">{formatBound(summary.space)}</span>
         </span>
       </p>
       <p className="mt-1 text-xs text-muted">{summary.key}</p>

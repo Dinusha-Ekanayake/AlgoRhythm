@@ -1,4 +1,4 @@
-import type { ConsultationResult } from '../../types/api'
+import type { RecommendationResult } from '../../types/api'
 
 /** What each kind of rule does, in plain words. */
 const ACTION: Record<string, string> = {
@@ -12,7 +12,7 @@ const ACTION: Record<string, string> = {
 }
 
 /** The rules the system applied, in the order it applied them. */
-export function ReasoningPanel({ result }: { result: ConsultationResult }) {
+export function ReasoningPanel({ result }: { result: RecommendationResult }) {
   return (
     <div className="text-sm">
       <p className="text-muted">

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.engine.base import ConsultationEngine
+from app.engine.base import RecommendationEngine
 from app.engine.certainty import SupportItem, aggregate, cf_label
 from app.engine.facts import (
     Conditional,
@@ -30,7 +30,7 @@ TIE_EPSILON = 0.05
 MIN_RECOMMEND_CF = 0.15
 
 
-def facts_of(engine: ConsultationEngine, cls: type) -> list[Any]:
+def facts_of(engine: RecommendationEngine, cls: type) -> list[Any]:
     return [f for f in engine.facts.values() if isinstance(f, cls)]
 
 
@@ -56,7 +56,7 @@ def _support_json(s: SupportItem) -> dict[str, Any]:
     }
 
 
-def _candidate_result(engine: ConsultationEngine, cand: CandidateInfo) -> dict[str, Any]:
+def _candidate_result(engine: RecommendationEngine, cand: CandidateInfo) -> dict[str, Any]:
     exclusions = sorted(
         (f for f in facts_of(engine, Excluded) if f["cand"] == cand.id), key=lambda f: f["rule"]
     )
@@ -126,7 +126,7 @@ def _best(
     conditional: list[dict[str, Any]],
     excluded: list[dict[str, Any]],
 ) -> str | None:
-    """The one option the result leads with, so every consultation ends in a clear answer.
+    """The one option the result leads with, so every session ends in a clear answer.
 
     Ties and weak evidence still name the top-ranked option; 'it depends' names the best
     conditional option; 'nothing fits' names the option that breaks the fewest requirements.
@@ -145,7 +145,7 @@ def _best(
     return None
 
 
-def assemble(engine: ConsultationEngine, module: KnowledgeModule) -> dict[str, Any]:
+def assemble(engine: RecommendationEngine, module: KnowledgeModule) -> dict[str, Any]:
     order = {c.id: i for i, c in enumerate(module.candidates)}
     all_candidates = [_candidate_result(engine, c) for c in module.candidates]
     in_scope = [c for c in all_candidates if not c["out_of_scope"]]

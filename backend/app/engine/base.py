@@ -1,6 +1,6 @@
-"""Shared consultation engine: instrumented Experta forward chaining.
+"""Shared recommendation engine: instrumented Experta forward chaining.
 
-Each knowledge module subclasses :class:`ConsultationEngine` and declares its
+Each knowledge module subclasses :class:`RecommendationEngine` and declares its
 rules with :func:`app.engine.registry.rule`. This base class supplies:
 
 * working-memory loading from the current answer set (rebuilt on every
@@ -92,7 +92,7 @@ class _Firing:
         return self.evidence | self.context
 
 
-class ConsultationEngine(KnowledgeEngine):
+class RecommendationEngine(KnowledgeEngine):
     """Base engine. Subclasses set ``category`` and declare rules."""
 
     category: str = ""

@@ -12,7 +12,7 @@ A user rule reads: IF every condition holds THEN apply the action to the chosen 
   "note" (add advice).
 
 Switching a built-in rule off hides it from the engine. Only rules that judge algorithms
-can be switched off; question and validation rules always stay on so consultations work.
+can be switched off; question and validation rules always stay on so sessions work.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from app.engine.base import UNKNOWN, ConsultationEngine
+from app.engine.base import UNKNOWN, RecommendationEngine
 from app.engine.compat import MATCH, P, Rule
 from app.engine.facts import Answer, Candidate
 from app.engine.registry import RuleMeta, rule
@@ -163,12 +163,12 @@ def delete_rule(module: KnowledgeModule, rule_id: str) -> None:
         _write_store(module.id, data)
 
 
-def set_enabled(module: KnowledgeModule, base_cls: type[ConsultationEngine], rule_id: str, enabled: bool) -> None:
+def set_enabled(module: KnowledgeModule, base_cls: type[RecommendationEngine], rule_id: str, enabled: bool) -> None:
     metas = {m.id: m for m in _builtin_metas(base_cls)}
     if rule_id not in metas:
         raise KeyError(rule_id)
     if metas[rule_id].type not in SWITCHABLE_TYPES:
-        raise UserRuleError("Question and validation rules keep the consultation working and cannot be switched off.")
+        raise UserRuleError("Question and validation rules keep the session working and cannot be switched off.")
     with _LOCK:
         data = read_store(module.id)
         disabled = set(data["disabled"])
@@ -181,7 +181,7 @@ def set_enabled(module: KnowledgeModule, base_cls: type[ConsultationEngine], rul
 @dataclass(frozen=True)
 class _Built:
     version: float
-    cls: type[ConsultationEngine]
+    cls: type[RecommendationEngine]
 
 
 _CACHE: dict[str, _Built] = {}
@@ -221,7 +221,7 @@ def describe_conditions(module: KnowledgeModule, conditions: list[dict[str, Any]
 def _user_rule(module: KnowledgeModule, spec: dict[str, Any]) -> Rule:
     patterns = [_pattern(module, c) for c in spec["conditions"]]
     targets = tuple(spec["candidates"])
-    names = ", ".join(module.candidate(c).name for c in targets) or "the consultation"
+    names = ", ".join(module.candidate(c).name for c in targets) or "the session"
     action = spec["action"]
     rule_type = {"support": "suitability", "penalise": "suitability", "exclude": "exclusion", "note": "explanation"}[action]
     conclusion = {
@@ -236,7 +236,7 @@ def _user_rule(module: KnowledgeModule, spec: dict[str, Any]) -> Rule:
     if targets:
         patterns.append(Candidate(id=MATCH.c & P(lambda c, t=targets: c in t)))
 
-        def fire(self: ConsultationEngine, c: str) -> None:
+        def fire(self: RecommendationEngine, c: str) -> None:
             if action == "exclude":
                 self.exclude(c)
             elif action == "note":
@@ -245,7 +245,7 @@ def _user_rule(module: KnowledgeModule, spec: dict[str, Any]) -> Rule:
                 self.support(c)
     else:
 
-        def fire(self: ConsultationEngine) -> None:  # type: ignore[misc]
+        def fire(self: RecommendationEngine) -> None:  # type: ignore[misc]
             self.note()
 
     return rule(
@@ -261,7 +261,7 @@ def _user_rule(module: KnowledgeModule, spec: dict[str, Any]) -> Rule:
     )(fire)
 
 
-def configured_engine(module: KnowledgeModule, base_cls: type[ConsultationEngine]) -> type[ConsultationEngine]:
+def configured_engine(module: KnowledgeModule, base_cls: type[RecommendationEngine]) -> type[RecommendationEngine]:
     """The engine class for a module with the user's rules added and switched-off rules hidden."""
     version = store_version(module.id)
     cached = _CACHE.get(module.id)

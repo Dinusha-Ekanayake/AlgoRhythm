@@ -1,8 +1,8 @@
-"""Fewer questions (stated assumptions) and a clear answer for every consultation."""
+"""Fewer questions (stated assumptions) and a clear answer for every session."""
 
 from __future__ import annotations
 
-from app.services.consultation import evaluate
+from app.services.recommendation import evaluate
 
 from .conftest import run
 

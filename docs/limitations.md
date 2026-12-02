@@ -10,7 +10,7 @@
 
 ## Reasoning
 
-- **Assumed answers.** To keep consultations short, rare details are not asked; the common answer is assumed and listed on the result (for example "the items are in a normal list"). Some become follow-up questions only when relevant (for example memory for lists of 10 million items or more).
+- **Assumed answers.** To keep sessions short, rare details are not asked; the common answer is assumed and listed on the result (for example "the items are in a normal list"). Some become follow-up questions only when relevant (for example memory for lists of 10 million items or more).
 - **Everyday default.** A small, provisional "dependable everyday choice" rating gives a clear answer when the user's answers do not separate the options.
 - **Out-of-scope advice** (text, images, audio, unlabelled data, data too big for memory) names the method an expert would point to, but it is general advice, not a rule-based ranking.
 
@@ -29,6 +29,6 @@
 ## Engineering
 
 - **Experta is unmaintained** (last release 2019) and runs on Python 3.10+ only through the documented `collections` alias shim (`app/engine/compat.py`).
-- **No authentication, persistence or multi-user features.** Unfinished consultations persist only in the browser's session storage.
+- **No authentication, persistence or multi-user features.** Unfinished sessions persist only in the browser's session storage.
 - **Vitest on Windows** must be run from an upper-case drive path (`E:\...`), because of a module-duplication issue with mixed drive-letter casing.
 - The FastAPI test client prints a deprecation warning recommending `httpx2`. It is filtered in `pyproject.toml` and does not affect the tests.

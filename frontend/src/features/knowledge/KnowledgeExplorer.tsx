@@ -47,7 +47,7 @@ export function KnowledgeExplorer() {
   const saveRule = async (category: CategoryId, rule: UserRuleIn) => {
     const saved = await api.addRule(category, rule)
     setEditing(false)
-    setNotice(`Rule ${saved.id} added. It is used in every new consultation.`)
+    setNotice(`Rule ${saved.id} added. It is used in every new finder.`)
     reload()
   }
   const provisional = data.modules.flatMap((m) => m.rules).filter((r) => r.status === 'provisional').length

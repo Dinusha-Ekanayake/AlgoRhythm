@@ -38,7 +38,7 @@
 
 ## E. Review of AlgoRhythm's output
 
-16. Run 2 or 3 consultations together. For each, note where the recommendation, alternatives or explanation differ from your own advice, and why.
+16. Run 2 or 3 sessions together. For each, note where the recommendation, alternatives or explanation differ from your own advice, and why.
 
 ## Notes
 

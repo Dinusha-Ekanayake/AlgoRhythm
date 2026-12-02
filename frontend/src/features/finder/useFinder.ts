@@ -3,12 +3,12 @@ import { api, ApiError } from '../../api/client'
 import type { Answers, AnswerValue, CategoryId, EvaluateResponse } from '../../types/api'
 
 /**
- * Consultation state. The backend owns all reasoning and decides which
+ * Session state. The backend owns all reasoning and decides which
  * questions are relevant; this hook only collects answers, tracks the step
  * the user is on, and keeps the latest response.
  */
 
-const STORAGE_KEY = 'algorhythm.consultation.v1'
+const STORAGE_KEY = 'algorhythm.finder.v1'
 
 export type Phase = 'questions' | 'results'
 
@@ -20,7 +20,7 @@ interface Persisted {
   phase: Phase
 }
 
-export interface ConsultationState {
+export interface FinderState {
   category: CategoryId | null
   answers: Answers
   response: EvaluateResponse | null
@@ -32,7 +32,7 @@ export interface ConsultationState {
   notice: string | null
 }
 
-const EMPTY: ConsultationState = {
+const EMPTY: FinderState = {
   category: null,
   answers: {},
   response: null,
@@ -69,9 +69,9 @@ function primaryNames(response: EvaluateResponse | null): string {
   return result.primary.map((id) => all.find((c) => c.id === id)?.name ?? id).join(', ')
 }
 
-export function useConsultation() {
-  // Restore an unfinished consultation from this browser session.
-  const [state, setState] = useState<ConsultationState>(() => {
+export function useFinder() {
+  // Restore an unfinished session from this browser session.
+  const [state, setState] = useState<FinderState>(() => {
     const saved = loadPersisted()
     return saved ? { ...EMPTY, ...saved, loading: true } : EMPTY
   })
@@ -129,7 +129,7 @@ export function useConsultation() {
     [],
   )
 
-  // Re-evaluate a restored consultation once, so its questions and result are current.
+  // Re-evaluate a restored session once, so its questions and result are current.
   const restored = useRef(state.category !== null)
   useEffect(() => {
     if (!restored.current) return
@@ -157,7 +157,7 @@ export function useConsultation() {
 
   const start = useCallback(
     (category: CategoryId, preset?: Answers) => {
-      // Changing category clears every answer from the previous consultation.
+      // Changing category clears every answer from the previous finder.
       setState({ ...EMPTY, category })
       void submit(category, preset ?? {}, null)
     },
@@ -210,4 +210,4 @@ export function useConsultation() {
   return { state, start, setAnswer, next, back, editStep, retry, reset }
 }
 
-export type ConsultationApi = ReturnType<typeof useConsultation>
+export type FinderApi = ReturnType<typeof useFinder>

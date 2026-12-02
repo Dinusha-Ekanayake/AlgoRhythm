@@ -2,7 +2,7 @@
 
 Each module directory contains:
 
-* ``module.json``     - title, consultation steps, comparison columns,
+* ``module.json``     - title, session steps, comparison columns,
                         documented heuristic thresholds;
 * ``questions.json``  - question definitions (types, options, help text);
 * ``algorithms.json`` - candidate algorithms with machine-readable ``props``

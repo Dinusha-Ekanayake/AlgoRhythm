@@ -6,7 +6,7 @@ from app.knowledge.loader import load_scenarios
 
 
 def post(client, category, answers):
-    return client.post("/api/consultations/evaluate", json={"category": category, "answers": answers})
+    return client.post("/api/recommendations/evaluate", json={"category": category, "answers": answers})
 
 
 def test_health(client) -> None:
@@ -17,7 +17,7 @@ def test_categories(client) -> None:
     assert [c["id"] for c in client.get("/api/categories").json()] == ["sorting", "searching", "machine_learning"]
 
 
-def test_empty_consultation_returns_first_questions(client) -> None:
+def test_empty_session_returns_first_questions(client) -> None:
     body = post(client, "searching", {}).json()
     assert body["complete"] is False
     assert body["pending"] == ["search_objective"]
@@ -44,7 +44,7 @@ def test_invalid_answers_are_rejected(client, answers, question) -> None:
 
 
 def test_non_finite_numbers_are_rejected(client) -> None:
-    from app.services.consultation import evaluate
+    from app.services.recommendation import evaluate
     from app.services.validation import AnswerValidationError
 
     with pytest.raises(AnswerValidationError):
@@ -59,12 +59,12 @@ def test_contradictory_multiselect_is_rejected(client) -> None:
 
 
 def test_unknown_category_is_rejected(client) -> None:
-    response = client.post("/api/consultations/evaluate", json={"category": "cooking", "answers": {}})
+    response = client.post("/api/recommendations/evaluate", json={"category": "cooking", "answers": {}})
     assert response.status_code == 422
 
 
 def test_extra_request_fields_are_rejected(client) -> None:
-    response = client.post("/api/consultations/evaluate", json={"category": "sorting", "answers": {}, "x": 1})
+    response = client.post("/api/recommendations/evaluate", json={"category": "sorting", "answers": {}, "x": 1})
     assert response.status_code == 422
 
 

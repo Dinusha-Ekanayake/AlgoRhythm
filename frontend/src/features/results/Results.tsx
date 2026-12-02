@@ -1,7 +1,7 @@
 import { ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, Scale, StickyNote, Table2, Workflow, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { ConsultationApi } from '../consultation/useConsultation'
-import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
+import type { FinderApi } from '../finder/useFinder'
+import type { CandidateResult, ComparisonColumn, RecommendationResult, Question } from '../../types/api'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { CandidateCard, ConfidenceMeter, OptionRow, WhyBox } from './CandidateCard'
 import { ComparisonTable } from './ComparisonTable'
@@ -9,11 +9,11 @@ import { ConflictSetPanel } from './ConflictSetPanel'
 import { ReasoningPanel } from './ReasoningPanel'
 
 interface ResultsProps {
-  consultation: ConsultationApi
+  finder: FinderApi
   categoryTitle: string
 }
 
-const HEADLINES: Record<ConsultationResult['status'], string> = {
+const HEADLINES: Record<RecommendationResult['status'], string> = {
   recommendation: 'Recommendation',
   only_option: 'Recommendation',
   tie: 'Recommendation',
@@ -27,8 +27,8 @@ const HEADLINES: Record<ConsultationResult['status'], string> = {
 /** Number of comparison columns shown as quick facts on the recommendation. */
 const QUICK_FACTS = 3
 
-export function Results({ consultation, categoryTitle }: ResultsProps) {
-  const { state, editStep, reset } = consultation
+export function Results({ finder, categoryTitle }: ResultsProps) {
+  const { state, editStep, reset } = finder
   const heading = useRef<HTMLHeadingElement>(null)
   const [showAlternatives, setShowAlternatives] = useState(false)
   const [openDetail, setOpenDetail] = useState<string | null>(null)
@@ -187,7 +187,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         )}
         {state.error && (
           <div className="mt-3">
-            <ErrorBanner error={state.error} onRetry={consultation.retry} />
+            <ErrorBanner error={state.error} onRetry={finder.retry} />
           </div>
         )}
       </div>
@@ -270,7 +270,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
 }
 
 interface HeadlineProps {
-  result: ConsultationResult
+  result: RecommendationResult
   best: CandidateResult | null
   facts: ComparisonColumn[]
   onEdit: (question: string) => void
@@ -284,7 +284,7 @@ function Message({ tone, children }: { tone: Tone; children: React.ReactNode }) 
 }
 
 /** A short line saying how firm the recommendation is, when it needs saying. */
-function firmness(result: ConsultationResult, best: CandidateResult): { tone: Tone; text: string } | null {
+function firmness(result: RecommendationResult, best: CandidateResult): { tone: Tone; text: string } | null {
   const equallyGood = [...result.compatible, ...result.conditional]
     .filter((c) => result.primary.includes(c.id) && c.id !== best.id)
     .map((c) => c.name)
@@ -305,7 +305,7 @@ function firmness(result: ConsultationResult, best: CandidateResult): { tone: To
   }
 }
 
-function ConflictView({ result, onEdit }: { result: ConsultationResult; onEdit: (question: string) => void }) {
+function ConflictView({ result, onEdit }: { result: RecommendationResult; onEdit: (question: string) => void }) {
   return (
     <div className="space-y-3">
       {result.conflicts.map((c) => (
@@ -330,7 +330,7 @@ function ConflictView({ result, onEdit }: { result: ConsultationResult; onEdit: 
 }
 
 /** Named method for requests outside the detailed rules: same layout as a normal recommendation. */
-function AdviceView({ result }: { result: ConsultationResult }) {
+function AdviceView({ result }: { result: RecommendationResult }) {
   const [showAlternative, setShowAlternative] = useState(false)
   const advised = result.unsupported.filter((u) => u.advice)
   const plain = result.unsupported.filter((u) => !u.advice)

@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.schemas.consultation import (
+from app.schemas.recommendation import (
     CategoryId,
     CategoryOut,
     EvaluateRequest,
@@ -17,7 +17,7 @@ from app.schemas.consultation import (
 from app.knowledge import user_rules
 from app.knowledge.modules import base_engine, get_binding
 from app.services import knowledge
-from app.services.consultation import evaluate
+from app.services.recommendation import evaluate
 from app.services.validation import AnswerValidationError
 
 router = APIRouter(prefix="/api")
@@ -33,8 +33,8 @@ def list_categories() -> list[dict[str, Any]]:
     return knowledge.categories()
 
 
-@router.post("/consultations/evaluate", response_model=EvaluateResponse)
-def evaluate_consultation(request: EvaluateRequest) -> dict[str, Any]:
+@router.post("/recommendations/evaluate", response_model=EvaluateResponse)
+def evaluate_recommendation(request: EvaluateRequest) -> dict[str, Any]:
     try:
         return evaluate(request.category, request.answers, explain_changes=request.explain_changes)
     except AnswerValidationError as exc:

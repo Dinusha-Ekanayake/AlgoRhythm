@@ -3,7 +3,7 @@
 AlgoRhythm is a modular monolith with one React frontend and one Python backend. The backend has one shared inference layer and three independent knowledge modules.
 
 ```
-React UI  ──HTTP──▶  FastAPI routes  ──▶  Consultation service  ──▶  Experta engine (per module)
+React UI  ──HTTP──▶  FastAPI routes  ──▶  Recommendation service  ──▶  Experta engine (per module)
 (answers,            (validation,        (question settling,         ▲
  presentation)        contracts)          counterfactuals,           │ rules.py + JSON knowledge
                                           result assembly)           │ (sorting / searching / ML)
@@ -24,10 +24,10 @@ The three classic expert-system components map onto it as follows:
 | `engine/compat.py` | The **only** place Experta is imported. Restores `collections` aliases that Python 3.10 removed so Experta's pinned `frozendict==1.2` can load. |
 | `engine/facts.py` | Fact types: `Answer`, `Candidate`, `Prop`, `Derived`, `Excluded`, `Conditional`, `Support`, `Ask`, `Conflict`, `Unsupported`, `Note`, `Pipeline`. |
 | `engine/registry.py` | The `@rule(...)` decorator. It attaches metadata (id, type, salience, conditions, conclusion, explanation, sources, review status, weight, dimension, gates) and wraps the function in an Experta `Rule`. |
-| `engine/base.py` | `ConsultationEngine`: loads working memory from the answers and runs an instrumented copy of Experta's `run` loop. The loop snapshots the agenda (conflict set) every cycle and records each firing. Assertion helpers work out evidence provenance and premise certainty from the facts that actually matched. |
+| `engine/base.py` | `RecommendationEngine`: loads working memory from the answers and runs an instrumented copy of Experta's `run` loop. The loop snapshots the agenda (conflict set) every cycle and records each firing. Assertion helpers work out evidence provenance and premise certainty from the facts that actually matched. |
 | `engine/certainty.py` | MYCIN combination, the correlated-evidence clustering, and CF labels. |
 | `services/validation.py` | Rejects unknown questions, invalid options, wrong types, non-finite numbers, reversed or out-of-bounds ranges, and contradictory multi-select answers (an exclusive option combined with others). |
-| `services/consultation.py` | Settles relevant questions to a fixed point, decides when a consultation is complete, and re-runs the engine for "what would change". |
+| `services/recommendation.py` | Settles relevant questions to a fixed point, decides when a session is complete, and re-runs the engine for "what would change". |
 | `services/results.py` | Decides eligibility, then aggregates CFs, then ranks and assigns a status. |
 | `services/knowledge.py` | Views of the knowledge base for the knowledge explorer and editor. |
 | `knowledge/user_rules.py` | Knowledge acquisition: validates and stores rules added in the editor (JSON), switches built-in rules off, and builds a configured engine subclass with the added rules as real Experta rules. |
@@ -59,7 +59,7 @@ The service then assigns eligibility (`excluded` > `conditional` > `compatible`)
 
 ### Question selection policy
 
-The **domain rules** select questions (type `question`), and the service applies a documented consultation policy around them. An answer to a question that no rule currently asks is ignored and reported in `ignored_answers`. Because answers switch question rules on and off, evaluation repeats run → keep answers to asked questions → run again until stable. An `Unsupported` conclusion ends the consultation early. AlgoRhythm uses forward chaining with targeted follow-ups. It does **not** claim backward chaining.
+The **domain rules** select questions (type `question`), and the service applies a documented session policy around them. An answer to a question that no rule currently asks is ignored and reported in `ignored_answers`. Because answers switch question rules on and off, evaluation repeats run → keep answers to asked questions → run again until stable. An `Unsupported` conclusion ends the session early. AlgoRhythm uses forward chaining with targeted follow-ups. It does **not** claim backward chaining.
 
 ### Conflict resolution versus ranking
 
@@ -78,7 +78,7 @@ Working memory is rebuilt from the submitted answers on every request, so retrac
 |---|---|
 | `GET /api/health` | Liveness check |
 | `GET /api/categories` | Module metadata |
-| `POST /api/consultations/evaluate` | `{category, answers, explain_changes?}` → the asked questions (with *why*), the pending ids, ignored answers, and the result once complete |
+| `POST /api/recommendations/evaluate` | `{category, answers, explain_changes?}` → the asked questions (with *why*), the pending ids, ignored answers, and the result once complete |
 | `GET /api/knowledge`, `GET /api/knowledge/{category}` | Rules, algorithms, thresholds, sources |
 | `POST /api/knowledge/{category}/rules`, `DELETE .../rules/{id}`, `PUT .../rules/{id}/enabled` | Add or delete a user rule; switch a built-in rule off or on |
 | `GET /api/scenarios`, `GET /api/scenarios/{id}` | Fictional example cases (answer sets) used by the tests and the demo guide; not shown in the UI |
@@ -87,6 +87,6 @@ Validation errors return HTTP 422 with `[{question, message}]`. Endpoints are sy
 
 ## Frontend state
 
-- `useConsultation` holds the answers, the current step, the step history and the latest response. Every request carries an increasing id, and responses from superseded requests are discarded. Network errors keep the answers and offer a retry. Session storage restores an unfinished consultation.
+- `useFinder` holds the answers, the current step, the step history and the latest response. Every request carries an increasing id, and responses from superseded requests are discarded. Network errors keep the answers and offer a retry. Session storage restores an unfinished session.
 - Changing category clears all answers. Back navigation keeps them. Answers that the backend reports as ignored are removed.
 - When an edit changes the outcome, a notice names the previous recommendation.

@@ -11,7 +11,7 @@ Answer(q, v)
     ``"unknown"`` is a first-class value meaning "the user does not know";
     it is never treated as ``False``.
 Candidate(id)
-    An algorithm in the scope of the current consultation.
+    An algorithm in the scope of the current session.
 Prop(cand, key, value)
     A machine-readable property of a candidate, loaded from the knowledge
     files (for example ``stable=False``).
@@ -33,7 +33,7 @@ class Answer(Fact):
 
 
 class Candidate(Fact):
-    """A candidate algorithm within the consultation scope: id."""
+    """A candidate algorithm within the session scope: id."""
 
 
 class Prop(Fact):
@@ -57,7 +57,7 @@ class Support(Fact):
 
 
 class Ask(Fact):
-    """The consultation needs this question answered: q, rule, reason."""
+    """The session needs this question answered: q, rule, reason."""
 
 
 class Conflict(Fact):

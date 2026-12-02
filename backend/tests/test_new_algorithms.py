@@ -68,7 +68,7 @@ FORECAST = {"ml_task": "forecast", "ml_ts_history": 36, "ml_ts_seasonal": "yes",
 
 class TestForecasting:
     def test_forecasting_asks_only_time_series_questions(self) -> None:
-        from app.services.consultation import evaluate
+        from app.services.recommendation import evaluate
 
         asked = {q["id"] for q in evaluate("machine_learning", {"ml_task": "forecast"})["questions"]}
         assert asked == {"ml_task", "ml_ts_history", "ml_ts_seasonal", "ml_ts_series", "ml_ts_external"}

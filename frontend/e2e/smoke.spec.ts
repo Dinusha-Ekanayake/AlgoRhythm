@@ -5,7 +5,7 @@ async function openPreset(page: Page, presetId: string) {
   const preset = await (await page.request.get(`/api/scenarios/${presetId}`)).json()
   await page.evaluate((p) => {
     sessionStorage.setItem(
-      'algorhythm.consultation.v1',
+      'algorhythm.finder.v1',
       JSON.stringify({ category: p.category, answers: p.answers, step: null, history: [], phase: 'results' }),
     )
   }, preset)
@@ -26,7 +26,7 @@ test('home shows the three categories', async ({ page }) => {
   await expect(page.getByText(/Demonstration scenarios/)).toHaveCount(0)
 })
 
-test('a full sorting consultation by keyboard reaches an explained recommendation', async ({ page }) => {
+test('a full sorting session by keyboard reaches an explained recommendation', async ({ page }) => {
   await page.getByRole('button', { name: /^Sorting.*Get a recommendation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
   await page.getByRole('radio', { name: /^Small/ }).check({ force: true })

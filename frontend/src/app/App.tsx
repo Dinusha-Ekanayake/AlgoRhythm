@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { Wordmark } from '../components/Wordmark'
-import { ConsultationStep } from '../features/consultation/ConsultationStep'
-import { Home } from '../features/consultation/Home'
-import { useConsultation } from '../features/consultation/useConsultation'
+import { QuestionStep } from '../features/finder/QuestionStep'
+import { Home } from '../features/finder/Home'
+import { useFinder } from '../features/finder/useFinder'
 import { HowItWorks } from '../features/knowledge/HowItWorks'
 import { KnowledgeExplorer } from '../features/knowledge/KnowledgeExplorer'
 import { Results } from '../features/results/Results'
@@ -19,7 +19,7 @@ function viewFromHash(): View {
 }
 
 export function App() {
-  const consultation = useConsultation()
+  const finder = useFinder()
   const [view, setView] = useState<View>(viewFromHash)
   const [categories, setCategories] = useState<Category[]>([])
   const [loadError, setLoadError] = useState<ApiError | null>(null)
@@ -46,7 +46,7 @@ export function App() {
     }
   }, [attempt])
 
-  const { state } = consultation
+  const { state } = finder
 
   // One back button at the top of every page except the home page (the app window has no browser toolbar).
   const goHome = () => {
@@ -56,11 +56,11 @@ export function App() {
     view !== 'consult'
       ? { label: 'Back', go: () => (window.history.length > 1 ? window.history.back() : goHome()) }
       : state.category && state.phase === 'results'
-        ? { label: 'Back to questions', go: consultation.back }
+        ? { label: 'Back to questions', go: finder.back }
         : state.category && state.history.length > 0
-          ? { label: 'Back', go: consultation.back }
+          ? { label: 'Back', go: finder.back }
           : state.category
-            ? { label: 'All categories', go: consultation.reset }
+            ? { label: 'All categories', go: finder.reset }
             : null
   const categoryTitle = categories.find((c) => c.id === state.category)?.title ?? ''
 
@@ -73,7 +73,7 @@ export function App() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <a
             href="#/"
-            onClick={() => consultation.reset()}
+            onClick={() => finder.reset()}
             className="rounded-md"
             aria-label="AlgoRhythm home: start again"
           >
@@ -120,12 +120,12 @@ export function App() {
           <>
             {loadError && <ErrorBanner error={loadError} onRetry={() => setAttempt((a) => a + 1)} />}
             {!state.category && !loadError && (
-              <Home categories={categories} onStart={consultation.start} />
+              <Home categories={categories} onStart={finder.start} />
             )}
             {state.category && state.phase === 'questions' && (
-              <ConsultationStep consultation={consultation} categoryTitle={categoryTitle} />
+              <QuestionStep finder={finder} categoryTitle={categoryTitle} />
             )}
-            {state.category && state.phase === 'results' && <Results consultation={consultation} categoryTitle={categoryTitle} />}
+            {state.category && state.phase === 'results' && <Results finder={finder} categoryTitle={categoryTitle} />}
           </>
         )}
       </main>

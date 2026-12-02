@@ -91,7 +91,7 @@ def normalise_answers(module: KnowledgeModule, answers: dict[str, Any]) -> dict[
         try:
             question = module.question(qid)
         except KeyError:
-            issues.append(AnswerIssue(qid, f"not a question in the {module.title} consultation"))
+            issues.append(AnswerIssue(qid, f"not a question in the {module.title} session"))
             continue
         try:
             result[qid] = _normalise_one(question, value)

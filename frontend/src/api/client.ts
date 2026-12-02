@@ -50,7 +50,7 @@ export const api = {
   categories: () => request<Category[]>('/api/categories'),
   knowledge: () => request<KnowledgeOverview>('/api/knowledge'),
   evaluate: (category: CategoryId, answers: Answers) =>
-    request<EvaluateResponse>('/api/consultations/evaluate', {
+    request<EvaluateResponse>('/api/recommendations/evaluate', {
       method: 'POST',
       body: JSON.stringify({ category, answers }),
     }),

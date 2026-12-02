@@ -37,7 +37,7 @@ async function startSorting() {
   await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
 }
 
-describe('consultation flow', () => {
+describe('finding an algorithm', () => {
   it('walks through steps, keeps answers on Back, and shows results', async () => {
     mocked.evaluate
       .mockResolvedValueOnce(pendingResponse([dataQ, orderQ]))

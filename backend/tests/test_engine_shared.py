@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.engine.registry import SALIENCE
-from app.services.consultation import evaluate
+from app.services.recommendation import evaluate
 
 from .conftest import SORT_BASE, cand, ids, run
 

@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.services.consultation import evaluate
+from app.services.recommendation import evaluate
 
 SORT_BASE: dict[str, Any] = {
     "sort_size": 5000,
@@ -64,7 +64,7 @@ def run(category: str, answers: dict[str, Any], **overrides: Any) -> dict[str, A
     merged = {**answers, **overrides}
     merged = {k: v for k, v in merged.items() if v is not None}
     response = evaluate(category, merged)
-    assert response["complete"], f"consultation incomplete, pending {response['pending']}"
+    assert response["complete"], f"session incomplete, pending {response['pending']}"
     return response["result"]
 
 

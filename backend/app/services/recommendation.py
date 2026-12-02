@@ -1,4 +1,4 @@
-"""Consultation service: runs the Experta engine for a set of answers.
+"""Recommendation service: runs the Experta engine for a set of answers.
 
 Every evaluation rebuilds working memory from the submitted answers, so a
 changed answer can never leave behind a conclusion derived from the old one.
