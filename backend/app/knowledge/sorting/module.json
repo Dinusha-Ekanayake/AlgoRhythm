@@ -6,27 +6,27 @@
     {
       "id": "data",
       "title": "Your data",
-      "description": "What you are sorting and where it lives."
+      "description": "What you are sorting and how your program holds it."
     },
     {
       "id": "keys",
-      "title": "Key range",
-      "description": "Integer keys open up non-comparison sorts."
+      "title": "Value range",
+      "description": "Whole numbers open up some much faster methods."
     },
     {
       "id": "order",
-      "title": "Existing order",
-      "description": "Some algorithms exploit order that is already present."
+      "title": "Current order",
+      "description": "Some methods are much faster on data that is already partly in order."
     },
     {
       "id": "requirements",
-      "title": "Requirements",
-      "description": "Separate what is essential from what is merely preferred."
+      "title": "What you need",
+      "description": "What must happen, and what would only be nice."
     },
     {
       "id": "priorities",
-      "title": "Priorities",
-      "description": "How to break ties between suitable algorithms."
+      "title": "Your preference",
+      "description": "Used only to choose between methods that all work."
     }
   ],
   "comparison_columns": [

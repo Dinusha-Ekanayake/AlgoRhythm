@@ -5,28 +5,28 @@
   "steps": [
     {
       "id": "task",
-      "title": "Prediction task",
-      "description": "What you want to predict."
+      "title": "What to predict",
+      "description": "The answer you want the computer to give."
     },
     {
       "id": "data",
       "title": "Your data",
-      "description": "Data modality, labels and shape are separate questions."
+      "description": "What your past examples look like."
     },
     {
       "id": "features",
-      "title": "Features",
-      "description": "Feature types, missing values and representation."
+      "title": "Your columns",
+      "description": "The values used to make each prediction."
     },
     {
       "id": "preprocessing",
-      "title": "Preprocessing",
-      "description": "What your pipeline can include."
+      "title": "Data preparation",
+      "description": "Steps that can make more models usable."
     },
     {
       "id": "constraints",
-      "title": "Constraints",
-      "description": "Interpretability, budget and deployment."
+      "title": "Your situation",
+      "description": "Explanations, time, hardware and how the predictions are used."
     }
   ],
   "comparison_columns": [

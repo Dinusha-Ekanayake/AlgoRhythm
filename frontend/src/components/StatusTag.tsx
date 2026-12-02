@@ -22,7 +22,7 @@ export function CfBadge({ cf, label }: { cf: number | null; label: string | null
   if (cf === null || label === null) return null
   return (
     <span className="inline-flex items-baseline gap-1.5 text-sm text-muted">
-      <span className="font-mono text-ink">CF {cf >= 0 ? '+' : ''}{cf.toFixed(2)}</span>
+      <span className="text-ink">Confidence <span className="font-mono">{cf >= 0 ? '+' : ''}{cf.toFixed(2)}</span></span>
       <span>{label}</span>
     </span>
   )

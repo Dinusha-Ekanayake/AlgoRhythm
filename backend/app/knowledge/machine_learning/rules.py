@@ -39,7 +39,7 @@ class MachineLearningEngine(ConsultationEngine):
         "ML-Q01", "question",
         conditions="A machine-learning consultation has started.",
         conclusion="Ask for the prediction task.",
-        explanation="Classification and regression use different candidate models.",
+        explanation="Predicting a group and predicting an amount need different models.",
         status="sourced", sources=("SKL-SUPERVISED",),
     )
     def q_task(self) -> None:
@@ -50,7 +50,7 @@ class MachineLearningEngine(ConsultationEngine):
         Answer(q="ml_task", v="unsure"),
         conditions="The user is unsure of the task type.",
         conclusion="Ask what the target column contains.",
-        explanation="The kind of value in the target column determines whether this is classification or regression.",
+        explanation="What is in that column tells us which kind of prediction this is.",
         status="sourced", sources=("ISLR2",),
     )
     def q_target_kind(self) -> None:
@@ -65,25 +65,25 @@ class MachineLearningEngine(ConsultationEngine):
         status="sourced", sources=("SKL-SUPERVISED",),
     )
     def q_data(self) -> None:
-        self.ask("ml_modality", reason="This module supports tabular data only; other modalities need different methods.")
-        self.ask("ml_labels", reason="Supervised learning needs labelled examples.")
-        self.ask("ml_rows", reason="Row count affects training cost (kernel SVMs scale poorly) and overfitting risk.")
-        self.ask("ml_features", reason="More features than rows calls for regularised models.")
-        self.ask("ml_feature_types", reason="Most models need categorical features encoded; Gaussian Naive Bayes needs numerical features.")
-        self.ask("ml_missing", reason="Several models cannot accept missing values without imputation.")
-        self.ask("ml_sparse", reason="Sparse, high-dimensional data favours linear models.")
-        self.ask("ml_preprocessing", reason="A preprocessing step can make a model eligible, as part of a pipeline.")
-        self.ask("ml_interpret", reason="Some models can be read directly; ensembles and kernel methods cannot.")
-        self.ask("ml_budget", reason="Training cost differs widely between model families.")
-        self.ask("ml_compute", reason="Recorded so that hardware is not mistaken for a reason to choose a complex model.")
-        self.ask("ml_latency", reason="Some models (notably k-NN) are slow at prediction time.")
+        self.ask("ml_modality", reason="This module covers tables only; text, images and sound need different methods.")
+        self.ask("ml_labels", reason="The models here learn from past examples where the right answer is known.")
+        self.ask("ml_rows", reason="Some models become very slow with many rows, and small datasets need simpler models.")
+        self.ask("ml_features", reason="With many columns and few rows, some models just memorise the data instead of learning.")
+        self.ask("ml_feature_types", reason="Most models only accept numbers, so categories must be converted first.")
+        self.ask("ml_missing", reason="Several models cannot handle empty cells unless they are filled in first.")
+        self.ask("ml_sparse", reason="Tables that are mostly zeros suit simpler, linear models.")
+        self.ask("ml_preprocessing", reason="Preparing the data can make more models usable.")
+        self.ask("ml_interpret", reason="Some models are easy to read and explain; others are 'black boxes'.")
+        self.ask("ml_budget", reason="Some models train in seconds, others take hours.")
+        self.ask("ml_compute", reason="Having a powerful computer is not, by itself, a reason to pick a complex model.")
+        self.ask("ml_latency", reason="Some models (such as k-nearest neighbours) are slow to give each answer.")
 
     @rule(
         "ML-Q04", "question",
         Derived(name="task", value="classification"),
         conditions="The task is classification.",
         conclusion="Ask about class balance.",
-        explanation="Class imbalance changes how candidates should be evaluated.",
+        explanation="When one outcome is rare, accuracy alone is misleading, so models must be checked differently.",
         status="sourced", sources=("SKL-METRICS",),
     )
     def q_imbalance(self) -> None:
@@ -94,7 +94,7 @@ class MachineLearningEngine(ConsultationEngine):
         Answer(q="ml_interpret", v=P(lambda v: v in ("essential", "preferred"))),
         conditions="Interpretability matters.",
         conclusion="Ask what kind of interpretability is meant.",
-        explanation="'Interpretable' can mean a readable model or explanations of individual predictions; these lead to different candidates.",
+        explanation="Explaining the whole model and explaining single predictions lead to different choices.",
         status="sourced", sources=("ISLR2",),
     )
     def q_interpret_kind(self) -> None:

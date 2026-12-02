@@ -30,24 +30,24 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
   await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
   await page.getByRole('button', { name: 'About 5,000' }).click()
-  await page.getByRole('radio', { name: 'Yes, it fits in memory' }).check({ force: true })
-  await page.getByRole('radio', { name: /Array or array-backed list/ }).check({ force: true })
-  await page.getByRole('radio', { name: /Custom comparable records/ }).check({ force: true })
+  await page.getByRole('radio', { name: /Yes, it loads without problems/ }).check({ force: true })
+  await page.getByRole('radio', { name: /In a normal list or array/ }).check({ force: true })
+  await page.getByRole('radio', { name: /Several fields or my own rule/ }).check({ force: true })
   await page.keyboard.press('Tab')
   await page.getByRole('button', { name: /Next/ }).press('Enter')
 
-  await expect(page.getByRole('heading', { name: 'Existing order' })).toBeVisible()
-  await page.getByRole('radio', { name: /Mostly sorted/ }).check({ force: true })
+  await expect(page.getByRole('heading', { name: 'Current order' })).toBeVisible()
+  await page.getByRole('radio', { name: /Almost in order already/ }).check({ force: true })
   await page.getByRole('button', { name: /Next/ }).click()
 
-  await expect(page.getByRole('heading', { name: 'Requirements' })).toBeVisible()
-  const radios = ['Required', 'Not sure', 'Up to about one extra copy: O(n)', 'Sort in place; the original may change']
+  await expect(page.getByRole('heading', { name: 'What you need' })).toBeVisible()
+  const radios = [/^Yes, that must happen/, /^Not sure/, /^Enough for a second copy of the data/, /^No, the sorted version can replace it/]
   const groups = page.locator('fieldset')
   for (let i = 0; i < radios.length; i++) {
-    await groups.nth(i).getByRole('radio', { name: radios[i], exact: true }).check({ force: true })
+    await groups.nth(i).getByRole('radio', { name: radios[i] }).check({ force: true })
   }
   await page.getByRole('button', { name: /Next/ }).click()
-  await page.getByRole('radio', { name: /Use a well-tested library sort/ }).check({ force: true })
+  await page.getByRole('radio', { name: /Just use what my language already provides/ }).check({ force: true })
   await page.getByRole('button', { name: /Next/ }).click()
 
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()

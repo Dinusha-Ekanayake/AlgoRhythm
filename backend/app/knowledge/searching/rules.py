@@ -28,7 +28,7 @@ class SearchingEngine(ConsultationEngine):
         "SRCH-Q01", "question",
         conditions="A searching consultation has started.",
         conclusion="Ask for the objective.",
-        explanation="The objective decides which algorithms are even applicable; performance comes second.",
+        explanation="Different goals need completely different methods, so the goal comes first.",
         status="sourced", sources=("NX-SP",),
     )
     def q_objective(self) -> None:
@@ -43,9 +43,9 @@ class SearchingEngine(ConsultationEngine):
         status="sourced", sources=("CLRS4",),
     )
     def q_collection(self) -> None:
-        self.ask("coll_size", reason="Size decides whether repeated O(n) scans are costly.")
+        self.ask("coll_size", reason="Checking every item one by one is fine for small lists but slow for large ones.")
         self.ask("coll_sorted", reason="Binary search is only correct on data sorted by the key.")
-        self.ask("coll_access", reason="Binary search's O(log n) bound needs constant-time random access.")
+        self.ask("coll_access", reason="Binary search jumps to the middle of the list, so it needs a list you can jump around in.")
         self.ask("coll_queries", reason="One-off lookups and repeated lookups favour different approaches.")
         self.ask("coll_match", reason="Boundary and range lookups favour sorted data and binary search.")
 
@@ -55,7 +55,7 @@ class SearchingEngine(ConsultationEngine):
         Answer(q="coll_queries", v=P(lambda v: v in ("repeated", UNKNOWN))),
         conditions="Collection not known to be sorted AND lookups may be repeated.",
         conclusion="Ask whether sorting once beforehand is allowed.",
-        explanation="Sorting once could make every later lookup O(log n), if you are allowed to reorder the data.",
+        explanation="Putting the list in order once can make every later search much faster.",
         status="sourced", sources=("CLRS4",),
     )
     def q_preprocess(self) -> None:
@@ -70,17 +70,17 @@ class SearchingEngine(ConsultationEngine):
         status="sourced", sources=("CLRS4",),
     )
     def q_graph(self) -> None:
-        self.ask("graph_size", reason="Some methods (Floyd-Warshall) grow with V^3 and become impractical on large graphs.")
+        self.ask("graph_size", reason="Some methods (Floyd-Warshall) become far too slow when there are many places.")
         self.ask("graph_density", reason="Dense graphs favour matrix-based all-pairs methods; sparse graphs favour repeated single-source runs.")
-        self.ask("graph_directed", reason="In an undirected graph a negative edge is itself a negative cycle.")
-        self.ask("graph_memory", reason="Floyd-Warshall needs a V x V matrix.")
+        self.ask("graph_directed", reason="With two-way connections, a step that gives something back can be repeated forever.")
+        self.ask("graph_memory", reason="Floyd-Warshall keeps a table with one entry for every pair of places, which needs a lot of memory.")
 
     @rule(
         "SRCH-Q05", "question",
         Answer(q="search_objective", v="exploration"),
         conditions="Objective: exploration.",
         conclusion="Ask what the exploration must deliver.",
-        explanation="BFS and DFS both explore everything reachable, but give different orders and structural information.",
+        explanation="Breadth-first and depth-first search both visit everything reachable, but in a different order and with different uses.",
         status="sourced", sources=("CLRS4",),
     )
     def q_explore(self) -> None:
@@ -95,9 +95,9 @@ class SearchingEngine(ConsultationEngine):
         status="sourced", sources=("NX-SP",),
     )
     def q_paths(self) -> None:
-        self.ask("graph_weighted", reason="BFS gives shortest paths only when every edge costs the same.")
+        self.ask("graph_weighted", reason="Breadth-first search finds the shortest route only when every step costs the same.")
         self.ask("graph_pairs", reason="Single-pair, single-source and all-pairs problems need different algorithms.")
-        self.ask("graph_optimal", reason="A* with an overestimating heuristic is fast but not guaranteed optimal.")
+        self.ask("graph_optimal", reason="Fast shortcuts may return a good route that is not the very best one.")
 
     @rule(
         "SRCH-Q07", "question",
@@ -105,7 +105,7 @@ class SearchingEngine(ConsultationEngine):
         Answer(q="graph_weighted", v=WEIGHTED_OR_UNKNOWN),
         conditions="Shortest paths on a (possibly) weighted graph.",
         conclusion="Ask about negative costs.",
-        explanation="Standard Dijkstra and A* are incorrect when any edge cost is negative.",
+        explanation="Dijkstra's algorithm and A* can give wrong answers if any step gives something back.",
         status="sourced", sources=("CLRS4", "NX-SP"),
     )
     def q_negative(self) -> None:
@@ -116,7 +116,7 @@ class SearchingEngine(ConsultationEngine):
         Answer(q="graph_negative", v="some"),
         conditions="Some edge costs are negative.",
         conclusion="Ask about negative cycles.",
-        explanation="A reachable negative cycle means no shortest path exists through it.",
+        explanation="If a loop keeps gaining, there is no 'cheapest' route through it; the system must know.",
         status="sourced", sources=("CLRS4",),
     )
     def q_neg_cycle(self) -> None:
@@ -129,7 +129,7 @@ class SearchingEngine(ConsultationEngine):
         NOT(Answer(q="graph_negative", v="some")),
         conditions="A single destination (or unknown) AND no known negative costs.",
         conclusion="Ask about a heuristic.",
-        explanation="A* can search toward a single destination faster if a suitable heuristic exists.",
+        explanation="A* can head straight for one destination if you can estimate how far it still is.",
         status="sourced", sources=("HART1968", "RN-AIMA4"),
     )
     def q_heuristic(self) -> None:

@@ -17,7 +17,7 @@ export function ComparisonTable({ candidates, columns }: ComparisonTableProps) {
           <tr>
             <th scope="col" className="px-4 py-2 font-medium">Algorithm</th>
             <th scope="col" className="px-4 py-2 font-medium">Status</th>
-            <th scope="col" className="px-4 py-2 font-medium">Support</th>
+            <th scope="col" className="px-4 py-2 font-medium">Confidence</th>
             {columns.map((c) => (
               <th key={c.key} scope="col" className="px-4 py-2 font-medium">
                 {c.label}

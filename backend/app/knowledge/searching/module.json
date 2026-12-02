@@ -5,28 +5,28 @@
   "steps": [
     {
       "id": "objective",
-      "title": "Objective",
-      "description": "What the search must achieve comes before any performance comparison."
+      "title": "Your goal",
+      "description": "What you need comes before which method is fastest."
     },
     {
       "id": "collection",
-      "title": "The collection",
-      "description": "How the items are stored and queried."
+      "title": "Your list",
+      "description": "How the items are kept and how you search them."
     },
     {
       "id": "graph",
-      "title": "The graph",
-      "description": "Structure and size of the network."
+      "title": "Your network",
+      "description": "The places or things, and how they are connected."
     },
     {
       "id": "paths",
-      "title": "Path requirements",
-      "description": "Edge costs, which paths, and how exact."
+      "title": "Routes",
+      "description": "What the connections cost and which routes you need."
     },
     {
       "id": "heuristic",
-      "title": "Heuristic",
-      "description": "Only relevant for a single target."
+      "title": "Distance estimate",
+      "description": "Only needed when you go to one destination."
     }
   ],
   "comparison_columns": [

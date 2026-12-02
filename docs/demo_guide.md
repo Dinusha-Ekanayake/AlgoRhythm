@@ -19,7 +19,7 @@ Alternatively run `./start.ps1` and open <http://127.0.0.1:8765>.
 ## 3. System-led consultation (2 min): **Sorting** from scratch
 
 - The system asks the questions, grouped into short steps, and each has **Why are you asking?** with the rule id that asked it (for example `SORT-Q01`).
-- Choose *Integers* as the key type: a follow-up step **Key range** appears (`SORT-Q02`). Only relevant questions are asked.
+- For "What are you sorting by?" choose *Whole numbers*: a follow-up step **Value range** appears (`SORT-Q02`). Only relevant questions are asked.
 - Answer *Not sure* for stability, then finish.
 
 ## 4. Example cases
@@ -51,7 +51,7 @@ On any result, expand **Reasoning trace**:
 
 ## 6. Editing answers (1 min)
 
-From the results page, use the pencil icon to change an answer (for example *Stability → Not important* in the school results case). The engine re-runs from scratch and a notice names the previous recommendation.
+From the results page, use the pencil icon to change an answer (for example change "If two items are equal, must they keep the order they had before?" to *It does not matter* in the school results case). The engine re-runs from scratch and a notice names the previous recommendation.
 
 ## Lecture characteristics, and where they appear
 
@@ -67,3 +67,7 @@ From the results page, use the pencil icon to change an answer (for example *Sta
 | Explanations | Rule-tagged reasons, "Why not the others?", trace |
 | Conflict set and conflict resolution | Agenda snapshots ordered by salience |
 | Forward chaining | Experta RETE: answers → derived → eligibility → support |
+
+## Question design
+
+Questions are written for people who are not algorithm experts. They ask about the user's situation in everyday terms (for example "Does the sort have to be fast every time, even on unusual data?"), and the rules translate the answers into technical requirements (here, a guaranteed O(n log n) worst case). That translation is the expertise the system provides.

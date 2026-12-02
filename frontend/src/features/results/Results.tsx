@@ -86,7 +86,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
               <li key={c.id} className="px-4 py-3">
                 <p className="flex flex-wrap items-center gap-x-3">
                   <span className="font-medium text-ink">{c.name}</span>
-                  <span className="font-mono text-xs text-muted">CF {c.cf?.toFixed(2)} · {c.cf_label}</span>
+                  <span className="font-mono text-xs text-muted">Confidence {c.cf?.toFixed(2)} · {c.cf_label}</span>
                 </p>
                 <ul className="mt-1 text-muted">
                   {c.reasons_against.slice(0, 2).map((r) => (

@@ -35,23 +35,23 @@ class SortingEngine(ConsultationEngine):
         status="sourced", sources=("CLRS4",),
     )
     def q_core(self) -> None:
-        self.ask("sort_size", reason="Item count decides whether quadratic algorithms are acceptable and how much linear-time sorts gain.")
-        self.ask("sort_fits_memory", reason="Every candidate here is an in-memory sort; data that does not fit needs an external sort.")
-        self.ask("sort_structure", reason="Heapsort, quicksort and Timsort rely on random access, while linked lists favour merge sort.")
-        self.ask("sort_key_type", reason="Counting sort and radix sort only work on integer keys.")
-        self.ask("sort_order", reason="Insertion sort and Timsort run faster on data that is already partly ordered.")
-        self.ask("sort_stability", reason="Quicksort and heapsort are not stable; if stability is essential they must be excluded.")
-        self.ask("sort_worst_case", reason="Quicksort and insertion sort can take quadratic time on unlucky inputs.")
-        self.ask("sort_memory", reason="Merge sort (arrays), counting sort, radix sort and Timsort need O(n) or more extra memory.")
-        self.ask("sort_preserve", reason="Keeping the original requires a copy, which interacts with your memory limit.")
-        self.ask("sort_priority", reason="Used only to rank algorithms that already satisfy every essential requirement.")
+        self.ask("sort_size", reason="Some simple methods are fine for a few hundred items but become very slow for large lists.")
+        self.ask("sort_fits_memory", reason="All the methods here work on data loaded into memory; data too big to load needs a different approach.")
+        self.ask("sort_structure", reason="Heapsort and quicksort jump around the data and only work well on normal lists; merge sort suits linked lists.")
+        self.ask("sort_key_type", reason="Counting sort and radix sort are very fast, but only for whole numbers.")
+        self.ask("sort_order", reason="Insertion sort and Timsort are much faster when the data is already nearly in order.")
+        self.ask("sort_stability", reason="Quicksort and heapsort can swap equal items around, so they are ruled out if equal items must keep their order.")
+        self.ask("sort_worst_case", reason="Quicksort and insertion sort can become very slow on some unlucky inputs.")
+        self.ask("sort_memory", reason="Merge sort, counting sort, radix sort and Timsort need extra memory about the size of the data.")
+        self.ask("sort_preserve", reason="Keeping the original means sorting a copy, which needs extra memory.")
+        self.ask("sort_priority", reason="Used only to choose between methods that already meet everything you need.")
 
     @rule(
         "SORT-Q02", "question",
         Answer(q="sort_key_type", v="integers"),
         conditions="Keys are integers.",
         conclusion="Ask for the key range.",
-        explanation="You have integer keys, so the key range decides whether counting sort is feasible and efficient.",
+        explanation="With whole numbers in a small range (such as marks from 0 to 100), counting sort can be the fastest choice.",
         status="sourced", sources=("CLRS4",),
     )
     def q_key_range(self) -> None:

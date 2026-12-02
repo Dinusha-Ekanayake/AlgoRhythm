@@ -4,22 +4,22 @@
     "step": "objective",
     "type": "single",
     "allow_unknown": false,
-    "prompt": "What must the search achieve?",
+    "prompt": "What are you trying to do?",
     "options": [
       {
         "id": "collection",
-        "label": "Find an item in a collection",
-        "description": "Look up a value or record in a list or array"
+        "label": "Look something up in a list",
+        "description": "For example find a student by index number"
       },
       {
         "id": "exploration",
-        "label": "Explore a graph or check reachability",
-        "description": "Visit connected nodes, detect cycles, order dependencies"
+        "label": "Find out what is connected to what",
+        "description": "For example which courses depend on which, or whether there is a loop"
       },
       {
         "id": "shortest_path",
-        "label": "Find shortest paths",
-        "description": "Routes, minimum cost, fewest hops"
+        "label": "Find the best route between places",
+        "description": "For example the shortest, quickest or cheapest way from A to B"
       }
     ],
     "probe": false
@@ -31,7 +31,7 @@
     "integer": true,
     "min": 0,
     "max": 1000000000000,
-    "prompt": "Roughly how many items are in the collection?",
+    "prompt": "About how many items are in the list?",
     "unit": "items",
     "presets": [
       {
@@ -46,40 +46,42 @@
         "label": "About 10 million",
         "value": 10000000
       }
-    ]
+    ],
+    "help": "A rough guess is fine."
   },
   {
     "id": "coll_sorted",
     "step": "collection",
     "type": "single",
-    "prompt": "Is the collection sorted by the search key?",
+    "prompt": "Is the list already in order by the thing you look up?",
     "options": [
       {
         "id": "sorted",
-        "label": "Yes, sorted"
+        "label": "Yes, it is in order"
       },
       {
         "id": "unsorted",
-        "label": "No"
+        "label": "No, it is mixed up"
       }
-    ]
+    ],
+    "help": "For example, if you search by index number, are the items arranged by index number?"
   },
   {
     "id": "coll_access",
     "step": "collection",
     "type": "single",
-    "prompt": "Can you jump directly to any position?",
-    "help": "Random access means reading the i-th item takes constant time, as in an array.",
+    "prompt": "How is the list stored?",
+    "help": "If you are not sure, it is almost certainly a normal list.",
     "options": [
       {
         "id": "random",
-        "label": "Yes, random access",
-        "description": "Array, Python list, ArrayList"
+        "label": "In a normal list, array or table",
+        "description": "Python list, Java ArrayList, a spreadsheet column"
       },
       {
         "id": "sequential",
-        "label": "No, sequential only",
-        "description": "Linked list, stream, file read front to back"
+        "label": "Read one item after another",
+        "description": "A linked list, a file read line by line, or a data stream"
       }
     ]
   },
@@ -87,15 +89,16 @@
     "id": "coll_queries",
     "step": "collection",
     "type": "single",
-    "prompt": "How often will you search this collection?",
+    "prompt": "How often will you search the same list?",
     "options": [
       {
         "id": "one",
-        "label": "Once, or very rarely"
+        "label": "Once, or only now and then"
       },
       {
         "id": "repeated",
-        "label": "Many times without the data changing"
+        "label": "Many times while the list stays the same",
+        "description": "For example every time a user types a name"
       }
     ]
   },
@@ -103,8 +106,8 @@
     "id": "coll_preprocess",
     "step": "collection",
     "type": "single",
-    "prompt": "May you sort the data once before the searches start?",
-    "help": "Sorting costs O(n log n) once, then each lookup can be O(log n).",
+    "prompt": "Is it OK to put the list in order once before the searches start?",
+    "help": "Ordering the list takes a moment once, but then every search becomes much faster.",
     "options": [
       {
         "id": "allowed",
@@ -112,7 +115,7 @@
       },
       {
         "id": "not_allowed",
-        "label": "No, its order must stay as is"
+        "label": "No, the list must keep its current order"
       }
     ]
   },
@@ -120,17 +123,17 @@
     "id": "coll_match",
     "step": "collection",
     "type": "single",
-    "prompt": "What kind of lookup do you need?",
+    "prompt": "What are you looking for?",
     "options": [
       {
         "id": "exact",
-        "label": "Exact match",
-        "description": "Is value x present?"
+        "label": "One exact item",
+        "description": "For example the student with index 2021/CS/045"
       },
       {
         "id": "boundary",
-        "label": "Boundary or range",
-        "description": "First item >= x, all items between a and b"
+        "label": "Items in a range, or the nearest one",
+        "description": "For example all orders between Rs 1,000 and Rs 5,000, or the first date after 1 June"
       }
     ]
   },
@@ -138,21 +141,21 @@
     "id": "explore_need",
     "step": "graph",
     "type": "single",
-    "prompt": "What do you need from the exploration?",
+    "prompt": "What do you want to find out?",
     "options": [
       {
         "id": "reachability",
-        "label": "Just which nodes are reachable"
+        "label": "Which places can be reached from a starting point"
       },
       {
         "id": "nearest_first",
-        "label": "Visit nodes nearest-first",
-        "description": "Levels, fewest hops from the start"
+        "label": "What is closest first, then the next closest",
+        "description": "For example friends, then friends of friends"
       },
       {
         "id": "structure",
-        "label": "Structural analysis",
-        "description": "Cycle detection, dependency (topological) order, components"
+        "label": "Dependencies, loops or separate groups",
+        "description": "For example the order to take courses, or circular dependencies"
       }
     ]
   },
@@ -163,8 +166,8 @@
     "integer": true,
     "min": 0,
     "max": 1000000000000,
-    "prompt": "Roughly how many nodes (vertices) does the graph have?",
-    "unit": "nodes",
+    "prompt": "About how many places or points are there?",
+    "unit": "places",
     "presets": [
       {
         "label": "About 100",
@@ -178,22 +181,24 @@
         "label": "About 1 million",
         "value": 1000000
       }
-    ]
+    ],
+    "help": "On a map these are towns or junctions; in a social network, people; in a course plan, courses."
   },
   {
     "id": "graph_density",
     "step": "graph",
     "type": "single",
-    "prompt": "How densely connected is the graph?",
-    "help": "Road networks are sparse: each junction connects to only a few others. A dense graph has edges between most pairs.",
+    "prompt": "Is each point connected to only a few others, or to most of them?",
     "options": [
       {
         "id": "sparse",
-        "label": "Sparse"
+        "label": "Only a few",
+        "description": "Like roads: each junction meets a handful of others"
       },
       {
         "id": "dense",
-        "label": "Dense"
+        "label": "Most of them",
+        "description": "Like flights between all the major cities"
       }
     ]
   },
@@ -201,15 +206,17 @@
     "id": "graph_directed",
     "step": "graph",
     "type": "single",
-    "prompt": "Are the edges one-way (directed) or two-way (undirected)?",
+    "prompt": "Can every connection be used in both directions?",
     "options": [
       {
         "id": "directed",
-        "label": "Directed (one-way)"
+        "label": "No, some are one-way",
+        "description": "One-way streets, 'follows' on social media, course prerequisites"
       },
       {
         "id": "undirected",
-        "label": "Undirected (two-way)"
+        "label": "Yes, all work both ways",
+        "description": "Two-way roads, friendships"
       }
     ]
   },
@@ -217,11 +224,12 @@
     "id": "graph_memory",
     "step": "graph",
     "type": "single",
-    "prompt": "Is memory tight?",
+    "prompt": "Is the computer short of memory?",
     "options": [
       {
         "id": "limited",
-        "label": "Yes, memory is limited"
+        "label": "Yes",
+        "description": "A small device, or a very large map"
       },
       {
         "id": "flexible",
@@ -233,16 +241,18 @@
     "id": "graph_weighted",
     "step": "paths",
     "type": "single",
-    "prompt": "Do edges have different costs?",
-    "help": "Unweighted means every edge costs the same (one hop). Weighted means distances, times or prices differ.",
+    "prompt": "Do some connections cost more than others?",
+    "help": "Cost can mean distance, travel time, price or fuel.",
     "options": [
       {
         "id": "unweighted",
-        "label": "No, every edge costs the same"
+        "label": "No, every step counts the same",
+        "description": "You only care about the number of steps or stops"
       },
       {
         "id": "weighted",
-        "label": "Yes, edges have different costs"
+        "label": "Yes, they differ",
+        "description": "For example roads of different lengths"
       }
     ]
   },
@@ -250,16 +260,16 @@
     "id": "graph_negative",
     "step": "paths",
     "type": "single",
-    "prompt": "Can any edge cost be negative?",
-    "help": "Negative costs arise from refunds, discounts or gains. Standard Dijkstra and A* require non-negative costs.",
+    "prompt": "Can any step give you something back instead of costing?",
+    "help": "For example a refund, cashback or discount on one leg of the trip.",
     "options": [
       {
         "id": "none",
-        "label": "No, all costs are zero or positive"
+        "label": "No, every step costs something (or nothing)"
       },
       {
         "id": "some",
-        "label": "Yes, some are negative"
+        "label": "Yes, some steps give something back"
       }
     ]
   },
@@ -267,16 +277,16 @@
     "id": "graph_neg_cycle",
     "step": "paths",
     "type": "single",
-    "prompt": "Is there a negative-cost cycle reachable from where your paths start?",
-    "help": "Going round such a cycle lowers the cost without limit, so no shortest path exists through it.",
+    "prompt": "Could someone go round a loop and keep gaining forever?",
+    "help": "For example a route A to B and back to A where the refunds add up to more than the costs.",
     "options": [
       {
         "id": "none",
-        "label": "No negative cycle"
+        "label": "No"
       },
       {
         "id": "present",
-        "label": "Yes, there is one"
+        "label": "Yes, such a loop exists"
       }
     ]
   },
@@ -284,19 +294,20 @@
     "id": "graph_pairs",
     "step": "paths",
     "type": "single",
-    "prompt": "Which shortest paths do you need?",
+    "prompt": "Which routes do you need?",
     "options": [
       {
         "id": "single_pair",
-        "label": "One start to one destination"
+        "label": "From one place to one other place"
       },
       {
         "id": "single_source",
-        "label": "One start to every destination"
+        "label": "From one place to every other place",
+        "description": "For example delivery times from a warehouse to every shop"
       },
       {
         "id": "all_pairs",
-        "label": "Between every pair of nodes",
+        "label": "Between every pair of places",
         "description": "For example a distance table between all branches"
       }
     ]
@@ -305,15 +316,15 @@
     "id": "graph_optimal",
     "step": "paths",
     "type": "single",
-    "prompt": "Must the path be guaranteed shortest?",
+    "prompt": "Must the route be the very best one?",
     "options": [
       {
         "id": "required",
-        "label": "Yes, it must be optimal"
+        "label": "Yes, it must be the shortest or cheapest"
       },
       {
         "id": "not_required",
-        "label": "No, a good path found quickly is enough"
+        "label": "No, a good route found quickly is enough"
       }
     ]
   },
@@ -321,25 +332,27 @@
     "id": "graph_heuristic",
     "step": "heuristic",
     "type": "single",
-    "prompt": "Do you have an estimate of the remaining cost to the destination?",
-    "help": "Admissible: never overestimates the true remaining cost. Consistent: also satisfies h(u) <= cost(u, v) + h(v) for every edge. Straight-line distance on a road map is consistent when edge costs are road lengths.",
+    "prompt": "Can you estimate how far the destination still is from any point?",
+    "help": "On a map, the straight-line ('as the crow flies') distance is a good estimate, because it is never longer than the real route.",
     "options": [
       {
         "id": "consistent",
-        "label": "Yes, and it is consistent",
-        "description": "e.g. straight-line distance with distance costs"
+        "label": "Yes, like straight-line distance on a map",
+        "description": "Never more than the real remaining cost"
       },
       {
         "id": "admissible",
-        "label": "Yes, admissible but not known to be consistent"
+        "label": "Yes, another estimate that is never too high",
+        "description": "For example the cheapest possible fare for the remaining stops"
       },
       {
         "id": "inadmissible",
-        "label": "Yes, but it may overestimate"
+        "label": "Yes, but it is only a rough guess",
+        "description": "It may sometimes be higher than the real cost"
       },
       {
         "id": "none",
-        "label": "No estimate available"
+        "label": "No"
       }
     ]
   }

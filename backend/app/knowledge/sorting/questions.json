@@ -1,101 +1,236 @@
 [
   {
-    "id": "sort_size", "step": "data", "type": "count", "integer": true, "min": 0, "max": 1000000000000,
-    "prompt": "Roughly how many items will you sort?",
-    "help": "An estimate is fine. Size thresholds are documented heuristics, not hard limits.",
+    "id": "sort_size",
+    "step": "data",
+    "type": "count",
+    "integer": true,
+    "min": 0,
+    "max": 1000000000000,
+    "prompt": "About how many items do you need to put in order?",
+    "help": "A rough guess is fine: a class list is about 40, a shop's products about 5,000, a national phone directory about 1 million.",
     "unit": "items",
-    "presets": [{"label": "About 30", "value": 30}, {"label": "About 5,000", "value": 5000}, {"label": "About 1 million", "value": 1000000}]
-  },
-  {
-    "id": "sort_fits_memory", "step": "data", "type": "single",
-    "prompt": "Does all the data fit in main memory (RAM) at once?",
-    "help": "Quick check: if your program can load all the items into one list or array without running out of memory, it fits. Rough estimate: number of items × size of one item should be well under your free RAM (for example, 1 million records of about 100 bytes is roughly 100 MB, which fits easily on an 8 GB laptop). Python objects take several times their raw size.",
-    "options": [
-      {"id": "yes", "label": "Yes, it fits in memory", "description": "It loads into one list or array in your program"},
-      {"id": "no", "label": "No, it is on disk or too large", "description": "Too big to load at once, for example a multi-gigabyte file or database table"}
+    "presets": [
+      {
+        "label": "About 30",
+        "value": 30
+      },
+      {
+        "label": "About 5,000",
+        "value": 5000
+      },
+      {
+        "label": "About 1 million",
+        "value": 1000000
+      }
     ]
   },
   {
-    "id": "sort_structure", "step": "data", "type": "single",
-    "prompt": "What is your data already held in?",
-    "help": "Tell us what your program uses now; you do not need to choose. It matters because some sorts (quicksort, heapsort) jump around the data and are only efficient on arrays, while merge sort works naturally on linked lists.",
+    "id": "sort_fits_memory",
+    "step": "data",
+    "type": "single",
+    "prompt": "Can your program load all of the data at once?",
+    "help": "Quick check: if you can open or load everything into one list in your program without it running out of memory, the answer is yes. Most data under a few hundred megabytes fits easily on a normal laptop.",
     "options": [
-      {"id": "array", "label": "Array or array-backed list", "description": "Python list, Java array/ArrayList, C++ vector"},
-      {"id": "linked_list", "label": "Linked list", "description": "Only sequential access"}
+      {
+        "id": "yes",
+        "label": "Yes, it loads without problems",
+        "description": "Most everyday data: files, spreadsheets, query results"
+      },
+      {
+        "id": "no",
+        "label": "No, it is too big to load at once",
+        "description": "For example a multi-gigabyte file or a huge database table"
+      }
     ]
   },
   {
-    "id": "sort_key_type", "step": "data", "type": "single",
-    "prompt": "What type of key are you sorting by?",
+    "id": "sort_structure",
+    "step": "data",
+    "type": "single",
+    "prompt": "How does your program keep the items?",
+    "help": "You do not need to choose anything; just tell us what your code already uses. If you are not sure, it is almost certainly a normal list.",
     "options": [
-      {"id": "integers", "label": "Integers", "description": "IDs, years, marks, quantities"},
-      {"id": "decimals", "label": "Decimal numbers", "description": "Prices, measurements"},
-      {"id": "strings", "label": "Text", "description": "Names, codes"},
-      {"id": "records", "label": "Custom comparable records", "description": "Ordered by a comparison function or several fields"}
+      {
+        "id": "array",
+        "label": "In a normal list or array",
+        "description": "Python list, Java ArrayList, JavaScript array, C++ vector"
+      },
+      {
+        "id": "linked_list",
+        "label": "In a linked list",
+        "description": "Each item points to the next one, as in a LinkedList class"
+      }
     ]
   },
   {
-    "id": "sort_key_range", "step": "keys", "type": "range",
-    "prompt": "What are the smallest and largest key values?",
-    "help": "Counting sort needs a known, bounded range. A small range relative to the item count favours it.",
-    "min": -1000000000000, "max": 1000000000000, "integer": true
-  },
-  {
-    "id": "sort_order", "step": "order", "type": "single",
-    "prompt": "How ordered is the data before sorting?",
+    "id": "sort_key_type",
+    "step": "data",
+    "type": "single",
+    "prompt": "What are you sorting by?",
     "options": [
-      {"id": "nearly_sorted", "label": "Mostly sorted", "description": "A few items out of place, or appended to sorted data"},
-      {"id": "reversed", "label": "Mostly in reverse order"},
-      {"id": "random", "label": "No particular order"}
+      {
+        "id": "integers",
+        "label": "Whole numbers",
+        "description": "Marks, ages, years, ID numbers, quantities"
+      },
+      {
+        "id": "decimals",
+        "label": "Numbers with decimals",
+        "description": "Prices, weights, temperatures"
+      },
+      {
+        "id": "strings",
+        "label": "Words or text",
+        "description": "Names, codes, titles"
+      },
+      {
+        "id": "records",
+        "label": "Several fields or my own rule",
+        "description": "For example by marks, then by name"
+      }
     ]
   },
   {
-    "id": "sort_stability", "step": "requirements", "type": "single",
-    "prompt": "Must records with equal keys keep their original relative order?",
-    "help": "Stable sorting: records with equal keys retain their original relative order. This matters when sorting by one field after another (for example by marks, then by district).",
+    "id": "sort_key_range",
+    "step": "keys",
+    "type": "range",
+    "prompt": "What are the smallest and largest values?",
+    "help": "For example, exam marks go from 0 to 100 and birth years from 1950 to 2010.",
+    "min": -1000000000000,
+    "max": 1000000000000,
+    "integer": true
+  },
+  {
+    "id": "sort_order",
+    "step": "order",
+    "type": "single",
+    "prompt": "Before sorting, what order is the data usually in?",
     "options": [
-      {"id": "required", "label": "Required"},
-      {"id": "preferred", "label": "Preferred"},
-      {"id": "unimportant", "label": "Not important"}
+      {
+        "id": "nearly_sorted",
+        "label": "Almost in order already",
+        "description": "For example a sorted list with a few new items added at the end"
+      },
+      {
+        "id": "reversed",
+        "label": "Mostly backwards",
+        "description": "For example newest-first when you need oldest-first"
+      },
+      {
+        "id": "random",
+        "label": "Mixed up",
+        "description": "No particular order"
+      }
     ]
   },
   {
-    "id": "sort_worst_case", "step": "requirements", "type": "single",
-    "prompt": "Do you need a guaranteed worst-case running time of O(n log n) or better?",
-    "help": "Some algorithms are fast on typical inputs but quadratic on unlucky ones. Guarantees matter for untrusted inputs or strict deadlines.",
+    "id": "sort_stability",
+    "step": "requirements",
+    "type": "single",
+    "prompt": "If two items are equal, must they keep the order they had before?",
+    "help": "Example: your list is already in name order and you now sort it by marks. Should students with the same mark stay in name order?",
     "options": [
-      {"id": "required", "label": "Required"},
-      {"id": "preferred", "label": "Preferred"},
-      {"id": "unimportant", "label": "Not important"}
+      {
+        "id": "required",
+        "label": "Yes, that must happen"
+      },
+      {
+        "id": "preferred",
+        "label": "It would be nice"
+      },
+      {
+        "id": "unimportant",
+        "label": "It does not matter"
+      }
     ]
   },
   {
-    "id": "sort_memory", "step": "requirements", "type": "single",
-    "prompt": "How much extra memory may the sort use?",
-    "help": "Auxiliary memory is memory beyond the input itself. O(log n) is the recursion stack of a well-implemented quicksort.",
+    "id": "sort_worst_case",
+    "step": "requirements",
+    "type": "single",
+    "prompt": "Does the sort have to be fast every time, even on unusual data?",
+    "help": "Some quick methods slow down badly on rare, unlucky data, or on data someone arranges on purpose to slow you down.",
     "options": [
-      {"id": "minimal", "label": "Minimal: O(1) or O(log n) only", "description": "Embedded devices, very large in-memory arrays"},
-      {"id": "linear", "label": "Up to about one extra copy: O(n)"},
-      {"id": "flexible", "label": "Not a concern"}
+      {
+        "id": "required",
+        "label": "Yes, it must never be slow",
+        "description": "Data comes from the public or the internet, or a slow run would cause real problems"
+      },
+      {
+        "id": "preferred",
+        "label": "Preferably"
+      },
+      {
+        "id": "unimportant",
+        "label": "No, fast on average is fine",
+        "description": "For example a one-off script or a class project"
+      }
     ]
   },
   {
-    "id": "sort_preserve", "step": "requirements", "type": "single",
-    "prompt": "May the sort rearrange the original data, or must the original stay untouched?",
-    "help": "Keeping the original means sorting a copy, which costs O(n) extra time and memory whichever algorithm you choose.",
+    "id": "sort_memory",
+    "step": "requirements",
+    "type": "single",
+    "prompt": "How much spare memory is there for the sort?",
     "options": [
-      {"id": "modify", "label": "Sort in place; the original may change"},
-      {"id": "preserve", "label": "The original must stay untouched"}
+      {
+        "id": "minimal",
+        "label": "Very little",
+        "description": "A small device such as a sensor, microcontroller or old phone"
+      },
+      {
+        "id": "linear",
+        "label": "Enough for a second copy of the data",
+        "description": "A normal laptop or server"
+      },
+      {
+        "id": "flexible",
+        "label": "Plenty, memory is not a concern"
+      }
     ]
   },
   {
-    "id": "sort_priority", "step": "priorities", "type": "single", "allow_unknown": false,
-    "prompt": "Among suitable algorithms, what matters most to you?",
+    "id": "sort_preserve",
+    "step": "requirements",
+    "type": "single",
+    "prompt": "After sorting, do you still need the data in its original order?",
     "options": [
-      {"id": "simplicity", "label": "Simple to implement and explain", "description": "You are writing the sort yourself"},
-      {"id": "speed", "label": "Fast on typical inputs"},
-      {"id": "library", "label": "Use a well-tested library sort", "description": "Your language's built-in sort is acceptable"},
-      {"id": "none", "label": "No particular preference"}
+      {
+        "id": "modify",
+        "label": "No, the sorted version can replace it"
+      },
+      {
+        "id": "preserve",
+        "label": "Yes, keep the original order as well",
+        "description": "For example to show the list both ways"
+      }
+    ]
+  },
+  {
+    "id": "sort_priority",
+    "step": "priorities",
+    "type": "single",
+    "allow_unknown": false,
+    "prompt": "What matters most to you?",
+    "options": [
+      {
+        "id": "simplicity",
+        "label": "Something I can write and explain myself",
+        "description": "For example coursework where you must code the sort yourself"
+      },
+      {
+        "id": "speed",
+        "label": "Running as fast as possible"
+      },
+      {
+        "id": "library",
+        "label": "Just use what my language already provides",
+        "description": "Python sorted(), Java Collections.sort(), JavaScript sort()"
+      },
+      {
+        "id": "none",
+        "label": "No preference"
+      }
     ]
   }
 ]

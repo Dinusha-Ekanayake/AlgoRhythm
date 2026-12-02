@@ -4,21 +4,21 @@
     "step": "task",
     "type": "single",
     "allow_unknown": false,
-    "prompt": "What do you want to predict?",
+    "prompt": "What do you want the computer to predict?",
     "options": [
       {
         "id": "classification",
-        "label": "A category",
-        "description": "Classification: churn yes/no, loan approved, disease present"
+        "label": "Which group something belongs to",
+        "description": "For example will a customer leave (yes or no), or which disease a leaf has"
       },
       {
         "id": "regression",
-        "label": "A number",
-        "description": "Regression: demand, price, delivery time"
+        "label": "An amount or a number",
+        "description": "For example next week's sales, a house price or a temperature"
       },
       {
         "id": "unsure",
-        "label": "I am not sure which"
+        "label": "I am not sure"
       }
     ],
     "probe": false
@@ -27,17 +27,17 @@
     "id": "ml_target_kind",
     "step": "task",
     "type": "single",
-    "prompt": "Look at the column you want to predict. What does it contain?",
+    "prompt": "Look at the column you want to predict. What is in it?",
     "options": [
       {
         "id": "category",
-        "label": "Labels from a fixed set",
-        "description": "e.g. 'paid', 'late', 'defaulted'"
+        "label": "Group names, or yes and no",
+        "description": "For example 'yes' and 'no', or 'low', 'medium' and 'high'"
       },
       {
         "id": "number",
-        "label": "Measured quantities",
-        "description": "e.g. 12.5 kg, Rs 3,400, 41 minutes"
+        "label": "Amounts or measurements",
+        "description": "For example 1250.50 or 37.2"
       }
     ]
   },
@@ -45,24 +45,25 @@
     "id": "ml_modality",
     "step": "data",
     "type": "single",
-    "prompt": "What kind of data is the input?",
-    "help": "Tabular data has rows (examples) and columns (features), as in a spreadsheet or database table.",
+    "prompt": "What does your data look like?",
     "options": [
       {
         "id": "tabular",
-        "label": "Tabular"
+        "label": "A table",
+        "description": "Rows and columns, like an Excel sheet or a database table"
       },
       {
         "id": "text",
-        "label": "Free text"
+        "label": "Written text",
+        "description": "Reviews, messages, documents"
       },
       {
         "id": "images",
-        "label": "Images"
+        "label": "Photos or images"
       },
       {
         "id": "audio",
-        "label": "Audio"
+        "label": "Sound recordings"
       },
       {
         "id": "mixed",
@@ -75,12 +76,12 @@
     "id": "ml_labels",
     "step": "data",
     "type": "single",
-    "prompt": "Do your training examples have the correct answer (label) recorded?",
-    "help": "Supervised learning needs examples whose target value is known.",
+    "prompt": "In your past data, is the right answer already recorded for each row?",
+    "help": "For example, to predict which customers will leave, each past customer must be marked 'left' or 'stayed'.",
     "options": [
       {
         "id": "available",
-        "label": "Yes, for all or nearly all rows"
+        "label": "Yes, for (almost) every row"
       },
       {
         "id": "partial",
@@ -88,7 +89,7 @@
       },
       {
         "id": "unavailable",
-        "label": "No labels"
+        "label": "No, the answers are not recorded"
       }
     ]
   },
@@ -99,7 +100,7 @@
     "integer": true,
     "min": 1,
     "max": 100000000000,
-    "prompt": "Roughly how many labelled rows do you have?",
+    "prompt": "About how many past examples (rows) have the answer recorded?",
     "unit": "rows",
     "presets": [
       {
@@ -114,7 +115,8 @@
         "label": "About 1 million",
         "value": 1000000
       }
-    ]
+    ],
+    "help": "A rough guess is fine."
   },
   {
     "id": "ml_features",
@@ -123,8 +125,8 @@
     "integer": true,
     "min": 1,
     "max": 100000000,
-    "prompt": "Roughly how many input features (columns) are there?",
-    "unit": "features",
+    "prompt": "About how many columns can be used to make the prediction?",
+    "unit": "columns",
     "presets": [
       {
         "label": "About 10",
@@ -138,22 +140,23 @@
         "label": "About 50,000",
         "value": 50000
       }
-    ]
+    ],
+    "help": "Count the columns other than the one you want to predict."
   },
   {
     "id": "ml_imbalance",
     "step": "data",
     "type": "single",
-    "prompt": "Are the classes roughly balanced?",
-    "help": "Imbalanced: one class is much rarer than the others, for example 2% fraud cases.",
+    "prompt": "Is one outcome much rarer than the others?",
+    "help": "For example, only 2 out of every 100 transactions are fraud.",
     "options": [
       {
         "id": "balanced",
-        "label": "Roughly balanced"
+        "label": "No, the outcomes are fairly evenly spread"
       },
       {
         "id": "imbalanced",
-        "label": "One class is much rarer"
+        "label": "Yes, one outcome is rare"
       }
     ]
   },
@@ -161,20 +164,21 @@
     "id": "ml_feature_types",
     "step": "features",
     "type": "single",
-    "prompt": "What types of features do you have?",
+    "prompt": "What kind of values are in those columns?",
     "options": [
       {
         "id": "numerical",
-        "label": "Numerical only"
+        "label": "Only numbers",
+        "description": "Age, income, temperature"
       },
       {
         "id": "categorical",
-        "label": "Categorical only",
-        "description": "District, product type, payment method"
+        "label": "Only categories",
+        "description": "District, product type, yes or no"
       },
       {
         "id": "mixed",
-        "label": "A mix of both"
+        "label": "Both numbers and categories"
       }
     ]
   },
@@ -182,19 +186,19 @@
     "id": "ml_missing",
     "step": "features",
     "type": "single",
-    "prompt": "Are there missing values in the features?",
+    "prompt": "Are there empty cells in those columns?",
     "options": [
       {
         "id": "none",
-        "label": "None"
+        "label": "No, every cell is filled"
       },
       {
         "id": "some",
-        "label": "Some"
+        "label": "A few empty cells"
       },
       {
         "id": "extensive",
-        "label": "Many"
+        "label": "Many empty cells"
       }
     ]
   },
@@ -202,16 +206,16 @@
     "id": "ml_sparse",
     "step": "features",
     "type": "single",
-    "prompt": "Are most feature values zero (a sparse representation)?",
-    "help": "Typical for one-hot encodings of many categories or word counts.",
+    "prompt": "Are most of the values in your table zero?",
+    "help": "This happens, for example, when each column counts how often a word appears in a document.",
     "options": [
       {
         "id": "dense",
-        "label": "No, mostly non-zero (dense)"
+        "label": "No, most cells have real values"
       },
       {
         "id": "sparse",
-        "label": "Yes, mostly zeros (sparse)"
+        "label": "Yes, most cells are 0"
       }
     ]
   },
@@ -219,23 +223,20 @@
     "id": "ml_preprocessing",
     "step": "preprocessing",
     "type": "multi",
-    "prompt": "Which preprocessing steps can your pipeline include?",
-    "help": "Preprocessing must be fitted inside cross-validation (for example with a scikit-learn Pipeline) to avoid data leakage.",
+    "prompt": "Which data-preparation steps can you do before training?",
+    "help": "Each of these is one line of code in a library such as scikit-learn, so if you use one, tick all three.",
     "options": [
       {
         "id": "scale",
-        "label": "Scale numerical features",
-        "description": "StandardScaler"
+        "label": "Rescale numbers to similar ranges"
       },
       {
         "id": "encode",
-        "label": "Encode categorical features",
-        "description": "One-hot or ordinal encoding"
+        "label": "Turn categories into numbers"
       },
       {
         "id": "impute",
-        "label": "Impute missing values",
-        "description": "Fill with mean, median or a constant"
+        "label": "Fill in empty cells"
       },
       {
         "id": "none",
@@ -248,38 +249,38 @@
     "id": "ml_interpret",
     "step": "constraints",
     "type": "single",
-    "prompt": "How important is it to understand how the model decides?",
+    "prompt": "Do you need to explain to others how the predictions are made?",
     "options": [
       {
         "id": "essential",
-        "label": "Essential",
-        "description": "Regulated decisions, academic explanation"
+        "label": "Yes, it is a must"
       },
       {
         "id": "preferred",
-        "label": "Preferred"
+        "label": "It would be good"
       },
       {
         "id": "flexible",
-        "label": "Not important"
+        "label": "No, only good predictions matter"
       }
-    ]
+    ],
+    "help": "For example, a bank may have to tell a customer why a loan was refused."
   },
   {
     "id": "ml_interpret_kind",
     "step": "constraints",
     "type": "single",
-    "prompt": "What kind of understanding do you need?",
+    "prompt": "What do you need to explain?",
     "options": [
       {
         "id": "global",
-        "label": "How the whole model works",
-        "description": "Readable coefficients or rules"
+        "label": "The general rules the model follows",
+        "description": "For example 'income matters most'"
       },
       {
         "id": "local",
-        "label": "Why each individual prediction was made",
-        "description": "Post-hoc explanations are acceptable"
+        "label": "The reason for each single prediction",
+        "description": "For example why this customer was refused"
       }
     ]
   },
@@ -287,20 +288,19 @@
     "id": "ml_budget",
     "step": "constraints",
     "type": "single",
-    "prompt": "How much time and compute can you spend on training?",
+    "prompt": "How much time can you spend training and trying out models?",
     "options": [
       {
         "id": "limited",
-        "label": "Limited",
-        "description": "A laptop, minutes per run"
+        "label": "Very little, results are needed quickly"
       },
       {
         "id": "moderate",
-        "label": "Moderate"
+        "label": "Some, a few hours"
       },
       {
         "id": "flexible",
-        "label": "Flexible"
+        "label": "Plenty"
       }
     ]
   },
@@ -308,15 +308,15 @@
     "id": "ml_compute",
     "step": "constraints",
     "type": "single",
-    "prompt": "What hardware is available?",
+    "prompt": "What computer will you train on?",
     "options": [
       {
         "id": "cpu",
-        "label": "CPU only"
+        "label": "A normal laptop or desktop"
       },
       {
         "id": "gpu",
-        "label": "A GPU is available"
+        "label": "A computer with a graphics card (GPU) for machine learning"
       }
     ]
   },
@@ -324,21 +324,21 @@
     "id": "ml_latency",
     "step": "constraints",
     "type": "single",
-    "prompt": "How will predictions be made?",
+    "prompt": "How will the predictions be used?",
     "options": [
       {
         "id": "low",
-        "label": "One at a time, quickly",
-        "description": "Live app or API responses"
+        "label": "Instantly, one at a time",
+        "description": "For example in an app while the user waits"
       },
       {
         "id": "batch",
-        "label": "In batches",
-        "description": "Nightly or weekly reports"
+        "label": "In bulk",
+        "description": "For example a nightly report"
       },
       {
         "id": "flexible",
-        "label": "No particular requirement"
+        "label": "Not decided yet"
       }
     ]
   }
