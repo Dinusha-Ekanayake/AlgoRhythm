@@ -36,7 +36,7 @@ cd ../backend
 # open http://127.0.0.1:8765
 ```
 
-On Windows, `./start.ps1` runs steps 1 to 3 in one go (it only installs or builds what is missing).
+On Windows you can simply **double-click `AlgoRhythm.cmd`** in the project folder. It runs `start.ps1`, which installs or builds only what is missing, starts the server and opens the app in your browser. Keep the console window open while you use the app; close it to stop. Launching it again while it is already running just opens the page.
 
 ### Development mode (hot reload)
 
