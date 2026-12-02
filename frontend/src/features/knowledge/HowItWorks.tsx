@@ -1,91 +1,58 @@
-/** Demonstration view: architecture and how the lecture's ES characteristics appear in the app. */
+const PARTS = [
+  { title: 'Questions', text: 'You describe your situation in everyday words. The system only asks what matters for your answers so far.' },
+  { title: 'Knowledge base', text: 'Rules about when each algorithm works well or badly, written from textbooks, official documentation and practical experience.' },
+  { title: 'Reasoning', text: 'The rules are applied to your answers to rule out what cannot work and rank what is left, with reasons.' },
+]
 
-const FEATURES: { feature: string; where: string }[] = [
-  { feature: 'Bounded domain', where: 'Three bounded modules (in-memory sorting, collection and graph search, tabular supervised ML). Each states its scope; anything outside it gets an honest "unsupported" answer.' },
-  { feature: 'System-led questioning', where: 'Question rules (type "question") decide what to ask next; follow-ups appear only when an answer makes them relevant, with "Why are you asking?".' },
-  { feature: 'Incomplete information', where: '"Not sure" is a first-class answer. Candidates whose essential condition is unknown become Conditional, never silently compatible or excluded.' },
-  { feature: 'Alternative solutions', where: 'Alternatives are recomputed from every candidate that passes the same eligibility checks. No fixed algorithm-to-algorithm pairs.' },
-  { feature: 'Uncertainty', where: 'MYCIN-style certainty factors with documented weights, premise certainty propagated from derived facts, and a guard against double-counting correlated evidence.' },
-  { feature: 'Recommendations, not exact answers', where: 'Results show support labels, trade-offs, ties and conditions. ML results are candidate pipelines to evaluate; no accuracy is promised.' },
-  { feature: 'Expert heuristics', where: 'Suitability rules encode practical judgement (thresholds, ratings), all marked provisional until reviewed by a local expert.' },
-  { feature: 'Explainability', where: 'Every reason names the rule that produced it; the reasoning trace lists derived facts, fired rules, CF clusters and "Why not the others?".' },
-  { feature: 'Conflict set and conflict resolution', where: 'The instrumented Experta agenda is snapshotted each cycle; salience orders validation > derivation > exclusion > condition > question > suitability > explanation.' },
-  { feature: 'Forward chaining', where: 'Answers → derived facts → eligibility → suitability support → ranking, executed by Experta. Working memory is rebuilt from the current answers on every evaluation.' },
+const STEPS = [
+  'You answer a few questions about your problem.',
+  'The system works out facts from your answers (for example, "small list" or "costs can be negative").',
+  'It rules out algorithms that cannot work in your situation.',
+  'It ranks the rest, recommends the best fit and explains why.',
 ]
 
 export function HowItWorks() {
   return (
-    <div className="space-y-10">
-      <header className="max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">How AlgoRhythm reasons</h1>
-        <p className="mt-2 text-muted">
-          A demonstration view of the expert-system architecture. The normal consultation flow stays free of this detail.
+    <div className="max-w-3xl space-y-10">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">How it works</h1>
+        <p className="mt-3 text-muted">
+          AlgoRhythm is an expert system: it gives the kind of advice an experienced developer would, without you needing to know the
+          algorithms yourself.
         </p>
       </header>
 
-      <section aria-labelledby="arch-heading">
-        <h2 id="arch-heading" className="text-lg font-semibold text-ink">Architecture</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          {[
-            { t: 'User interface', d: 'React consultation: collects answers, shows questions the engine asks, renders results. Holds no recommendation rules.' },
-            { t: 'Inference engine', d: 'Experta forward chaining with salience-based conflict resolution, plus AlgoRhythm\'s CF aggregation and explanation assembly (FastAPI service).' },
-            { t: 'Knowledge base', d: 'Per-module JSON files (algorithms, questions, thresholds) and Python rule modules, each rule with sources and review status.' },
-          ].map((b, i) => (
-            <div key={b.t} className="relative rounded-xl border border-line bg-surface p-4">
-              <p className="font-mono text-xs text-primary">{i + 1}</p>
-              <p className="font-semibold text-ink">{b.t}</p>
-              <p className="mt-1 text-sm text-muted">{b.d}</p>
+      <section aria-labelledby="parts-heading">
+        <h2 id="parts-heading" className="text-lg font-semibold text-ink">Three parts</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {PARTS.map((p) => (
+            <div key={p.title} className="rounded-xl border border-line bg-surface p-4">
+              <p className="font-semibold text-ink">{p.title}</p>
+              <p className="mt-1 text-sm text-muted">{p.text}</p>
             </div>
           ))}
         </div>
-        <ol className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink">
-          {['Validate answers', 'Detect conflicts', 'Derive facts', 'Decide eligibility', 'Ask about critical unknowns', 'Apply heuristics', 'Rank', 'Explain'].map((s, i, all) => (
-            <li key={s} className="flex items-center gap-2">
-              <span className="rounded-full border border-line bg-surface px-3 py-1">{s}</span>
-              {i < all.length - 1 && <span aria-hidden className="text-muted">→</span>}
+      </section>
+
+      <section aria-labelledby="steps-heading">
+        <h2 id="steps-heading" className="text-lg font-semibold text-ink">A consultation, step by step</h2>
+        <ol className="mt-3 space-y-2">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex gap-3">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-tint text-sm font-semibold text-primary">{i + 1}</span>
+              <span className="text-ink">{s}</span>
             </li>
           ))}
         </ol>
       </section>
 
-      <section aria-labelledby="eligibility-heading">
-        <h2 id="eligibility-heading" className="text-lg font-semibold text-ink">Three separate judgements</h2>
-        <dl className="mt-3 grid gap-3 text-sm md:grid-cols-3">
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <dt className="font-semibold text-ink">Eligibility</dt>
-            <dd className="mt-1 text-muted">Compatible, Conditional (an essential fact is unknown) or Excluded (an essential fact is violated). Decided first, by exclusion and condition rules.</dd>
-          </div>
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <dt className="font-semibold text-ink">Suitability</dt>
-            <dd className="mt-1 text-muted">How well an eligible candidate matches your preferences and the situation, from suitability rules.</dd>
-          </div>
-          <div className="rounded-xl border border-line bg-surface p-4">
-            <dt className="font-semibold text-ink">Certainty factor</dt>
-            <dd className="mt-1 text-muted">Heuristic support for "this candidate suits you". Not correctness, not runtime, not model accuracy. It never overrides an exclusion.</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section aria-labelledby="features-heading">
-        <h2 id="features-heading" className="text-lg font-semibold text-ink">Expert-system characteristics in the application</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-page text-muted">
-              <tr>
-                <th className="px-4 py-2 font-medium">Characteristic</th>
-                <th className="px-4 py-2 font-medium">Where you can observe it</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FEATURES.map((f) => (
-                <tr key={f.feature} className="border-b border-line align-top last:border-0">
-                  <th scope="row" className="px-4 py-2 font-medium text-ink">{f.feature}</th>
-                  <td className="px-4 py-2 text-muted">{f.where}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section aria-labelledby="confidence-heading">
+        <h2 id="confidence-heading" className="text-lg font-semibold text-ink">What the confidence number means</h2>
+        <p className="mt-2 text-muted">
+          It shows how strongly your answers support an option, from -1 (against) to +1 (strongly for). It is a guide for comparing
+          options, not a guarantee. If you answer "Not sure", the system never guesses: options that depend on that answer are shown
+          as uncertain.
+        </p>
       </section>
     </div>
   )

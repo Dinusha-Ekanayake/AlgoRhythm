@@ -1,5 +1,6 @@
 import { ArrowDownUp, ArrowRight, BrainCircuit, Route } from 'lucide-react'
 import type { Category, CategoryId } from '../../types/api'
+import { HeroArt } from './HeroArt'
 
 interface HomeProps {
   categories: Category[]
@@ -15,14 +16,18 @@ const ICONS: Record<CategoryId, typeof ArrowDownUp> = {
 export function Home({ categories, onStart }: HomeProps) {
   return (
     <div className="space-y-14">
-      <section aria-labelledby="home-heading" className="max-w-2xl">
-        <h1 id="home-heading" className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-          Find the algorithm that fits.
-        </h1>
-        <p className="mt-4 text-lg text-muted">
-          Describe your problem the way you would to an experienced developer. AlgoRhythm asks what matters, rules out what
-          cannot work, and explains every recommendation, including what it is unsure about.
-        </p>
+      <section aria-labelledby="home-heading" className="grid items-center gap-10 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          <h1 id="home-heading" className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            Find the algorithm that fits.
+          </h1>
+          <p className="mt-4 text-lg text-muted">
+            Answer a few simple questions about your problem. AlgoRhythm recommends the algorithm that fits and tells you why.
+          </p>
+        </div>
+        <div className="mx-auto w-full max-w-sm md:max-w-none">
+          <HeroArt />
+        </div>
       </section>
 
       <section aria-labelledby="choose-heading">

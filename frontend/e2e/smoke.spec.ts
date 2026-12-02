@@ -52,10 +52,11 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
 
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Timsort' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Why not the others?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Not suitable' })).toBeVisible()
   await expect(page.getByText(/is not stable in its documented variant/).first()).toBeVisible()
-  await page.getByText('Reasoning trace').click()
-  await expect(page.getByText(/Conflict resolution on the agenda/)).toBeVisible()
+  await page.getByText('More details').click()
+  await expect(page.getByRole('heading', { name: 'Reasoning trace' })).toBeVisible()
+  await expect(page.getByText(/The system applied \d+ rules/)).toBeVisible()
 })
 
 test('the first step offers a way back to the categories', async ({ page }) => {
@@ -73,7 +74,7 @@ test('negative edge weights exclude Dijkstra', async ({ page }) => {
 
 test('an unsupported ML modality is explained honestly', async ({ page }) => {
   await openPreset(page, 'ml-leaf-images')
-  await expect(page.getByRole('heading', { name: 'Outside what this system supports' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Outside what this system covers' })).toBeVisible()
   await expect(page.getByText(/covers tabular data only/)).toBeVisible()
 })
 

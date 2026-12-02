@@ -32,23 +32,23 @@
   "comparison_columns": [
     {
       "key": "interpretability",
-      "label": "Interpretability"
+      "label": "Easy to explain"
     },
     {
       "key": "training",
-      "label": "Training cost"
+      "label": "Training time"
     },
     {
       "key": "prediction",
-      "label": "Prediction cost"
+      "label": "Prediction speed"
     },
     {
       "key": "preprocessing",
-      "label": "Needs"
+      "label": "Data preparation"
     },
     {
       "key": "missing",
-      "label": "Missing values"
+      "label": "Empty cells"
     }
   ],
   "heuristics": {

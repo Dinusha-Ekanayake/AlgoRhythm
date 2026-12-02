@@ -138,7 +138,7 @@ export interface ConsultationResult {
   unsupported: { rule: string; reason: string; next_steps: string[] }[]
   general_notes: string[]
   derived: { name: string; value: unknown; cf: number; evidence: string[]; rule: string }[]
-  comparison_columns: { key: string; label: string }[]
+  comparison_columns: ComparisonColumn[]
   assumptions: { question: string; prompt: string; step: string }[]
   answers: { question: string; prompt: string; step: string; display: string }[]
   trace: TraceEntry[]
@@ -214,4 +214,9 @@ export interface KnowledgeOverview {
   rule_types: string[]
   modules: ModuleKnowledge[]
   sources: Source[]
+}
+
+export interface ComparisonColumn {
+  key: string
+  label: string
 }

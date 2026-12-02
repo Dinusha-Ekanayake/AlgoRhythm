@@ -36,7 +36,7 @@
     },
     {
       "key": "time",
-      "label": "Time"
+      "label": "Speed"
     },
     {
       "key": "memory",
@@ -44,11 +44,11 @@
     },
     {
       "key": "weights",
-      "label": "Edge weights"
+      "label": "Connection costs"
     },
     {
       "key": "precondition",
-      "label": "Key precondition"
+      "label": "Needs"
     }
   ],
   "heuristics": {

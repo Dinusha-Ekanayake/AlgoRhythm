@@ -32,23 +32,23 @@
   "comparison_columns": [
     {
       "key": "time",
-      "label": "Time (best / average / worst)"
+      "label": "Speed (best / typical / worst)"
     },
     {
       "key": "memory",
-      "label": "Auxiliary memory"
+      "label": "Extra memory"
     },
     {
       "key": "stable",
-      "label": "Stable"
+      "label": "Keeps equal items in order"
     },
     {
       "key": "adaptive",
-      "label": "Exploits existing order"
+      "label": "Faster on nearly sorted data"
     },
     {
       "key": "keys",
-      "label": "Key requirement"
+      "label": "Works with"
     }
   ],
   "heuristics": {

@@ -37,9 +37,8 @@ export function KnowledgeExplorer() {
       <header className="max-w-3xl">
         <h1 className="text-3xl font-semibold tracking-tight text-ink">Knowledge base</h1>
         <p className="mt-2 text-muted">
-          Every rule the inference engine can fire, with its salience, conditions, sources and review status. {total} rules in
-          total; {provisional} are <strong className="text-warn">provisional</strong> practical heuristics awaiting review by a local
-          lecturer or developer. No rule has been expert-reviewed yet.
+          Every rule the system can use, with its conditions and sources. {total} rules in total; {provisional} are{' '}
+          <strong className="text-warn">provisional</strong> rules of thumb that have not yet been reviewed by an expert.
         </p>
       </header>
 
@@ -81,7 +80,7 @@ export function KnowledgeExplorer() {
               <option value="all">All ({module.rules.length})</option>
               {data.rule_types.map((t) => (
                 <option key={t} value={t}>
-                  {t} ({module.rule_counts[t] ?? 0}) · salience {data.salience[t]}
+                  {t} ({module.rule_counts[t] ?? 0})
                 </option>
               ))}
             </select>
@@ -106,7 +105,7 @@ export function KnowledgeExplorer() {
                     <tr key={r.id} className="border-b border-line align-top last:border-0">
                       <td className="px-3 py-2 font-mono text-xs text-ink">{r.id}</td>
                       <td className="px-3 py-2 text-muted">
-                        {r.type} <span className="font-mono text-xs">s{r.salience}</span>
+                        {r.type}
                       </td>
                       <td className="px-3 py-2 text-ink">{r.conditions}</td>
                       <td className="px-3 py-2 text-muted">{r.conclusion}</td>

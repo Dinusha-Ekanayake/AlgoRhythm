@@ -114,11 +114,12 @@ describe('results', () => {
     await screen.findByRole('heading', { level: 2 })
   }
 
-  it('shows exclusions with reasons and the rule that produced them', async () => {
+  it('shows unsuitable options with reasons, other options, and the rules in the details', async () => {
     await showResult()
-    expect(screen.getByText('Quicksort is not stable.')).toBeInTheDocument()
-    expect(screen.getAllByText('SORT-E01').length).toBeGreaterThan(0)
-    expect(screen.getByRole('heading', { name: 'Valid alternatives' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Not suitable' })).toBeInTheDocument()
+    expect(screen.getByText(/Quicksort is not stable\./)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Other options' })).toBeInTheDocument()
+    expect(screen.getByText('More details')).toBeInTheDocument()
   })
 
   it('reports conflicts without forcing a recommendation', async () => {
@@ -129,9 +130,9 @@ describe('results', () => {
         conflicts: [{ rule: 'SORT-V01', reason: 'Copy needs O(n) memory.', relax: ['sort_preserve', 'sort_memory'] }],
       }),
     )
-    expect(screen.getByRole('heading', { name: 'Your requirements conflict' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Valid alternatives' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Edit sort preserve/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Some answers contradict each other' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Other options' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Change:/ })).toHaveLength(2)
   })
 
   it('shows unsupported tasks with next steps', async () => {
