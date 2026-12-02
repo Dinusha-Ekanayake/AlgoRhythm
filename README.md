@@ -65,7 +65,7 @@ cd frontend && npx playwright test                            # 12 browser smoke
 
 ## Using it
 
-1. Choose **Sorting**, **Searching & Pathfinding** or **Machine Learning**, or load one of the fictional **demonstration scenarios**.
+1. Choose **Sorting**, **Searching & Pathfinding** or **Machine Learning**. **Back** returns to the previous step (or, on the first step, to the category choice).
 2. Answer each short step. "Not sure" is always available where it makes sense, and **Why are you asking?** shows which rule asked the question.
 3. Read the result:
    - the recommended algorithm, or several when they are equally plausible;
@@ -82,7 +82,7 @@ The **Knowledge base** page lists every rule with its salience, sources and revi
 ```
 backend/
   app/engine/          shared inference: Experta adapter, facts, rule registry, instrumented run loop, certainty factors
-  app/knowledge/       one folder per module: module.json, questions.json, algorithms.json, rules.py; common/ holds sources and scenarios
+  app/knowledge/       one folder per module: module.json, questions.json, algorithms.json, rules.py; common/ holds sources and the example cases used as test fixtures
   app/services/        consultation (question settling, counterfactuals), results assembly, validation, knowledge views
   app/api, app/schemas FastAPI routes and Pydantic contracts
   tests/               pytest suite
@@ -105,6 +105,6 @@ docs/                  architecture, shell comparison, sources, CF method, demo 
 ## Status and honesty notes
 
 - All practical heuristics and numeric weights are **provisional**: the developer wrote them, and no lecturer or developer has reviewed them yet. The knowledge acquisition templates are provided but have not been completed.
-- The demonstration scenarios are **fictional** presets inspired by local projects, not verified cases.
+- The example cases in the demo guide and tests are **fictional**, inspired by local projects, not verified cases.
 - Whether this application satisfies the assignment's local-context criterion has **not** been confirmed with the lecturer.
 - Certainty factors express heuristic support. They are not probabilities of correctness, runtime predictions or model accuracy.

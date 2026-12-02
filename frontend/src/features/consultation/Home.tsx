@@ -1,11 +1,9 @@
-import { ArrowDownUp, ArrowRight, BrainCircuit, FlaskConical, Route } from 'lucide-react'
-import type { Category, CategoryId, Scenario } from '../../types/api'
+import { ArrowDownUp, ArrowRight, BrainCircuit, Route } from 'lucide-react'
+import type { Category, CategoryId } from '../../types/api'
 
 interface HomeProps {
   categories: Category[]
-  scenarios: Scenario[]
   onStart: (category: CategoryId) => void
-  onScenario: (scenario: Scenario) => void
 }
 
 const ICONS: Record<CategoryId, typeof ArrowDownUp> = {
@@ -14,7 +12,7 @@ const ICONS: Record<CategoryId, typeof ArrowDownUp> = {
   machine_learning: BrainCircuit,
 }
 
-export function Home({ categories, scenarios, onStart, onScenario }: HomeProps) {
+export function Home({ categories, onStart }: HomeProps) {
   return (
     <div className="space-y-14">
       <section aria-labelledby="home-heading" className="max-w-2xl">
@@ -56,37 +54,6 @@ export function Home({ categories, scenarios, onStart, onScenario }: HomeProps) 
           })}
         </ul>
       </section>
-
-      {scenarios.length > 0 && (
-        <section aria-labelledby="scenario-heading">
-          <div className="flex items-center gap-2">
-            <FlaskConical aria-hidden className="size-4 text-muted" />
-            <h2 id="scenario-heading" className="text-sm font-semibold uppercase tracking-wide text-muted">
-              Demonstration scenarios
-            </h2>
-          </div>
-          <p className="mt-1 max-w-3xl text-sm text-muted">
-            Fictional presets inspired by local student projects and small organisations. They are not verified real cases;
-            each loads a complete set of answers that you can then edit.
-          </p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {scenarios.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => onScenario(s)}
-                  className="flex h-full w-full flex-col rounded-xl border border-line bg-surface p-4 text-left hover:border-primary/60"
-                >
-                  <span className="text-xs font-medium text-primary">{categories.find((c) => c.id === s.category)?.title}</span>
-                  <span className="mt-1 font-medium text-ink">{s.title}</span>
-                  <span className="mt-1 line-clamp-3 text-sm text-muted">{s.context}</span>
-                  <span className="mt-2 text-xs text-muted">Shows: {s.demonstrates.join(' · ')}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   )
 }

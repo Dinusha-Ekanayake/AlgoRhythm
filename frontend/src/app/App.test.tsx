@@ -12,7 +12,6 @@ vi.mock('../api/client', async (orig) => {
     ...actual,
     api: {
       categories: vi.fn(),
-      scenarios: vi.fn(),
       knowledge: vi.fn(),
       evaluate: vi.fn(),
     },
@@ -31,7 +30,6 @@ beforeEach(() => {
     { id: 'sorting', title: 'Sorting', description: 'Put records in order.', scope_note: 'In-memory sorting.' },
     { id: 'searching', title: 'Searching & Pathfinding', description: 'Find things.', scope_note: 'Search.' },
   ])
-  mocked.scenarios.mockResolvedValue([])
 })
 
 async function startSorting() {

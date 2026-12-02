@@ -8,7 +8,7 @@ import { useConsultation } from '../features/consultation/useConsultation'
 import { HowItWorks } from '../features/knowledge/HowItWorks'
 import { KnowledgeExplorer } from '../features/knowledge/KnowledgeExplorer'
 import { Results } from '../features/results/Results'
-import type { Category, Scenario } from '../types/api'
+import type { Category } from '../types/api'
 
 type View = 'consult' | 'knowledge' | 'how'
 
@@ -21,7 +21,6 @@ export function App() {
   const consultation = useConsultation()
   const [view, setView] = useState<View>(viewFromHash)
   const [categories, setCategories] = useState<Category[]>([])
-  const [scenarios, setScenarios] = useState<Scenario[]>([])
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -33,11 +32,11 @@ export function App() {
 
   useEffect(() => {
     let active = true
-    Promise.all([api.categories(), api.scenarios()])
-      .then(([c, s]) => {
+    api
+      .categories()
+      .then((c) => {
         if (!active) return
         setCategories(c)
-        setScenarios(s)
         setLoadError(null)
       })
       .catch((e: unknown) => active && setLoadError(e instanceof ApiError ? e : new ApiError('Unexpected error.', 0)))
@@ -48,8 +47,6 @@ export function App() {
 
   const { state } = consultation
   const categoryTitle = categories.find((c) => c.id === state.category)?.title ?? ''
-
-  const startScenario = (s: Scenario) => consultation.start(s.category, s.answers)
 
   return (
     <div className="min-h-screen">
@@ -95,7 +92,7 @@ export function App() {
           <>
             {loadError && <ErrorBanner error={loadError} onRetry={() => setAttempt((a) => a + 1)} />}
             {!state.category && !loadError && (
-              <Home categories={categories} scenarios={scenarios} onStart={consultation.start} onScenario={startScenario} />
+              <Home categories={categories} onStart={consultation.start} />
             )}
             {state.category && state.phase === 'questions' && (
               <ConsultationStep consultation={consultation} categoryTitle={categoryTitle} />

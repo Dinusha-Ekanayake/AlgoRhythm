@@ -79,7 +79,7 @@ Working memory is rebuilt from the submitted answers on every request, so retrac
 | `GET /api/categories` | Module metadata |
 | `POST /api/consultations/evaluate` | `{category, answers, explain_changes?}` → the asked questions (with *why*), the pending ids, ignored answers, and the result once complete |
 | `GET /api/knowledge`, `GET /api/knowledge/{category}` | Rules, algorithms, thresholds, sources |
-| `GET /api/scenarios`, `GET /api/scenarios/{id}` | Fictional demonstration presets |
+| `GET /api/scenarios`, `GET /api/scenarios/{id}` | Fictional example cases (answer sets) used by the tests and the demo guide; not shown in the UI |
 
 Validation errors return HTTP 422 with `[{question, message}]`. Endpoints are synchronous because inference is CPU-bound, so FastAPI runs them in its thread pool. A complete evaluation, including counterfactual re-runs, takes about 0.02 to 0.3 s locally.
 

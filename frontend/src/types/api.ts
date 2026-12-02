@@ -163,16 +163,6 @@ export interface Category {
   scope_note: string
 }
 
-export interface Scenario {
-  id: string
-  category: CategoryId
-  title: string
-  context: string
-  label: string
-  answers: Answers
-  demonstrates: string[]
-}
-
 export interface RuleMeta {
   id: string
   type: string

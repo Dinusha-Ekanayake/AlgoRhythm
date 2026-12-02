@@ -1,4 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** Opens the results for a backend preset by restoring its answers, as a returning session would. */
+async function openPreset(page: Page, presetId: string) {
+  const preset = await (await page.request.get(`/api/scenarios/${presetId}`)).json()
+  await page.evaluate((p) => {
+    sessionStorage.setItem(
+      'algorhythm.consultation.v1',
+      JSON.stringify({ category: p.category, answers: p.answers, step: null, history: [], phase: 'results' }),
+    )
+  }, preset)
+  await page.reload()
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -6,12 +18,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('home shows the three categories and labelled demo scenarios', async ({ page }) => {
+test('home shows the three categories', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Find the algorithm that fits.' })).toBeVisible()
   for (const name of ['Sorting', 'Searching & Pathfinding', 'Machine Learning']) {
     await expect(page.getByRole('button', { name: new RegExp(name) }).first()).toBeVisible()
   }
-  await expect(page.getByText(/Fictional presets/)).toBeVisible()
+  await expect(page.getByText(/Demonstration scenarios/)).toHaveCount(0)
 })
 
 test('a full sorting consultation by keyboard reaches an explained recommendation', async ({ page }) => {
@@ -46,14 +58,21 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
   await expect(page.getByText(/Conflict resolution on the agenda/)).toBeVisible()
 })
 
-test('a demo scenario with negative weights excludes Dijkstra', async ({ page }) => {
-  await page.getByRole('button', { name: /Transport costs with refunds/ }).click()
+test('the first step offers a way back to the categories', async ({ page }) => {
+  await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
+  await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
+  await page.getByRole('button', { name: 'All categories' }).click()
+  await expect(page.getByRole('heading', { name: 'Find the algorithm that fits.' })).toBeVisible()
+})
+
+test('negative edge weights exclude Dijkstra', async ({ page }) => {
+  await openPreset(page, 'search-toll-refunds')
   await expect(page.getByRole('heading', { name: /Bellman-Ford/ }).first()).toBeVisible()
   await expect(page.getByText(/Standard Dijkstra's algorithm assumes no negative edge costs/)).toBeVisible()
 })
 
 test('an unsupported ML modality is explained honestly', async ({ page }) => {
-  await page.getByRole('button', { name: /Paddy leaf photos/ }).click()
+  await openPreset(page, 'ml-leaf-images')
   await expect(page.getByRole('heading', { name: 'Outside what this system supports' })).toBeVisible()
   await expect(page.getByText(/covers tabular data only/)).toBeVisible()
 })
@@ -66,7 +85,7 @@ test('the knowledge explorer lists provisional rules', async ({ page }) => {
 })
 
 test('no horizontal overflow on the results page', async ({ page }) => {
-  await page.getByRole('button', { name: /School results portal/ }).click()
+  await openPreset(page, 'sort-exam-results')
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(1)

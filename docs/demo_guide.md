@@ -2,7 +2,9 @@
 
 A script of about 10 to 12 minutes that shows each characteristic of an expert system in the running application. Every behaviour below is deterministic and covered by `tests/test_api.py::test_demo_scenarios_are_deterministic`.
 
-Start the app (`./start.ps1`, or see the README) and open <http://127.0.0.1:8765>.
+Start the app by clicking the **AlgoRhythm** desktop shortcut (see the README).
+
+Alternatively run `./start.ps1` and open <http://127.0.0.1:8765>.
 
 ## 1. Architecture (1 min): the **How it works** page
 
@@ -20,9 +22,11 @@ Start the app (`./start.ps1`, or see the README) and open <http://127.0.0.1:8765
 - Choose *Integers* as the key type: a follow-up step **Key range** appears (`SORT-Q02`). Only relevant questions are asked.
 - Answer *Not sure* for stability, then finish.
 
-## 4. Scenario walkthrough
+## 4. Example cases
 
-| Scenario (home page) | What to point out | ES characteristic |
+Enter these cases by answering the questions in the app (they are no longer offered as one-click presets). The full answer set for each case is in `backend/app/knowledge/common/scenarios.json`, where the API tests use them as regression fixtures. All cases are fictional.
+
+| Case | What to point out | ES characteristic |
 |---|---|---|
 | **School results portal** | Stability is *required*, so quicksort and heapsort are excluded with reasons (`SORT-E01`); Timsort is recommended because a library sort is acceptable | Hard constraints before preferences; explanation |
 | **Exam marks distribution** | Derived fact `compact_range` (from 0–100 and 200,000 items), so counting sort is recommended; Timsort, merge sort and radix sort follow as alternatives | Forward chaining (answers → derived facts → recommendations); alternatives |
@@ -47,7 +51,7 @@ On any result, expand **Reasoning trace**:
 
 ## 6. Editing answers (1 min)
 
-From the results page, use the pencil icon to change an answer (for example *Stability → Not important* in the School scenario). The engine re-runs from scratch and a notice names the previous recommendation.
+From the results page, use the pencil icon to change an answer (for example *Stability → Not important* in the school results case). The engine re-runs from scratch and a notice names the previous recommendation.
 
 ## Lecture characteristics, and where they appear
 

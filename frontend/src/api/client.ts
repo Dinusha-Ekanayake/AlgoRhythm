@@ -1,4 +1,4 @@
-import type { Answers, Category, CategoryId, EvaluateResponse, KnowledgeOverview, Scenario } from '../types/api'
+import type { Answers, Category, CategoryId, EvaluateResponse, KnowledgeOverview } from '../types/api'
 
 export class ApiError extends Error {
   readonly status: number
@@ -45,7 +45,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   categories: () => request<Category[]>('/api/categories'),
-  scenarios: () => request<Scenario[]>('/api/scenarios'),
   knowledge: () => request<KnowledgeOverview>('/api/knowledge'),
   evaluate: (category: CategoryId, answers: Answers) =>
     request<EvaluateResponse>('/api/consultations/evaluate', {
