@@ -87,3 +87,42 @@ def test_the_editor_lists_questions_and_marks_user_rules() -> None:
     assert any(q["id"] == "search_objective" for q in data["editor"]["questions"])
     user = [r for r in data["rules"] if r["user"]]
     assert user and user[0]["status"] == "user_defined" and user[0]["spec"]["action"] == "note"
+
+
+def _store_path(category: str):
+    from app.knowledge import user_rules
+
+    return user_rules.storage_dir() / f"{category}.json"
+
+
+def test_a_damaged_rules_file_does_not_break_the_module() -> None:
+    from app.knowledge import user_rules
+
+    path = _store_path("sorting")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{not json", encoding="utf-8")
+    user_rules._CACHE.clear()
+    assert client.post("/api/recommendations/evaluate", json={"category": "sorting", "answers": {}}).status_code == 200
+    assert client.get("/api/knowledge/sorting").status_code == 200
+    # Saving a new rule keeps a copy of the damaged file instead of losing it silently.
+    add("sorting", {"conditions": [{"question": "sort_order", "value": "random"}], "action": "note", "explanation": "x"})
+    assert path.with_suffix(".damaged.json").read_text(encoding="utf-8") == "{not json"
+
+
+def test_outdated_saved_rules_are_skipped_not_fatal() -> None:
+    import json
+
+    from app.knowledge import user_rules
+
+    path = _store_path("sorting")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    good = {"id": "USER-SORT-002", "action": "note", "conditions": [{"question": "sort_order", "operator": "is", "value": "random"}],
+            "candidates": [], "strength": None, "explanation": "Still valid.", "title": ""}
+    gone = {"id": "USER-SORT-001", "action": "support", "conditions": [{"question": "gone_question", "operator": "is", "value": "x"}],
+            "candidates": ["gone_algorithm"], "strength": 0.5, "explanation": "old", "title": ""}
+    path.write_text(json.dumps({"rules": [gone, good], "disabled": ["NOT-A-RULE"]}), encoding="utf-8")
+    user_rules._CACHE.clear()
+    result = run("sorting", SORT_BASE)
+    assert any("Still valid." in n for n in result["general_notes"])
+    listed = [r["id"] for r in client.get("/api/knowledge/sorting").json()["rules"] if r["user"]]
+    assert listed == ["USER-SORT-002"]

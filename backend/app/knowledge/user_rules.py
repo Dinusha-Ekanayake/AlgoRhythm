@@ -18,7 +18,9 @@ can be switched off; question and validation rules always stay on so sessions wo
 from __future__ import annotations
 
 import json
+import logging
 import os
+import shutil
 import re
 import threading
 from dataclasses import dataclass
@@ -40,6 +42,7 @@ MAX_RULES_PER_MODULE = 200
 MAX_TEXT = 300
 
 _LOCK = threading.Lock()
+logger = logging.getLogger(__name__)
 
 
 class UserRuleError(ValueError):
@@ -59,13 +62,27 @@ def read_store(module_id: str) -> dict[str, Any]:
     path = _path(module_id)
     if not path.is_file():
         return {"rules": [], "disabled": []}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return {"rules": list(data.get("rules", [])), "disabled": list(data.get("disabled", []))}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rules, disabled = data.get("rules", []), data.get("disabled", [])
+        if not isinstance(rules, list) or not isinstance(disabled, list):
+            raise ValueError("rules and disabled must be lists")
+    except (OSError, ValueError, AttributeError) as exc:
+        # A damaged file must not take the module down: run with the built-in rules only.
+        logger.error("Ignoring unreadable knowledge-base edits in %s: %s", path, exc)
+        return {"rules": [], "disabled": []}
+    return {"rules": [r for r in rules if isinstance(r, dict)], "disabled": [d for d in disabled if isinstance(d, str)]}
 
 
 def _write_store(module_id: str, data: dict[str, Any]) -> None:
     path = _path(module_id)
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            # Keep a copy of a damaged file before it is replaced, so nothing is lost silently.
+            shutil.copyfile(path, path.with_suffix(".damaged.json"))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
@@ -261,6 +278,21 @@ def _user_rule(module: KnowledgeModule, spec: dict[str, Any]) -> Rule:
     )(fire)
 
 
+def usable_rules(module: KnowledgeModule, specs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Saved rules that still fit the module; outdated ones (unknown question, answer or algorithm) are skipped."""
+    usable = []
+    for spec in specs:
+        rule_id = str(spec.get("id", ""))
+        if not re.fullmatch(r"USER-[A-Z]{1,4}-\d{3,}", rule_id):
+            logger.warning("Skipping saved rule with an invalid id: %r", rule_id)
+            continue
+        try:
+            usable.append({**validate_rule(module, spec), "id": rule_id})
+        except UserRuleError as exc:
+            logger.warning("Skipping outdated saved rule %s: %s", rule_id, exc)
+    return usable
+
+
 def configured_engine(module: KnowledgeModule, base_cls: type[RecommendationEngine]) -> type[RecommendationEngine]:
     """The engine class for a module with the user's rules added and switched-off rules hidden."""
     version = store_version(module.id)
@@ -274,7 +306,7 @@ def configured_engine(module: KnowledgeModule, base_cls: type[RecommendationEngi
         meta = getattr(value, "meta", None)
         if isinstance(value, Rule) and isinstance(meta, RuleMeta) and meta.id in disabled:
             attrs[name] = None
-    for spec in data["rules"]:
+    for spec in usable_rules(module, data["rules"]):
         attrs[f"user_{spec['id'].replace('-', '_').lower()}"] = _user_rule(module, spec)
     cls = type(f"{base_cls.__name__}Configured", (base_cls,), attrs)
     _CACHE[module.id] = _Built(version, cls)

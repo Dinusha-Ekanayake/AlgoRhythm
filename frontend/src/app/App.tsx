@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client'
+import { BackgroundArt } from '../components/BackgroundArt'
 import { ErrorBanner } from '../components/ErrorBanner'
 import { Wordmark } from '../components/Wordmark'
 import { QuestionStep } from '../features/finder/QuestionStep'
@@ -65,7 +66,8 @@ export function App() {
   const categoryTitle = categories.find((c) => c.id === state.category)?.title ?? ''
 
   return (
-    <div className="min-h-screen">
+    <div className="relative isolate min-h-screen">
+      <BackgroundArt />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>

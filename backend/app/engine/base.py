@@ -109,13 +109,13 @@ class RecommendationEngine(KnowledgeEngine):
         self.reset()
         self.trace.clear()
         self.agenda_log.clear()
+        facts: list[Any] = []
         for cand in self.module.candidates:
-            self.declare(Candidate(id=cand.id))
-            for key, value in cand.props.items():
-                self.declare(Prop(cand=cand.id, key=key, value=_hashable(value)))
-        for question in self.module.questions:
-            if question.id in answers:
-                self.declare(Answer(q=question.id, v=answers[question.id]))
+            facts.append(Candidate(id=cand.id))
+            facts.extend(Prop(cand=cand.id, key=key, value=_hashable(value)) for key, value in cand.props.items())
+        facts.extend(Answer(q=q.id, v=answers[q.id]) for q in self.module.questions if q.id in answers)
+        # One batch: Experta updates the match network once instead of once per fact (much faster).
+        self.declare(*facts)
 
     # ------------------------------------------------------------- inference
     def run(self, steps: float = float("inf")) -> None:  # noqa: C901 (mirrors Experta)

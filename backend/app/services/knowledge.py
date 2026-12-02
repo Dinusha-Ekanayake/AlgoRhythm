@@ -28,7 +28,7 @@ def module_knowledge(category: str) -> dict[str, Any]:
         {**m.as_dict(), "enabled": m.id not in disabled, "switchable": m.type in user_rules.SWITCHABLE_TYPES, "user": False}
         for m in rules_of(base_engine(category))
     ]
-    specs = {r["id"]: r for r in store["rules"]}
+    specs = {r["id"]: r for r in user_rules.usable_rules(module, store["rules"])}
     rules += [
         {**m.as_dict(), "enabled": True, "switchable": False, "user": True, "spec": specs[m.id]}
         for m in rules_of(binding.engine_cls)
