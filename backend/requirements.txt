@@ -1,0 +1,7 @@
+# Direct runtime dependencies. Exact versions are locked in requirements.lock.
+# Experta 1.9.4 pins frozendict==1.2 (needs the collections-alias shim in
+# app/engine/compat.py on Python >= 3.10) and schema==0.6.7.
+experta==1.9.4
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "sort-exam-results", "category": "sorting",
+    "title": "School results portal: ranking student records",
+    "context": "A student project for a school results portal sorts about 3,500 student records, first by name and then by total marks, so equal marks must keep the alphabetical order. Python backend.",
+    "label": "Fictional demonstration preset inspired by local student projects. Not a verified case.",
+    "demonstrates": ["Stability as a hard requirement", "Exclusion of unstable algorithms", "Library preference"],
+    "answers": {"sort_size": 3500, "sort_fits_memory": "yes", "sort_structure": "array", "sort_key_type": "records", "sort_order": "random", "sort_stability": "required", "sort_worst_case": "preferred", "sort_memory": "linear", "sort_preserve": "modify", "sort_priority": "library"}
+  },
+  {
+    "id": "sort-retail-pos", "category": "sorting",
+    "title": "Small-shop billing device: ordering the day's bills",
+    "context": "An offline billing device in a small retail shop keeps about 40 bills a day, appended in time order, and sorts them by an integer item code between 1000 and 1999. Memory is very limited and the code must be simple.",
+    "label": "Fictional demonstration preset inspired by local small-business systems. Not a verified case.",
+    "demonstrates": ["Expert heuristics for tiny inputs", "Wide key range weighing against counting sort", "Memory constraint"],
+    "answers": {"sort_size": 40, "sort_fits_memory": "yes", "sort_structure": "array", "sort_key_type": "integers", "sort_key_range": {"min": 1000, "max": 1999}, "sort_order": "nearly_sorted", "sort_stability": "unimportant", "sort_worst_case": "unimportant", "sort_memory": "minimal", "sort_preserve": "modify", "sort_priority": "simplicity"}
+  },
+  {
+    "id": "sort-marks-counting", "category": "sorting",
+    "title": "Exam marks distribution: 200,000 integer marks from 0 to 100",
+    "context": "A district-level marks analysis sorts 200,000 integer marks between 0 and 100. Equal marks should keep the original (index-number) order.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Derived facts (compact key range)", "Certainty propagation", "Alternatives recomputed from eligible candidates"],
+    "answers": {"sort_size": 200000, "sort_fits_memory": "yes", "sort_structure": "array", "sort_key_type": "integers", "sort_key_range": {"min": 0, "max": 100}, "sort_order": "random", "sort_stability": "required", "sort_worst_case": "preferred", "sort_memory": "flexible", "sort_preserve": "modify", "sort_priority": "speed"}
+  },
+  {
+    "id": "sort-conflict", "category": "sorting",
+    "title": "Sensor logger: keep the raw log, use almost no memory",
+    "context": "A low-memory sensor logger must sort readings but also keep the raw log untouched, while allowing only O(1) extra memory.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Contradictory requirements", "Suggested relaxations"],
+    "answers": {"sort_size": 5000, "sort_fits_memory": "yes", "sort_structure": "array", "sort_key_type": "decimals", "sort_order": "random", "sort_stability": "unimportant", "sort_worst_case": "required", "sort_memory": "minimal", "sort_preserve": "preserve", "sort_priority": "none"}
+  },
+  {
+    "id": "sort-unknowns", "category": "sorting",
+    "title": "Early-stage project: many requirements still unknown",
+    "context": "A team has not yet decided its data format or requirements, and answers 'Not sure' to several questions.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Unknown is not false", "Conditional candidates", "What would change the recommendation"],
+    "answers": {"sort_size": 50000, "sort_fits_memory": "yes", "sort_structure": "array", "sort_key_type": "unknown", "sort_order": "unknown", "sort_stability": "unknown", "sort_worst_case": "unknown", "sort_memory": "linear", "sort_preserve": "modify", "sort_priority": "none"}
+  },
+  {
+    "id": "search-delivery-route", "category": "searching",
+    "title": "Food-delivery prototype: one rider, one route",
+    "context": "A delivery-app prototype finds the shortest road route from a restaurant to one customer on a city road graph of about 20,000 junctions with one-way streets. Edge costs are road lengths; straight-line distance is available.",
+    "label": "Fictional demonstration preset inspired by local delivery apps. Not a verified case.",
+    "demonstrates": ["Objective before performance", "A* heuristic conditions", "Modelling limits of shortest paths"],
+    "answers": {"search_objective": "shortest_path", "graph_size": 20000, "graph_density": "sparse", "graph_directed": "directed", "graph_memory": "flexible", "graph_weighted": "weighted", "graph_negative": "none", "graph_pairs": "single_pair", "graph_optimal": "required", "graph_heuristic": "consistent"}
+  },
+  {
+    "id": "search-branch-table", "category": "searching",
+    "title": "Bank branches: distance table between 25 branches",
+    "context": "A regional office needs travel distances between every pair of its 25 branches, connected by a dense set of direct roads.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["All-pairs versus single-source", "Pipelines for repeated single-source runs"],
+    "answers": {"search_objective": "shortest_path", "graph_size": 25, "graph_density": "dense", "graph_directed": "undirected", "graph_memory": "flexible", "graph_weighted": "weighted", "graph_negative": "none", "graph_pairs": "all_pairs", "graph_optimal": "required"}
+  },
+  {
+    "id": "search-toll-refunds", "category": "searching",
+    "title": "Transport costs with refunds: negative edge costs",
+    "context": "A logistics student project models trip costs where some legs carry a refund (a negative cost). It is not yet known whether a negative cycle exists.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Negative weights excluding Dijkstra", "Unknown negative-cycle status handled honestly"],
+    "answers": {"search_objective": "shortest_path", "graph_size": 800, "graph_density": "sparse", "graph_directed": "directed", "graph_memory": "flexible", "graph_weighted": "weighted", "graph_negative": "some", "graph_neg_cycle": "unknown", "graph_pairs": "single_source", "graph_optimal": "required"}
+  },
+  {
+    "id": "search-library-catalogue", "category": "searching",
+    "title": "Library catalogue: repeated look-ups of book IDs",
+    "context": "A university library export holds about 80,000 book records in an unsorted array, which can be sorted once before thousands of look-ups.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Preprocessing pipeline (sort, then binary search)", "Out-of-scope alternative noted (hash table)"],
+    "answers": {"search_objective": "collection", "coll_size": 80000, "coll_sorted": "unsorted", "coll_access": "random", "coll_queries": "repeated", "coll_preprocess": "allowed", "coll_match": "exact"}
+  },
+  {
+    "id": "search-course-prerequisites", "category": "searching",
+    "title": "Degree programme: ordering course prerequisites",
+    "context": "A student project checks a course-prerequisite graph for cycles and produces a valid study order.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["DFS for structural analysis", "BFS remains a valid alternative for traversal"],
+    "answers": {"search_objective": "exploration", "explore_need": "structure", "graph_size": 300, "graph_density": "sparse", "graph_directed": "directed", "graph_memory": "flexible"}
+  },
+  {
+    "id": "ml-telco-churn", "category": "machine_learning",
+    "title": "Prepaid mobile churn: will a customer leave?",
+    "context": "A telecom analytics project predicts which prepaid customers will stop topping up, from 50,000 rows of mixed usage and plan features with some missing values. Churners are a small minority.",
+    "label": "Fictional demonstration preset inspired by local industry projects. Not a verified case.",
+    "demonstrates": ["Pipelines that make models eligible", "Imbalance as an evaluation note, not a model choice", "Candidates to evaluate, not promised accuracy"],
+    "answers": {"ml_task": "classification", "ml_modality": "tabular", "ml_labels": "available", "ml_rows": 50000, "ml_features": 40, "ml_imbalance": "imbalanced", "ml_feature_types": "mixed", "ml_missing": "some", "ml_sparse": "dense", "ml_preprocessing": ["encode", "impute", "scale"], "ml_interpret": "preferred", "ml_interpret_kind": "local", "ml_budget": "moderate", "ml_compute": "cpu", "ml_latency": "batch"}
+  },
+  {
+    "id": "ml-vegetable-demand", "category": "machine_learning",
+    "title": "Supermarket vegetable demand: weekly quantity",
+    "context": "A supermarket chain predicts weekly vegetable demand from 600 rows of store, season and price features. Managers must be able to read the model.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Interpretability as a hard requirement", "Small-data heuristics"],
+    "answers": {"ml_task": "regression", "ml_modality": "tabular", "ml_labels": "available", "ml_rows": 600, "ml_features": 25, "ml_feature_types": "mixed", "ml_missing": "none", "ml_sparse": "dense", "ml_preprocessing": ["encode", "scale"], "ml_interpret": "essential", "ml_interpret_kind": "global", "ml_budget": "limited", "ml_compute": "cpu", "ml_latency": "batch"}
+  },
+  {
+    "id": "ml-leaf-images", "category": "machine_learning",
+    "title": "Paddy leaf photos: an unsupported modality",
+    "context": "A farmer-support app wants to classify paddy leaf diseases from photographs.",
+    "label": "Fictional demonstration preset. Not a verified case.",
+    "demonstrates": ["Honest handling of unsupported tasks"],
+    "answers": {"ml_task": "classification", "ml_modality": "images"}
+  }
+]
