@@ -17,8 +17,8 @@
   },
   {
     "id": "sort_structure", "step": "data", "type": "single",
-    "prompt": "How is the data stored?",
-    "help": "Random access means you can jump to any position in constant time, as with an array.",
+    "prompt": "What is your data already held in?",
+    "help": "Tell us what your program uses now; you do not need to choose. It matters because some sorts (quicksort, heapsort) jump around the data and are only efficient on arrays, while merge sort works naturally on linked lists.",
     "options": [
       {"id": "array", "label": "Array or array-backed list", "description": "Python list, Java array/ArrayList, C++ vector"},
       {"id": "linked_list", "label": "Linked list", "description": "Only sequential access"}
