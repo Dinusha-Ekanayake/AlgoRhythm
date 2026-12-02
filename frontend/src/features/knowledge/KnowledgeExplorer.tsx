@@ -56,7 +56,7 @@ export function KnowledgeExplorer() {
   return (
     <div className="space-y-6">
       <header className="max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">Knowledge base</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Knowledge base</h1>
         <p className="mt-2 text-muted">
           Every rule the system can use, with its conditions and sources. {total} rules in total; {provisional} are{' '}
           <strong className="text-warn">provisional</strong> rules of thumb that have not yet been reviewed by an expert.

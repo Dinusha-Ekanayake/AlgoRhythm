@@ -155,7 +155,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
     <section aria-labelledby="result-heading" className="animate-fade-in space-y-8">
       <div>
         <p className="text-sm font-medium text-primary">{categoryTitle}</p>
-        <h2 id="result-heading" ref={heading} tabIndex={-1} className="mt-1 text-3xl font-semibold tracking-tight text-ink focus:outline-none">
+        <h2 id="result-heading" ref={heading} tabIndex={-1} className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-ink focus:outline-none">
           {HEADLINES[result.status]}
         </h2>
         {state.notice && (
@@ -314,7 +314,7 @@ function AdviceView({ result }: { result: ConsultationResult }) {
         u.advice ? (
           <article key={u.rule} className="rounded-2xl border border-primary/40 bg-surface p-6 shadow-sm ring-1 ring-primary/10">
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">Recommended</p>
-            <h3 className="mt-1 text-3xl font-semibold tracking-tight text-ink">{u.advice.name}</h3>
+            <h3 className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-ink">{u.advice.name}</h3>
             <p className="mt-2 text-ink">{u.advice.why}</p>
             <p className="mt-3 text-sm text-muted">Also consider: {u.advice.also}</p>
             <p className="mt-4 border-t border-line pt-3 text-sm text-muted">

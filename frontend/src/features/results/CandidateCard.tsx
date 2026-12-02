@@ -39,7 +39,7 @@ export function CandidateCard({ candidate, facts, heading }: CandidateCardProps)
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           {heading && <p className="text-sm font-semibold uppercase tracking-wide text-primary">{heading}</p>}
-          <h3 className="mt-1 text-3xl font-semibold tracking-tight text-ink">{candidate.name}</h3>
+          <h3 className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-ink">{candidate.name}</h3>
           <p className="mt-2 text-muted">{candidate.summary}</p>
         </div>
         <ConfidenceMeter cf={candidate.cf} />

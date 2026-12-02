@@ -31,6 +31,8 @@
 
 @layer base {
   html {
+    /* Fluid base size: about 15px on phones up to 17px on wide screens; every rem-based size follows. */
+    font-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1.0625rem);
     background: var(--color-page);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;

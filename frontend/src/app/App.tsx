@@ -81,7 +81,7 @@ export function App() {
           </a>
           <div className="flex flex-wrap items-center gap-3">
             <nav aria-label="Main">
-              <ul className="flex gap-1 text-sm">
+              <ul className="flex flex-wrap gap-x-0.5 gap-y-1 text-[0.8125rem] sm:gap-x-1 sm:text-sm">
                 {([
                   ['consult', '#/', 'Find an algorithm'],
                   ['knowledge', '#/knowledge', 'Knowledge base'],

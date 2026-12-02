@@ -18,10 +18,10 @@ export function Home({ categories, onStart }: HomeProps) {
     <div className="space-y-14">
       <section aria-labelledby="home-heading" className="grid items-center gap-10 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <h1 id="home-heading" className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          <h1 id="home-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
             Find the algorithm that fits.
           </h1>
-          <p className="mt-4 text-lg text-muted">
+          <p className="mt-4 text-base text-muted sm:text-lg">
             Answer a few simple questions about your problem. AlgoRhythm recommends the algorithm that fits and tells you why.
           </p>
         </div>

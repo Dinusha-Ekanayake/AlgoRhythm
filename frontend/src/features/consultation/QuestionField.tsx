@@ -30,7 +30,7 @@ export function QuestionField({ question, value, error, onChange, number }: Ques
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
     >
-      <legend className="float-left w-full text-lg font-semibold text-ink">
+      <legend className="float-left w-full text-base font-semibold sm:text-lg text-ink">
         {number !== undefined && <span className="text-primary">{number}. </span>}
         {question.prompt}
       </legend>

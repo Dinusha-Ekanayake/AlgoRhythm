@@ -73,8 +73,8 @@ export function HowItWorks() {
   return (
     <div className="max-w-4xl space-y-12">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">How it works</h1>
-        <p className="mt-3 text-lg text-muted">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">How it works</h1>
+        <p className="mt-3 text-base text-muted sm:text-lg">
           AlgoRhythm is a rule-based expert system. It gives the advice an experienced developer would give about which algorithm to
           use, to people who do not know the algorithms themselves.
         </p>
@@ -88,7 +88,7 @@ export function HowItWorks() {
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl border border-line bg-surface px-4 py-3">
                 <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold text-ink">{value}</dd>
+                <dd className="mt-1 text-xl font-semibold text-ink sm:text-2xl">{value}</dd>
               </div>
             ))}
           </dl>

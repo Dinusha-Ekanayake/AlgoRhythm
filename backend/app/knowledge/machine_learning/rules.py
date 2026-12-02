@@ -197,11 +197,16 @@ class MachineLearningEngine(ConsultationEngine):
         Answer(q="ml_target_kind", v=UNKNOWN),
         conditions="Neither the task nor the target's contents are known.",
         conclusion="Report that the task cannot be determined.",
-        explanation="Without knowing whether the target is a category or a quantity, the system cannot tell classification from regression.",
-        status="sourced", sources=("ISLR2",),
+        explanation="It is not clear whether you are predicting a group or an amount, so a model that handles both is the safe start.",
+        status="sourced", sources=("ISLR2", "SKL-ENSEMBLE"),
     )
     def v_task_unknown(self) -> None:
         self.unsupported(
+            advice=(
+                "Random Forest",
+                "It works for predicting both groups and amounts, needs little tuning and is hard to get badly wrong, so it is a safe first model while you check your data.",
+                "Look at the column you want to predict: names of groups means classification, measured amounts means regression; then ask again for a precise recommendation.",
+            ),
             steps=(
                 "Open the data and inspect the column you want to predict.",
                 "If it holds labels from a fixed set, restart with 'A category'; if it holds measured quantities, choose 'A number'.",

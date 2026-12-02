@@ -72,3 +72,9 @@ class TestClearAnswers:
         result = run("sorting", {"sort_size": 50_000_000, "sort_fits_memory": "no"})
         advice = next(u["advice"] for u in result["unsupported"] if u["advice"])
         assert advice["name"] == "External merge sort"
+
+
+def test_unknown_task_type_still_names_a_safe_model() -> None:
+    result = run("machine_learning", {"ml_task": "unsure", "ml_target_kind": "unknown"})
+    advice = next(u["advice"] for u in result["unsupported"] if u["advice"])
+    assert advice["name"] == "Random Forest"

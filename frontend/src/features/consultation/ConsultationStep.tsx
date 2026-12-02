@@ -47,7 +47,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
       )}
 
       <p className="text-sm font-medium text-primary">{categoryTitle}</p>
-      <h2 id="step-heading" ref={heading} tabIndex={-1} className="mt-1 focus:outline-none text-2xl font-semibold tracking-tight text-ink">
+      <h2 id="step-heading" ref={heading} tabIndex={-1} className="mt-1 focus:outline-none text-xl font-semibold sm:text-2xl tracking-tight text-ink">
         {step?.title ?? 'Questions'}
       </h2>
       {step?.description && <p className="mt-1 text-muted">{step.description}</p>}
