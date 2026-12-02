@@ -110,3 +110,14 @@ def test_demo_scenarios_are_deterministic(client, scenario) -> None:
 
 def test_unknown_api_paths_are_404_not_the_spa(client) -> None:
     assert client.get("/api/does-not-exist").status_code == 404
+
+
+def test_the_page_is_always_revalidated_so_new_builds_show_up(client) -> None:
+    from app.main import FRONTEND_DIST
+
+    if not (FRONTEND_DIST / "index.html").is_file():
+        pytest.skip("frontend not built")
+    for path in ("/", "/index.html", "/some/client/route"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"

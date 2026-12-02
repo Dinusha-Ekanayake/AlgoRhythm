@@ -22,7 +22,8 @@ from app.knowledge.modules import CATEGORY_IDS, get_binding
 logger = logging.getLogger("algorhythm")
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-DEFAULT_DEV_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+REVALIDATE = {"Cache-Control": "no-cache"}
+DEFAULT_DEV_ORIGINS ="http://localhost:5173,http://127.0.0.1:5173"
 
 
 def create_app() -> FastAPI:
@@ -53,9 +54,11 @@ def create_app() -> FastAPI:
             if path == "api" or path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="not found")
             candidate = (FRONTEND_DIST / path).resolve()
-            if path and candidate.is_file() and FRONTEND_DIST in candidate.parents:
-                return FileResponse(candidate)
-            return FileResponse(FRONTEND_DIST / "index.html")
+            if path and candidate.is_file() and FRONTEND_DIST in candidate.parents and candidate.name != "index.html":
+                return FileResponse(candidate, headers=REVALIDATE)
+            # The page must always be revalidated, or the browser keeps loading an old build
+            # (its hashed /assets files are what change between builds).
+            return FileResponse(FRONTEND_DIST / "index.html", headers=REVALIDATE)
     else:
         logger.info("frontend/dist not found; serving the API only")
 

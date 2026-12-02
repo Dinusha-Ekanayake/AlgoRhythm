@@ -9,10 +9,10 @@
   {
     "id": "sort_fits_memory", "step": "data", "type": "single",
     "prompt": "Does all the data fit in main memory (RAM) at once?",
-    "help": "If it does not, you need an external sort, which this module does not cover.",
+    "help": "Quick check: if your program can load all the items into one list or array without running out of memory, it fits. Rough estimate: number of items × size of one item should be well under your free RAM (for example, 1 million records of about 100 bytes is roughly 100 MB, which fits easily on an 8 GB laptop). Python objects take several times their raw size.",
     "options": [
-      {"id": "yes", "label": "Yes, it fits in memory"},
-      {"id": "no", "label": "No, it is on disk or too large"}
+      {"id": "yes", "label": "Yes, it fits in memory", "description": "It loads into one list or array in your program"},
+      {"id": "no", "label": "No, it is on disk or too large", "description": "Too big to load at once, for example a multi-gigabyte file or database table"}
     ]
   },
   {

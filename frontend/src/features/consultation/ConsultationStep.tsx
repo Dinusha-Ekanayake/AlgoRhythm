@@ -31,19 +31,21 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
 
   return (
     <section aria-labelledby="step-heading" className="animate-fade-in">
-      <nav aria-label="Consultation progress" className="mb-6">
-        <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {visitedSteps.map((s) => (
-            <li
-              key={s.id}
-              aria-current={s.id === state.step ? 'step' : undefined}
-              className={s.id === state.step ? 'font-semibold text-primary' : 'text-muted'}
-            >
-              {s.title}
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {visitedSteps.length > 1 && (
+        <nav aria-label="Consultation progress" className="mb-6">
+          <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {visitedSteps.map((s) => (
+              <li
+                key={s.id}
+                aria-current={s.id === state.step ? 'step' : undefined}
+                className={s.id === state.step ? 'font-semibold text-primary' : 'text-muted'}
+              >
+                {s.title}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       <p className="text-sm font-medium text-primary">{categoryTitle}</p>
       <h2 id="step-heading" ref={heading} tabIndex={-1} className="mt-1 focus:outline-none text-2xl font-semibold tracking-tight text-ink">
