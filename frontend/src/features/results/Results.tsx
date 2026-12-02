@@ -1,4 +1,4 @@
-import { Check, ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, Scale, StickyNote, Table2, Workflow, X } from 'lucide-react'
+import { ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, Scale, StickyNote, Table2, Workflow, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
@@ -348,16 +348,10 @@ function AdviceView({ result }: { result: ConsultationResult }) {
                 <ConfidenceMeter cf={advice.confidence} />
               </div>
               <WhyBox name={advice.name} reasons={[u.reason]} />
-              <section className="mt-5" aria-label="Rules fired for this recommendation">
-                <p className="text-sm font-semibold text-ink">Why: rules fired</p>
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  <li className="flex gap-2">
-                    <Check aria-label="supports" className="mt-0.5 size-4 shrink-0 text-ok" />
-                    <span className="shrink-0 rounded bg-page px-1.5 py-0.5 font-mono text-xs text-muted">{u.rule}</span>
-                    <span className="text-ink">{u.reason}</span>
-                  </li>
-                </ul>
-              </section>
+              <p className="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Rules fired for this recommendation">
+                <span className="font-semibold text-ink">Rules fired:</span>
+                <span className="rounded bg-ok-tint px-1.5 py-0.5 font-mono text-ok">{u.rule}</span>
+              </p>
             </article>
             <section>
               <button
