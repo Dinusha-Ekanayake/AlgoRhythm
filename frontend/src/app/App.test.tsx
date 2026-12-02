@@ -1,0 +1,153 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError } from '../api/client'
+import { completeResponse, pendingResponse, question, result } from '../test/fixtures'
+import type { EvaluateResponse } from '../types/api'
+import { App } from './App'
+
+vi.mock('../api/client', async (orig) => {
+  const actual = await orig<typeof import('../api/client')>()
+  return {
+    ...actual,
+    api: {
+      categories: vi.fn(),
+      scenarios: vi.fn(),
+      knowledge: vi.fn(),
+      evaluate: vi.fn(),
+    },
+  }
+})
+
+const mocked = vi.mocked(api)
+
+const dataQ = question({ id: 'sort_fits_memory', step: 'data', prompt: 'Does it fit in memory?', options: [{ id: 'yes', label: 'Yes', description: '', exclusive: false }] })
+const orderQ = question()
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  window.location.hash = ''
+  mocked.categories.mockResolvedValue([
+    { id: 'sorting', title: 'Sorting', description: 'Put records in order.', scope_note: 'In-memory sorting.' },
+    { id: 'searching', title: 'Searching & Pathfinding', description: 'Find things.', scope_note: 'Search.' },
+  ])
+  mocked.scenarios.mockResolvedValue([])
+})
+
+async function startSorting() {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
+}
+
+describe('consultation flow', () => {
+  it('walks through steps, keeps answers on Back, and shows results', async () => {
+    mocked.evaluate
+      .mockResolvedValueOnce(pendingResponse([dataQ, orderQ]))
+      .mockResolvedValueOnce(pendingResponse([{ ...dataQ, answer: 'yes' }, orderQ]))
+      .mockResolvedValueOnce(pendingResponse([{ ...dataQ, answer: 'yes' }, orderQ])) // Next again after Back
+      .mockResolvedValueOnce(completeResponse())
+    await startSorting()
+
+    expect(await screen.findByRole('heading', { name: 'Your data' })).toBeInTheDocument()
+    const next = screen.getByRole('button', { name: /Next/ })
+    expect(next).toBeDisabled()
+    await userEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+    await userEvent.click(next)
+
+    expect(await screen.findByRole('heading', { name: 'Existing order' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Back/ }))
+    expect(await screen.findByRole('heading', { name: 'Your data' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: /Next/ }))
+    await screen.findByRole('heading', { name: 'Existing order' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Not sure' }))
+    await userEvent.click(screen.getByRole('button', { name: /Next/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Recommendation' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Timsort' })).toBeInTheDocument()
+    expect(mocked.evaluate).toHaveBeenLastCalledWith('sorting', { sort_fits_memory: 'yes', sort_order: 'unknown' })
+  })
+
+  it('keeps selections and offers retry after a network error', async () => {
+    mocked.evaluate
+      .mockResolvedValueOnce(pendingResponse([dataQ]))
+      .mockRejectedValueOnce(new ApiError('Could not reach the AlgoRhythm server.', 0))
+      .mockResolvedValueOnce(completeResponse())
+    await startSorting()
+    await userEvent.click(await screen.findByRole('radio', { name: 'Yes' }))
+    await userEvent.click(screen.getByRole('button', { name: /Next/ }))
+
+    expect(await screen.findByText(/Could not reach/)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
+    await userEvent.click(screen.getByRole('button', { name: /Retry/ }))
+    expect(await screen.findByRole('heading', { name: 'Recommendation' })).toBeInTheDocument()
+  })
+
+  it('ignores a stale response that arrives after a newer one', async () => {
+    let resolveSlow: (r: EvaluateResponse) => void = () => {}
+    mocked.evaluate
+      .mockReturnValueOnce(new Promise((r) => (resolveSlow = r)))
+      .mockResolvedValueOnce(pendingResponse([dataQ]))
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
+    // Return home and start again before the first request resolves.
+    await userEvent.click(screen.getByRole('link', { name: /AlgoRhythm home/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
+    expect(await screen.findByRole('heading', { name: 'Your data' })).toBeInTheDocument()
+    resolveSlow(completeResponse())
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Recommendation' })).not.toBeInTheDocument())
+  })
+
+  it('starts a new category with no answers carried over', async () => {
+    mocked.evaluate.mockResolvedValue(pendingResponse([dataQ]))
+    await startSorting()
+    await userEvent.click(await screen.findByRole('radio', { name: 'Yes' }))
+    await userEvent.click(screen.getByRole('link', { name: /AlgoRhythm home/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Searching/ }))
+    expect(mocked.evaluate).toHaveBeenLastCalledWith('searching', {})
+  })
+})
+
+describe('results', () => {
+  async function showResult(r = result()) {
+    mocked.evaluate.mockResolvedValueOnce(completeResponse(r))
+    await startSorting()
+    await screen.findByRole('heading', { level: 2 })
+  }
+
+  it('shows exclusions with reasons and the rule that produced them', async () => {
+    await showResult()
+    expect(screen.getByText('Quicksort is not stable.')).toBeInTheDocument()
+    expect(screen.getAllByText('SORT-E01').length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: 'Valid alternatives' })).toBeInTheDocument()
+  })
+
+  it('reports conflicts without forcing a recommendation', async () => {
+    await showResult(
+      result({
+        status: 'conflict',
+        primary: [],
+        conflicts: [{ rule: 'SORT-V01', reason: 'Copy needs O(n) memory.', relax: ['sort_preserve', 'sort_memory'] }],
+      }),
+    )
+    expect(screen.getByRole('heading', { name: 'Your requirements conflict' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Valid alternatives' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Edit sort preserve/ })).toBeInTheDocument()
+  })
+
+  it('shows unsupported tasks with next steps', async () => {
+    await showResult(
+      result({ status: 'unsupported', primary: [], unsupported: [{ rule: 'ML-V02', reason: 'Images are not supported.', next_steps: ['Use a vision model.'] }] }),
+    )
+    expect(screen.getByText('Images are not supported.')).toBeInTheDocument()
+    expect(screen.getByText('Use a vision model.')).toBeInTheDocument()
+  })
+
+  it('lets the user edit an answer from the results', async () => {
+    mocked.evaluate.mockResolvedValueOnce(completeResponse())
+    await startSorting()
+    await userEvent.click(await screen.findByRole('button', { name: /Edit answer: How ordered/ }))
+    expect(await screen.findByRole('heading', { name: 'Existing order' })).toBeInTheDocument()
+  })
+})
