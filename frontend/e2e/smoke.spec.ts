@@ -47,6 +47,8 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
   await expect(page.getByRole('heading', { name: 'Timsort' })).toBeVisible()
   await page.getByRole('tab', { name: /Not suitable/ }).click()
   await expect(page.getByText(/can swap equal items around/).first()).toBeVisible()
+  await page.getByRole('tab', { name: /Conflict resolution/ }).click()
+  await expect(page.getByRole('heading', { name: 'Conflict set and conflict resolution' })).toBeVisible()
   await page.getByRole('tab', { name: /Rules fired/ }).click()
   await expect(page.getByRole('heading', { name: /Reasoning trace/ })).toBeVisible()
   await expect(page.getByText(/The system applied \d+ rules/)).toBeVisible()

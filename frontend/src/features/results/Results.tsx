@@ -1,10 +1,11 @@
-import { Check, ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, StickyNote, Table2, Workflow, X } from 'lucide-react'
+import { Check, ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, Scale, StickyNote, Table2, Workflow, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { CandidateCard, ConfidenceMeter, OptionRow } from './CandidateCard'
 import { ComparisonTable } from './ComparisonTable'
+import { ConflictSetPanel } from './ConflictSetPanel'
 import { ReasoningPanel } from './ReasoningPanel'
 
 interface ResultsProps {
@@ -159,6 +160,12 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       </dl>
     ),
   })
+  if (result.agenda.some((a) => new Set(a.members.map((m) => m.rule)).size > 1)) {
+    details.push({
+      id: 'conflict', label: 'Conflict resolution', title: 'Conflict set and conflict resolution', icon: Scale,
+      content: <ConflictSetPanel result={result} />,
+    })
+  }
   details.push({
     id: 'rules', label: 'Rules fired', title: 'Reasoning trace: every rule applied', icon: Workflow, count: result.trace.length,
     content: <ReasoningPanel result={result} />,
