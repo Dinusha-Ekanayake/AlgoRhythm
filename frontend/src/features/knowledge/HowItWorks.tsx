@@ -201,7 +201,25 @@ THEN rule the algorithm out
         </ol>
       </Section>
 
-      <Section title="6. Conflict resolution: which rule fires first">
+      <Section title="6. Forward or backward chaining?">
+        <p>
+          Rule-based expert systems reason in one of two directions. <strong>Backward chaining</strong> is goal-driven: it starts from a
+          possible conclusion and works back to check whether its conditions hold, asking for any fact it is missing. MYCIN diagnosed
+          infections this way, starting from a suspected organism. <strong>Forward chaining</strong> is data-driven: it starts from the
+          facts it has and draws every conclusion that follows. XCON configured computers this way.
+        </p>
+        <p>
+          AlgoRhythm uses forward chaining. You describe your situation, and it must judge every algorithm at once: rule out the ones
+          that cannot work, rank the rest, and offer alternatives and reasons why the others were not chosen. Backward chaining would
+          test one algorithm at a time, which suits confirming a single guess, not comparing many options.
+        </p>
+        <p>
+          It still borrows one idea from backward chaining: it asks only the questions that some rule needs, and adds follow-up
+          questions when an answer makes them relevant, rather than asking everything up front.
+        </p>
+      </Section>
+
+      <Section title="7. Conflict resolution: which rule fires first">
         <p>
           Often several rules match at the same moment (the conflict set, which Experta keeps on its agenda). The engine fires the one
           with the highest priority, following the order in the table above: check answers, work out facts, rule out, mark uncertain,
@@ -210,7 +228,7 @@ THEN rule the algorithm out
         </p>
       </Section>
 
-      <Section title="7. How sure is it? Confidence">
+      <Section title="8. How sure is it? Confidence">
         <p>
           Every scoring rule has a strength between -1 and +1, chosen by the knowledge engineer and shown on the Knowledge base page.
           When a rule fires, its strength counts towards the algorithm's confidence. Several rules are combined so that agreeing
@@ -223,7 +241,7 @@ THEN rule the algorithm out
         </p>
       </Section>
 
-      <Section title="8. Incomplete information">
+      <Section title="9. Incomplete information">
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Not sure</strong> is always allowed. The system never treats it as yes or no: an algorithm that depends on that answer
@@ -244,7 +262,7 @@ THEN rule the algorithm out
         </ul>
       </Section>
 
-      <Section title="9. Explanations">
+      <Section title="10. Explanations">
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>Why are you asking?</strong> under every question names the reason (and the rule) behind it.</li>
           <li><strong>Rules fired</strong> on the recommendation lists each rule that supported or counted against it.</li>
@@ -257,7 +275,7 @@ THEN rule the algorithm out
         </ul>
       </Section>
 
-      <Section title="10. Changing the knowledge">
+      <Section title="11. Changing the knowledge">
         <p>
           On the Knowledge base page an expert can add a rule (IF these answers THEN recommend more, recommend less, rule out or add
           advice, FOR these algorithms) or switch a built-in rule off. New rules are checked before they are saved, become real rules in
