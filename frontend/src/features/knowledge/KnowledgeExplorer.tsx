@@ -51,7 +51,7 @@ export function KnowledgeExplorer() {
             aria-selected={m.id === moduleId}
             onClick={() => setModuleId(m.id)}
             className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
-              m.id === moduleId ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-muted hover:border-primary/60'
+              m.id === moduleId ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-muted hover:border-primary/60'
             }`}
           >
             {m.title}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client'
 import { ErrorBanner } from '../components/ErrorBanner'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
 import { ConsultationStep } from '../features/consultation/ConsultationStep'
 import { Home } from '../features/consultation/Home'
@@ -63,25 +64,28 @@ export function App() {
           >
             <Wordmark />
           </a>
-          <nav aria-label="Main">
-            <ul className="flex gap-1 text-sm">
-              {([
-                ['consult', '#/', 'Consult'],
-                ['knowledge', '#/knowledge', 'Knowledge base'],
-                ['how', '#/how', 'How it works'],
-              ] as const).map(([id, href, label]) => (
-                <li key={id}>
-                  <a
-                    href={href}
-                    aria-current={view === id ? 'page' : undefined}
-                    className={`rounded-md px-3 py-1.5 ${view === id ? 'bg-primary-tint font-medium text-primary' : 'text-muted hover:text-ink'}`}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="flex flex-wrap items-center gap-3">
+            <nav aria-label="Main">
+              <ul className="flex gap-1 text-sm">
+                {([
+                  ['consult', '#/', 'Consult'],
+                  ['knowledge', '#/knowledge', 'Knowledge base'],
+                  ['how', '#/how', 'How it works'],
+                ] as const).map(([id, href, label]) => (
+                  <li key={id}>
+                    <a
+                      href={href}
+                      aria-current={view === id ? 'page' : undefined}
+                      className={`rounded-md px-3 py-1.5 ${view === id ? 'bg-primary-tint font-medium text-primary' : 'text-muted hover:text-ink'}`}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -102,12 +106,6 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-line">
-        <p className="mx-auto max-w-5xl px-5 py-6 text-xs text-muted">
-          AlgoRhythm · Algorithm Selection Expert System. Recommendations are expert-system advice based on documented knowledge and
-          provisional heuristics, not guarantees of performance.
-        </p>
-      </footer>
     </div>
   )
 }

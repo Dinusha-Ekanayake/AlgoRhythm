@@ -43,11 +43,10 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
             </li>
           ))}
         </ol>
-        <p className="mt-1 text-xs text-muted">Steps appear as your answers make them relevant.</p>
       </nav>
 
       <p className="text-sm font-medium text-primary">{categoryTitle}</p>
-      <h2 id="step-heading" ref={heading} tabIndex={-1} className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+      <h2 id="step-heading" ref={heading} tabIndex={-1} className="mt-1 focus:outline-none text-2xl font-semibold tracking-tight text-ink">
         {step?.title ?? 'Questions'}
       </h2>
       {step?.description && <p className="mt-1 text-muted">{step.description}</p>}
@@ -89,13 +88,13 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
           <div className="flex items-center gap-3">
             {unanswered.length > 0 && (
               <span className="text-sm text-muted" aria-live="polite">
-                {unanswered.length} to answer (or choose "Not sure")
+                {unanswered.length} left to answer
               </span>
             )}
             <button
               type="submit"
               disabled={unanswered.length > 0 || state.loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {state.loading ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
               Next <ArrowRight aria-hidden className="size-4" />

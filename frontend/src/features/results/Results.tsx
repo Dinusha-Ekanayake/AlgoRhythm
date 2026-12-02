@@ -47,8 +47,8 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
   return (
     <section aria-labelledby="result-heading" className="animate-fade-in space-y-8">
       <div>
-        <p className="text-sm font-medium text-primary">{categoryTitle} · consultation result</p>
-        <h2 id="result-heading" ref={heading} tabIndex={-1} className="mt-1 text-3xl font-semibold tracking-tight text-ink">
+        <p className="text-sm font-medium text-primary">{categoryTitle}</p>
+        <h2 id="result-heading" ref={heading} tabIndex={-1} className="mt-1 focus:outline-none text-3xl font-semibold tracking-tight text-ink">
           {HEADLINES[result.status]}
         </h2>
         {state.notice && (
@@ -70,7 +70,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       )}
 
       {alternatives.length > 0 && (
-        <Section title="Valid alternatives" subtitle="Each meets every requirement you marked as essential, ranked by heuristic support.">
+        <Section title="Valid alternatives">
           <div className="grid gap-4 lg:grid-cols-2">
             {alternatives.map((c) => (
               <CandidateCard key={c.id} candidate={c} />
@@ -80,7 +80,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       )}
 
       {weak.length > 0 && (
-        <Section title="Also compatible, but poorly suited" subtitle="These meet every essential requirement, but your answers count against them.">
+        <Section title="Also compatible, but poorly suited">
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface text-sm">
             {weak.map((c) => (
               <li key={c.id} className="px-4 py-3">
@@ -91,7 +91,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
                 <ul className="mt-1 text-muted">
                   {c.reasons_against.slice(0, 2).map((r) => (
                     <li key={r.rule}>
-                      {r.reason} <span className="font-mono text-xs">{r.rule}</span>
+                      {r.reason}
                     </li>
                   ))}
                 </ul>
@@ -118,7 +118,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       )}
 
       {showCandidates && result.excluded.length > 0 && (
-        <Section title="Why not the others?" subtitle="Excluded because a known requirement is violated. Preferences cannot override these.">
+        <Section title="Why not the others?">
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {result.excluded.map((c) => (
               <li key={c.id} className="flex gap-3 px-4 py-3 text-sm">
@@ -128,7 +128,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
                   <ul className="text-muted">
                     {c.exclusions.map((e) => (
                       <li key={e.rule}>
-                        {e.reason} <span className="font-mono text-xs">{e.rule}</span>
+                        {e.reason}
                       </li>
                     ))}
                   </ul>
@@ -140,10 +140,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       )}
 
       {result.what_would_change.length > 0 && (
-        <Section
-          title="What would change the recommendation?"
-          subtitle="Computed by re-running the inference with one answer changed, not written by hand."
-        >
+        <Section title="What would change the recommendation?">
           <ul className="space-y-2 text-sm">
             {result.what_would_change.map((w, i) => (
               <li key={`${w.question}-${i}`} className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-line bg-surface px-4 py-2">

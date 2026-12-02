@@ -72,10 +72,10 @@ function Tile({
         <span
           aria-hidden
           className={`grid size-4 shrink-0 place-items-center border ${type === 'radio' ? 'rounded-full' : 'rounded'} ${
-            checked ? 'border-primary bg-primary' : 'border-slate-400 bg-white'
+            checked ? 'border-primary bg-primary' : 'border-muted bg-surface'
           }`}
         >
-          {checked && <span className={`size-1.5 bg-white ${type === 'radio' ? 'rounded-full' : 'rounded-sm'}`} />}
+          {checked && <span className={`size-1.5 bg-on-primary ${type === 'radio' ? 'rounded-full' : 'rounded-sm'}`} />}
         </span>
         {label}
       </span>
@@ -182,7 +182,7 @@ function CountInput({ question, value, onChange }: Omit<QuestionFieldProps, 'err
           onChange={(e) => commit(e.target.value)}
           aria-invalid={invalid || undefined}
           placeholder="e.g. 5000"
-          className="w-40 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-ink disabled:bg-slate-100"
+          className="w-40 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-ink disabled:bg-page"
         />
         {question.unit && <span className="text-sm text-muted">{question.unit}</span>}
       </div>
@@ -246,7 +246,7 @@ function RangeInput({ question, value, onChange }: Omit<QuestionFieldProps, 'err
     onChange(a !== null && b !== null && a <= b ? { min: a, max: b } : null)
   }
 
-  const field = 'w-36 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-ink disabled:bg-slate-100'
+  const field = 'w-36 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-ink disabled:bg-page'
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-end gap-3">

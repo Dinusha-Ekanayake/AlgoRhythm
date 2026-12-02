@@ -34,7 +34,7 @@ export function CandidateCard({ candidate, prominent = false, heading }: Candida
               <li key={r.rule} className="flex gap-2">
                 <span aria-hidden className="text-ok">+</span>
                 <span>
-                  {r.reason} <span className="font-mono text-xs text-muted">{r.rule}</span>
+                  {r.reason}
                 </span>
               </li>
             ))}
@@ -50,7 +50,7 @@ export function CandidateCard({ candidate, prominent = false, heading }: Candida
               <li key={r.rule} className="flex gap-2">
                 <span aria-hidden className="text-bad">−</span>
                 <span>
-                  {r.reason} <span className="font-mono text-xs text-muted">{r.rule}</span>
+                  {r.reason}
                 </span>
               </li>
             ))}
@@ -90,7 +90,6 @@ export function CandidateCard({ candidate, prominent = false, heading }: Candida
               {candidate.complexity.map((c) => (
                 <span key={c.case} className="mr-3 inline-block">
                   {c.case}: <span className="font-mono text-ink">{c.bound}</span>
-                  <span className="text-xs"> ({c.assumptions})</span>
                 </span>
               ))}
             </dd>
@@ -102,8 +101,6 @@ export function CandidateCard({ candidate, prominent = false, heading }: Candida
             <dd className="text-muted">{candidate.memory}</dd>
           </>
         )}
-        <dt className="font-medium text-ink">Variant assumed</dt>
-        <dd className="text-muted">{candidate.variant}</dd>
       </dl>
 
       {candidate.notes.length > 0 && (
