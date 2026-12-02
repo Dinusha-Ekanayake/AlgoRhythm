@@ -113,3 +113,10 @@ class TestGreedyAndMlp:
         result = run("searching", PATH_BASE, graph_negative="some", graph_neg_cycle="present")
         advice = next(u["advice"] for u in result["unsupported"] if u["advice"])
         assert advice["name"].startswith("Bellman-Ford")
+
+
+def test_bubble_sort_is_penalised_on_backwards_data_like_insertion_sort() -> None:
+    result = run("sorting", SORT_BASE, sort_order="reversed", sort_size=30, sort_memory="minimal",
+                 sort_stability="required", sort_worst_case="unimportant")
+    assert result["best"] != "bubble_sort"
+    assert any(r["rule"] == "SORT-S04" for r in cand(result, "bubble_sort")["reasons_against"])

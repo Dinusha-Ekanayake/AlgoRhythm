@@ -20,6 +20,8 @@ HEAVY_AUX = P(lambda v: v in ("linear", "range"))
 NON_INTEGER_KEYS = P(lambda v: v in ("decimals", "strings", "records"))
 GENERAL_NLOGN = P(lambda c: c in ("quicksort", "merge_sort", "heapsort", "timsort"))
 QUADRATIC = P(lambda c: c in ("insertion_sort", "selection_sort", "bubble_sort"))
+# Sorts that move items one neighbour at a time, so their work grows with how far items are out of place.
+NEIGHBOUR_SWAP_SORTS = P(lambda c: c in ("insertion_sort", "bubble_sort"))
 
 H = ("ALGORHYTHM-HEURISTIC",)
 
@@ -501,14 +503,14 @@ class SortingEngine(ConsultationEngine):
         "SORT-S02", "suitability",
         Answer(q="sort_order", v="nearly_sorted"),
         Derived(name="size", value="large"),
-        Candidate(id="insertion_sort"),
-        conditions="Mostly sorted AND large input, for insertion sort.",
-        conclusion="Weigh against insertion sort.",
-        explanation="On a large list, even a small share of items out of place can make insertion sort slow.",
-        weight=-0.5, dim="order", sources=("CLRS4",) + H,
+        Candidate(id=MATCH.c & NEIGHBOUR_SWAP_SORTS),
+        conditions="Mostly sorted AND large input, for insertion and bubble sort.",
+        conclusion="Weigh against the simple sorts.",
+        explanation="On a large list, even a small share of items out of place can make {name} slow.",
+        weight=-0.5, dim="order", sources=("CLRS4", "KNUTH3") + H,
     )
-    def s_nearly_sorted_large(self) -> None:
-        self.support("insertion_sort")
+    def s_nearly_sorted_large(self, c: str) -> None:
+        self.support(c)
 
     @rule(
         "SORT-S03", "suitability",
@@ -525,14 +527,14 @@ class SortingEngine(ConsultationEngine):
     @rule(
         "SORT-S04", "suitability",
         Answer(q="sort_order", v="reversed"),
-        Candidate(id="insertion_sort"),
-        conditions="Data mostly reversed, for insertion sort.",
-        conclusion="Weigh against insertion sort.",
-        explanation="Backwards data is the slowest possible case for insertion sort.",
-        weight=-0.7, dim="order", status="sourced", sources=("CLRS4",),
+        Candidate(id=MATCH.c & NEIGHBOUR_SWAP_SORTS),
+        conditions="Data mostly reversed, for insertion and bubble sort.",
+        conclusion="Weigh against the simple sorts.",
+        explanation="Backwards data is the slowest possible case for {name}.",
+        weight=-0.7, dim="order", status="sourced", sources=("CLRS4", "KNUTH3"),
     )
-    def s_reversed_insertion(self) -> None:
-        self.support("insertion_sort")
+    def s_reversed_insertion(self, c: str) -> None:
+        self.support(c)
 
     @rule(
         "SORT-S05", "suitability",
