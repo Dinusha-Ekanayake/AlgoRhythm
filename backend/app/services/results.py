@@ -110,6 +110,7 @@ def _candidate_result(engine: ConsultationEngine, cand: CandidateInfo) -> dict[s
         "limitations": list(cand.limitations),
         "tradeoff": cand.tradeoff,
         "comparison": cand.comparison,
+        "complexity_summary": cand.complexity_summary,
         "sources": list(cand.sources),
     }
 

@@ -70,3 +70,12 @@ def test_sorting_stability_is_not_a_graph_property() -> None:
     for c in searching.candidates:
         assert "stable" not in c.props
     assert all("stable" not in col["key"] for col in searching.comparison_columns)
+
+
+def test_every_algorithm_has_a_brief_complexity_summary(binding) -> None:
+    for c in binding.module.candidates:
+        s = c.complexity_summary
+        expected = {"best", "average", "worst", "space", "key"} if s.get("kind") == "cases" else {"training", "prediction", "space", "key"}
+        assert s.get("kind") in ("cases", "model"), c.id
+        assert expected <= set(s), c.id
+        assert all(str(s[k]).strip() for k in expected), c.id

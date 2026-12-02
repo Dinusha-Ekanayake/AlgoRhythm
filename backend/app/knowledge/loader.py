@@ -71,6 +71,8 @@ class CandidateInfo:
     tradeoff: str
     sources: tuple[str, ...]
     comparison: dict[str, str]
+    # Brief complexity: best/average/worst/space, or training/prediction/space for models.
+    complexity_summary: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -152,6 +154,7 @@ def _candidate(raw: dict[str, Any]) -> CandidateInfo:
         tradeoff=raw.get("tradeoff", ""),
         sources=tuple(raw.get("sources", [])),
         comparison=dict(raw.get("comparison", {})),
+        complexity_summary=dict(raw.get("complexity_summary", {})),
     )
 
 

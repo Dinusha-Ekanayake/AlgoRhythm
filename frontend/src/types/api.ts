@@ -90,7 +90,14 @@ export interface CandidateResult {
   tradeoff: string
   comparison: Record<string, string>
   sources: string[]
+  complexity_summary: ComplexitySummary
 }
+
+/** Brief complexity: best/average/worst/space for algorithms, training/prediction/space for models. */
+export type ComplexitySummary =
+  | { kind: 'cases'; best: string; average: string; worst: string; space: string; key: string }
+  | { kind: 'model'; training: string; prediction: string; space: string; key: string }
+  | Record<string, never>
 
 export type ResultStatus =
   | 'recommendation'

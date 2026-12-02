@@ -38,6 +38,14 @@
       "memory": "O(1)",
       "weights": "-",
       "precondition": "None"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -84,6 +92,14 @@
       "memory": "O(1)",
       "weights": "-",
       "precondition": "Sorted, random access"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(1)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -127,6 +143,14 @@
       "memory": "O(V)",
       "weights": "Unweighted only (for paths)",
       "precondition": "Equal edge costs for shortest paths"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -169,6 +193,14 @@
       "memory": "O(V)",
       "weights": "-",
       "precondition": "None"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -216,6 +248,14 @@
       "memory": "O(V)",
       "weights": "Non-negative",
       "precondition": "No negative edges"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O((V + E) log V)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -257,6 +297,14 @@
       "memory": "O(V)",
       "weights": "Non-negative",
       "precondition": "Target + admissible heuristic"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(d)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections, d = path length"
     }
   },
   {
@@ -298,6 +346,14 @@
       "memory": "O(V)",
       "weights": "Negative allowed",
       "precondition": "No reachable negative cycle (detected)"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(E)",
+      "average": "O(V E)",
+      "worst": "O(V E)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -341,6 +397,14 @@
       "memory": "O(V^2)",
       "weights": "Negative allowed",
       "precondition": "No negative cycle (detected)"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(V^3)",
+      "average": "O(V^3)",
+      "worst": "O(V^3)",
+      "space": "O(V^2)",
+      "key": "n = items, V = points, E = connections"
     }
   },
   {
@@ -383,6 +447,14 @@
       "memory": "O(V)",
       "weights": "Non-negative",
       "precondition": "No negative costs"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(d)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections, d = path length"
     }
   },
   {
@@ -426,6 +498,14 @@
       "memory": "O(depth)",
       "weights": "Unweighted only (for paths)",
       "precondition": "Equal step costs for shortest paths"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(b^d)",
+      "average": "O(b^d)",
+      "worst": "O(b^d)",
+      "space": "O(d)",
+      "key": "b = branches per point, d = depth of the goal"
     }
   },
   {
@@ -467,6 +547,14 @@
       "memory": "O(V)",
       "weights": "Any (uses the estimate only)",
       "precondition": "A distance estimate"
+    },
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(d)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)",
+      "space": "O(V)",
+      "key": "n = items, V = points, E = connections, d = path length"
     }
   }
 ]

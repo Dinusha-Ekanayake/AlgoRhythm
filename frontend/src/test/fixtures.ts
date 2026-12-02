@@ -48,6 +48,7 @@ export function candidate(overrides: Partial<CandidateResult> = {}): CandidateRe
     advantages: [],
     limitations: [],
     tradeoff: 'Great library sort.',
+    complexity_summary: { kind: 'cases', best: 'O(n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', key: 'n = number of items' },
     comparison: { stable: 'Yes' },
     sources: ['CPY-LISTSORT'],
     ...overrides,

@@ -58,7 +58,15 @@
       "adaptive": "Yes",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n)",
+      "average": "O(n^2)",
+      "worst": "O(n^2)",
+      "space": "O(1)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "merge_sort",
@@ -110,7 +118,15 @@
       "adaptive": "No (basic form)",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)",
+      "space": "O(n)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "quicksort",
@@ -167,7 +183,15 @@
       "adaptive": "No",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n^2)",
+      "space": "O(log n)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "heapsort",
@@ -217,7 +241,15 @@
       "adaptive": "No",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)",
+      "space": "O(1)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "counting_sort",
@@ -267,7 +299,15 @@
       "adaptive": "No",
       "keys": "Integers, known small range"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n + k)",
+      "average": "O(n + k)",
+      "worst": "O(n + k)",
+      "space": "O(n + k)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "radix_sort",
@@ -318,7 +358,15 @@
       "adaptive": "No",
       "keys": "Fixed-width integers"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(d(n + b))",
+      "average": "O(d(n + b))",
+      "worst": "O(d(n + b))",
+      "space": "O(n + b)",
+      "key": "n = number of items, d = digits, b = base"
+    }
   },
   {
     "id": "timsort",
@@ -377,7 +425,15 @@
       "adaptive": "Yes (runs)",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)",
+      "space": "O(n)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "selection_sort",
@@ -427,7 +483,15 @@
       "adaptive": "No",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n^2)",
+      "average": "O(n^2)",
+      "worst": "O(n^2)",
+      "space": "O(1)",
+      "key": "n = number of items, k = range of values"
+    }
   },
   {
     "id": "bubble_sort",
@@ -481,6 +545,14 @@
       "adaptive": "Yes",
       "keys": "Any comparable"
     },
-    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review."
+    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review.",
+    "complexity_summary": {
+      "kind": "cases",
+      "best": "O(n)",
+      "average": "O(n^2)",
+      "worst": "O(n^2)",
+      "space": "O(1)",
+      "key": "n = number of items, k = range of values"
+    }
   }
 ]

@@ -47,7 +47,9 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
   }
   const all = [...result.compatible, ...result.conditional, ...result.excluded]
   const best = all.find((c) => c.id === result.best) ?? null
-  const facts = result.comparison_columns.slice(0, QUICK_FACTS)
+  // Time and memory are shown on the complexity line, so the quick facts show other properties.
+  const COMPLEXITY_COLUMNS = ['time', 'memory', 'training', 'prediction']
+  const facts = result.comparison_columns.filter((c) => !COMPLEXITY_COLUMNS.includes(c.key)).slice(0, QUICK_FACTS)
   // Unsupported or contradictory requests have no meaningful candidate list.
   const showCandidates = result.status !== 'unsupported' && result.status !== 'conflict'
   const others = showCandidates ? result.compatible.filter((c) => c.id !== result.best) : []

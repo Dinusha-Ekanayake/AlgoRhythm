@@ -128,6 +128,7 @@ describe('results', () => {
     expect(screen.getByText('Your data is mostly sorted.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Why this recommendation' })).toBeInTheDocument()
     expect(screen.getByText('Good to know:')).toBeInTheDocument()
+    expect(screen.getByLabelText('Time and space complexity')).toHaveTextContent(/Best\s*O\(n\).*Worst\s*O\(n log n\).*Space\s*O\(n\)/)
     // Alternatives appear on request.
     const toggle = screen.getByRole('button', { name: /Show alternative solutions \(1\)/ })
     expect(document.getElementById('alternatives')).toBeNull()

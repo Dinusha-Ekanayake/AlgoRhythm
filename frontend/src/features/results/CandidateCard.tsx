@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import type { CandidateResult, ComparisonColumn } from '../../types/api'
+import type { CandidateResult, ComparisonColumn, ComplexitySummary } from '../../types/api'
 import { confidenceWord } from './confidence'
 import { formatBound } from './formatBound'
 
@@ -55,6 +55,8 @@ export function CandidateCard({ candidate, facts, heading }: CandidateCardProps)
           ))}
         </dl>
       )}
+
+      <ComplexityLine summary={candidate.complexity_summary} />
 
       <WhyBox name={candidate.name} reasons={candidate.reasons_for.slice(0, 3).map((r) => r.reason)} goodToKnow={candidate.tradeoff} />
 
@@ -127,5 +129,30 @@ export function WhyBox({ name, reasons, goodToKnow }: { name: string; reasons: s
         </p>
       )}
     </section>
+  )
+}
+
+/** One compact line of time and space complexity, with a key to the letters. */
+export function ComplexityLine({ summary }: { summary: ComplexitySummary | undefined }) {
+  if (!summary || !('kind' in summary)) return null
+  const parts: [string, string][] =
+    summary.kind === 'cases'
+      ? [['Best', summary.best], ['Average', summary.average], ['Worst', summary.worst]]
+      : [['Training', summary.training], ['Prediction', summary.prediction]]
+  return (
+    <div className="mt-3 rounded-xl border border-line px-4 py-3 text-sm" aria-label="Time and space complexity">
+      <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="font-semibold text-ink">{summary.kind === 'cases' ? 'Time' : 'Cost'}</span>
+        {parts.map(([label, value]) => (
+          <span key={label} className="text-muted">
+            {label} <span className="font-mono text-ink">{formatBound(value)}</span>
+          </span>
+        ))}
+        <span className="text-muted">
+          <span className="font-semibold text-ink">Space</span> <span className="font-mono text-ink">{formatBound(summary.space)}</span>
+        </span>
+      </p>
+      <p className="mt-1 text-xs text-muted">{summary.key}</p>
+    </div>
   )
 }
