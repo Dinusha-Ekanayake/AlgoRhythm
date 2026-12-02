@@ -614,6 +614,33 @@ class MachineLearningEngine(ConsultationEngine):
         self.note()
 
     @rule(
+        "ML-S23", "suitability",
+        Derived(name="rows", value="small"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="neural", value=True),
+        conditions="Small dataset, for a neural network.",
+        conclusion="Weigh against the neural network.",
+        explanation="Your dataset is small: a neural network has many weights to learn and is likely to overfit.",
+        weight=-0.5, dim="small_data", sources=("SKL-NEURAL", "ISLR2") + H,
+    )
+    def s_mlp_small(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S24", "suitability",
+        Answer(q="ml_modality", v="tabular"),
+        Derived(name="rows_not_small", value=True),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="neural", value=True),
+        conditions="Medium or large table, for a neural network.",
+        conclusion="Weigh slightly against the neural network.",
+        explanation="On tables, tree ensembles are usually as accurate as a neural network with far less tuning (published benchmarks).",
+        weight=-0.3, dim="tabular", sources=("GRINSZTAJN2022",) + H, gates=("ml_modality",),
+    )
+    def s_mlp_tabular(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
         "ML-S01", "suitability",
         Answer(q="ml_preprocessing", v=lacks("scale")),
         Candidate(id=MATCH.c),

@@ -4,25 +4,26 @@
     "step": "objective",
     "type": "single",
     "allow_unknown": false,
-    "prompt": "What are you trying to do?",
+    "prompt": "What kind of search do you need?",
     "options": [
       {
         "id": "collection",
-        "label": "Look something up in a list",
-        "description": "For example find a student by index number"
+        "label": "Find an item in a list",
+        "description": "Look up one value, e.g. a student by index number in a class list"
       },
       {
         "id": "exploration",
-        "label": "Find out what is connected to what",
-        "description": "For example which courses depend on which, or whether there is a loop"
+        "label": "Explore a network",
+        "description": "Visit everything that is connected, e.g. friends of friends, or check for loops"
       },
       {
         "id": "shortest_path",
-        "label": "Find the best route between places",
-        "description": "For example the shortest, quickest or cheapest way from A to B"
+        "label": "Find a path between points",
+        "description": "The shortest, quickest or cheapest path, e.g. on a map or a game grid"
       }
     ],
-    "probe": false
+    "probe": false,
+    "help": "A list is items stored one after another (an array). A network is points joined by connections (a graph), such as a map, a social network or a course plan."
   },
   {
     "id": "coll_size",
@@ -148,21 +149,22 @@
     "id": "explore_need",
     "step": "graph",
     "type": "single",
-    "prompt": "What do you want to find out?",
+    "prompt": "What do you want to find out about the network?",
     "options": [
       {
         "id": "reachability",
-        "label": "Which places can be reached from a starting point"
+        "label": "What can be reached",
+        "description": "Which points can be reached from a starting point"
       },
       {
         "id": "nearest_first",
-        "label": "What is closest first, then the next closest",
-        "description": "For example friends, then friends of friends"
+        "label": "Closest first",
+        "description": "Nearest points first, then the next layer, e.g. friends, then friends of friends"
       },
       {
         "id": "structure",
-        "label": "Dependencies, loops or separate groups",
-        "description": "For example the order to take courses, or circular dependencies"
+        "label": "Order, loops or groups",
+        "description": "e.g. the order to take courses, circular dependencies, separate groups"
       }
     ]
   },
@@ -173,7 +175,7 @@
     "integer": true,
     "min": 0,
     "max": 1000000000000,
-    "prompt": "About how many places or points are there?",
+    "prompt": "About how many points are in the network?",
     "unit": "places",
     "presets": [
       {
@@ -262,13 +264,13 @@
     "options": [
       {
         "id": "unweighted",
-        "label": "No, every step counts the same",
-        "description": "You only care about the number of steps or stops"
+        "label": "No, every step is equal",
+        "description": "You only care about the number of steps"
       },
       {
         "id": "weighted",
-        "label": "Yes, they differ",
-        "description": "For example roads of different lengths"
+        "label": "Yes, costs differ",
+        "description": "e.g. roads of different lengths or fares"
       }
     ]
   },
@@ -310,27 +312,28 @@
     "id": "graph_pairs",
     "step": "paths",
     "type": "single",
-    "prompt": "Which routes do you need?",
+    "prompt": "Which paths do you need?",
     "options": [
       {
         "id": "single_pair",
-        "label": "From one place to one other place"
+        "label": "From one point to one destination",
+        "description": "e.g. from home to the university"
       },
       {
         "id": "single_source",
-        "label": "From one place to every other place",
-        "description": "For example delivery times from a warehouse to every shop"
+        "label": "From one point to every other point",
+        "description": "e.g. delivery times from a warehouse to every shop"
       },
       {
         "id": "all_pairs",
-        "label": "Between every pair of places",
-        "description": "For example a distance table between all branches"
+        "label": "Between every pair of points",
+        "description": "e.g. a distance table between all branches"
       }
     ]
   },
   {
     "id": "graph_optimal",
-    "step": "paths",
+    "step": "heuristic",
     "type": "single",
     "prompt": "Must the route be the very best one?",
     "options": [
@@ -344,7 +347,7 @@
       }
     ],
     "assume": "required",
-    "assume_note": "The route must be the best one."
+    "assume_note": "The route must be the best one (asked only when you can estimate the remaining distance)."
   },
   {
     "id": "graph_heuristic",

@@ -1203,5 +1203,113 @@
       "preprocessing": "Lag and calendar features",
       "missing": "Native"
     }
+  },
+  {
+    "id": "ml_clf_mlp",
+    "name": "Neural network (MLP)",
+    "family": "neural network",
+    "variant": "scikit-learn MLPClassifier: a multi-layer perceptron with one or two hidden layers.",
+    "summary": "Layers of simple units that learn flexible patterns; needs rescaled numbers and plenty of data.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.7,
+      "training_cost": "high",
+      "fast_prediction": true,
+      "sparse_friendly": false,
+      "large_data": false,
+      "everyday_default": 0.2,
+      "neural": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Epochs x rows x weights",
+        "assumptions": "Cost depends on network size, epochs and data; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of weights",
+    "advantages": [
+      "Learns complex, non-linear patterns",
+      "Scales to many rows with mini-batches",
+      "Basis of deep learning for text and images"
+    ],
+    "limitations": [
+      "Needs rescaled inputs and careful tuning",
+      "Needs plenty of data",
+      "Hard to explain",
+      "On tables, tree ensembles are usually as good or better"
+    ],
+    "tradeoff": "Very flexible, but data-hungry, sensitive to settings and hard to explain.",
+    "sources": [
+      "SKL-NEURAL",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Very low (post-hoc only)",
+      "training": "High",
+      "prediction": "Low",
+      "preprocessing": "Scaling; encoding",
+      "missing": "Impute first"
+    }
+  },
+  {
+    "id": "ml_reg_mlp",
+    "name": "Neural network (MLP)",
+    "family": "neural network",
+    "variant": "scikit-learn MLPRegressor: a multi-layer perceptron with one or two hidden layers.",
+    "summary": "Layers of simple units that learn flexible patterns; needs rescaled numbers and plenty of data.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.7,
+      "training_cost": "high",
+      "fast_prediction": true,
+      "sparse_friendly": false,
+      "large_data": false,
+      "everyday_default": 0.2,
+      "neural": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Epochs x rows x weights",
+        "assumptions": "Cost depends on network size, epochs and data; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of weights",
+    "advantages": [
+      "Learns complex, non-linear patterns",
+      "Scales to many rows with mini-batches",
+      "Basis of deep learning for text and images"
+    ],
+    "limitations": [
+      "Needs rescaled inputs and careful tuning",
+      "Needs plenty of data",
+      "Hard to explain",
+      "On tables, tree ensembles are usually as good or better"
+    ],
+    "tradeoff": "Very flexible, but data-hungry, sensitive to settings and hard to explain.",
+    "sources": [
+      "SKL-NEURAL",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Very low (post-hoc only)",
+      "training": "High",
+      "prediction": "Low",
+      "preprocessing": "Scaling; encoding",
+      "missing": "Impute first"
+    }
   }
 ]

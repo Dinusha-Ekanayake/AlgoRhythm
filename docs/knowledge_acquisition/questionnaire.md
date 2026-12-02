@@ -7,7 +7,7 @@
 | Expert role (lecturer / developer / other) | |
 | Organisation (optional) | |
 | Consent to be named in the project documentation (yes / no) | |
-| Module(s) discussed | Sorting / Searching & Pathfinding / Machine Learning |
+| Module(s) discussed | Sorting / Searching / Machine Learning |
 
 ## A. Practice and context
 
@@ -22,7 +22,7 @@
 6. When would you hand-write a sort instead of using the language's library sort?
 7. When is counting or radix sort worth the extra memory? How do you judge whether a key range is "compact"?
 
-## C. Searching and pathfinding
+## C. Searching
 
 8. For repeated look-ups, when do you sort and use binary search, and when do you use a hash table instead?
 9. For route-finding projects, how do students usually model edge costs? Are negative costs ever realistic locally (refunds, subsidies)?

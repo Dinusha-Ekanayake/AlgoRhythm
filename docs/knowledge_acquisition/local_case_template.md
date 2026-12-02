@@ -8,7 +8,7 @@ Use one copy for each real case. Only record information the case owner agrees t
 | Source (student project / company / organisation type) | |
 | Collected by, date | |
 | Permission to use as a demo scenario (yes / no) | |
-| Module | Sorting / Searching & Pathfinding / Machine Learning |
+| Module | Sorting / Searching / Machine Learning |
 
 ## Problem description
 

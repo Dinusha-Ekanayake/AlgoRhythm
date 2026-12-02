@@ -1,4 +1,4 @@
-"""Searching & pathfinding knowledge module: Experta rules.
+"""Searching knowledge module: Experta rules.
 
 The objective is established first (SRCH-E00 removes algorithms that solve a
 different problem), then correctness conditions, then suitability.
@@ -46,6 +46,17 @@ class SearchingEngine(ConsultationEngine):
     def q_all_pairs(self) -> None:
         self.ask("graph_density", reason="When most places connect to each other, one table-based method beats running a route search from every place.")
         self.ask("graph_memory", reason="Floyd-Warshall keeps a table with one entry for every pair of places, which needs a lot of memory.")
+
+    @rule(
+        "SRCH-Q11", "question",
+        Answer(q="graph_heuristic", v=P(lambda v: v in ("consistent", "admissible", "inadmissible"))),
+        conditions="A distance estimate is available.",
+        conclusion="Ask whether the very best route is required.",
+        explanation="With a distance estimate, fast methods can find a good route quickly if the very best one is not essential.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def q_optimal(self) -> None:
+        self.ask("graph_optimal")
 
     @rule(
         "SRCH-Q02", "question",
@@ -256,6 +267,11 @@ class SearchingEngine(ConsultationEngine):
 
     def _unbounded(self) -> None:
         self.unsupported(
+            advice=(
+                "Bellman-Ford (to find the problem loop)",
+                "No cheapest route exists while a loop keeps gaining, but Bellman-Ford finds and reports that loop, so you can fix the costs.",
+                "Often the loop is a data error, such as a discount counted twice; once it is fixed, ask again for a normal recommendation.",
+            ),
             steps=(
                 "Run Bellman-Ford from your source: it reports a reachable negative cycle, which lets you show where the model breaks.",
                 "Check the model: negative cycles often signal a data error (for example a discount counted twice).",
@@ -492,6 +508,104 @@ class SearchingEngine(ConsultationEngine):
     )
     def s_iddfs_structure(self) -> None:
         self.support("iddfs")
+
+    @rule(
+        "SRCH-E18", "exclusion",
+        Answer(q="graph_pairs", v=P(lambda v: v in ("single_source", "all_pairs"))),
+        Candidate(id="greedy"),
+        conditions="Routes to every destination are needed.",
+        conclusion="Exclude greedy best-first search.",
+        explanation="Greedy best-first search heads for one destination; it does not produce routes to every destination.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def e_greedy_target(self) -> None:
+        self.exclude("greedy")
+
+    @rule(
+        "SRCH-C18", "condition",
+        Answer(q="graph_pairs", v=UNKNOWN),
+        Candidate(id="greedy"),
+        conditions="Unknown which routes are needed.",
+        conclusion="Greedy best-first search is conditional on one destination.",
+        explanation="Greedy best-first search applies when you need a route to one destination.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def c_greedy_target(self) -> None:
+        self.condition("greedy", "graph_pairs")
+
+    @rule(
+        "SRCH-E19", "exclusion",
+        Answer(q="search_objective", v="shortest_path"),
+        NOT(Answer(q="graph_heuristic", v=P(lambda v: v in ("consistent", "admissible", "inadmissible", UNKNOWN)))),
+        Candidate(id="greedy"),
+        conditions="No distance estimate is available.",
+        conclusion="Exclude greedy best-first search.",
+        explanation="Greedy best-first search is guided only by a distance estimate, and none is available.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def e_greedy_estimate(self) -> None:
+        self.exclude("greedy")
+
+    @rule(
+        "SRCH-C19", "condition",
+        Answer(q="graph_heuristic", v=UNKNOWN),
+        Candidate(id="greedy"),
+        conditions="Unknown whether a distance estimate exists.",
+        conclusion="Greedy best-first search is conditional on an estimate.",
+        explanation="Greedy best-first search needs an estimate of the remaining distance.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def c_greedy_estimate(self) -> None:
+        self.condition("greedy", "graph_heuristic")
+
+    @rule(
+        "SRCH-E20", "exclusion",
+        Answer(q="graph_optimal", v="required"),
+        Candidate(id="greedy"),
+        conditions="The best route is required.",
+        conclusion="Exclude greedy best-first search.",
+        explanation="Greedy best-first search does not guarantee the best route, and you need the best one.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def e_greedy_optimal(self) -> None:
+        self.exclude("greedy")
+
+    @rule(
+        "SRCH-C20", "condition",
+        Answer(q="graph_optimal", v=UNKNOWN),
+        Candidate(id="greedy"),
+        conditions="Unknown whether the best route is required.",
+        conclusion="Greedy best-first search is conditional on a good route being enough.",
+        explanation="Greedy best-first search fits only if a good route, not necessarily the best, is enough.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def c_greedy_optimal(self) -> None:
+        self.condition("greedy", "graph_optimal")
+
+    @rule(
+        "SRCH-S37", "suitability",
+        Answer(q="graph_optimal", v="not_required"),
+        Answer(q="graph_heuristic", v=P(lambda v: v in ("consistent", "admissible", "inadmissible"))),
+        Candidate(id="greedy"),
+        conditions="A good route is enough and an estimate exists.",
+        conclusion="Support greedy best-first search.",
+        explanation="A good route is enough: greedy best-first search heads straight for the destination and is usually the fastest to find one.",
+        weight=0.6, dim="speed_to_goal", sources=("RN-AIMA4",) + H,
+    )
+    def s_greedy_fast(self) -> None:
+        self.support("greedy")
+
+    @rule(
+        "SRCH-S38", "suitability",
+        Derived(name="graph_size", value="large"),
+        Candidate(id="greedy"),
+        conditions="Large graph.",
+        conclusion="Support greedy best-first search on large graphs.",
+        explanation="On a large map, greedy best-first search usually explores far fewer points than methods that guarantee the best route.",
+        weight=0.3, dim="size", sources=("RN-AIMA4",) + H,
+    )
+    def s_greedy_large(self) -> None:
+        self.support("greedy")
 
     @rule(
         "SRCH-S01", "suitability",

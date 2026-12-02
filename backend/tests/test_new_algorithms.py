@@ -86,3 +86,30 @@ class TestForecasting:
     def test_forecasters_are_not_offered_for_classification(self) -> None:
         result = run("machine_learning", ML_BASE)
         assert not any(c.startswith("ts_") for c in ids(result["compatible"]))
+
+
+class TestGreedyAndMlp:
+    def test_greedy_search_when_a_good_route_is_enough(self) -> None:
+        result = run("searching", PATH_BASE, graph_pairs="single_pair", graph_heuristic="consistent",
+                     graph_optimal="not_required")
+        assert "greedy" in ids(result["compatible"])
+        assert cand(result, "greedy")["cf"] > 0
+
+    def test_greedy_search_is_excluded_when_the_best_route_is_required(self) -> None:
+        result = run("searching", PATH_BASE, graph_pairs="single_pair", graph_heuristic="consistent",
+                     graph_optimal="required")
+        assert "greedy" in ids(result["excluded"])
+
+    def test_greedy_search_is_excluded_without_an_estimate(self) -> None:
+        result = run("searching", PATH_BASE, graph_pairs="single_pair", graph_heuristic="none")
+        assert "greedy" in ids(result["excluded"])
+
+    def test_mlp_is_offered_but_weighed_against_on_small_tables(self) -> None:
+        result = run("machine_learning", ML_BASE, ml_rows=500)
+        assert "ml_clf_mlp" in ids(result["compatible"])
+        assert cand(result, "ml_clf_mlp")["cf"] < cand(result, "ml_clf_rf")["cf"]
+
+    def test_negative_loop_names_bellman_ford(self) -> None:
+        result = run("searching", PATH_BASE, graph_negative="some", graph_neg_cycle="present")
+        advice = next(u["advice"] for u in result["unsupported"] if u["advice"])
+        assert advice["name"].startswith("Bellman-Ford")

@@ -1,6 +1,6 @@
 {
-  "title": "Searching & Pathfinding",
-  "description": "Find an item, explore a graph, or find a route.",
+  "title": "Searching",
+  "description": "Find an item in a list, explore a network, or find a path between points.",
   "scope_note": "Single-collection lookup and classic graph search. Vehicle routing, time windows, multi-vehicle fleet allocation and dynamic traffic are outside this module: a single shortest-path algorithm does not solve them.",
   "steps": [
     {

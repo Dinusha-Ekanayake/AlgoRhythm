@@ -238,5 +238,18 @@
     "kind": "paper",
     "citation": "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting, 38(4).",
     "used_for": "Global gradient-boosting models (LightGBM) across many related series."
+  },
+  {
+    "id": "SKL-NEURAL",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Neural network models (supervised) - User Guide.",
+    "url": "https://scikit-learn.org/stable/modules/neural_networks_supervised.html",
+    "used_for": "Multi-layer perceptron: scaling sensitivity, hyperparameters, training cost."
+  },
+  {
+    "id": "USER-RULE",
+    "kind": "user",
+    "citation": "Rule added by a user through the knowledge-base editor.",
+    "used_for": "User-defined rules."
   }
 ]

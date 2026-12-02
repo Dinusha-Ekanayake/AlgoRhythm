@@ -427,5 +427,46 @@
       "weights": "Unweighted only (for paths)",
       "precondition": "Equal step costs for shortest paths"
     }
+  },
+  {
+    "id": "greedy",
+    "name": "Greedy best-first search",
+    "family": "heuristic search",
+    "variant": "Priority queue ordered by the distance estimate h(n) only, with a visited set.",
+    "summary": "Always moves to whichever point looks closest to the destination, using your distance estimate.",
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.3
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O((V + E) log V)",
+        "assumptions": "With a visited set; usually far less when the estimate is good."
+      }
+    ],
+    "memory": "O(V) in the worst case",
+    "advantages": [
+      "Very fast to reach a good route",
+      "Simple to implement",
+      "Explores few points when the estimate is good"
+    ],
+    "limitations": [
+      "Does not guarantee the best route",
+      "Can be misled by a poor estimate"
+    ],
+    "tradeoff": "Fastest to a reasonable route, but no promise that it is the best one.",
+    "sources": [
+      "RN-AIMA4"
+    ],
+    "comparison": {
+      "solves": "A good route to one destination",
+      "time": "O((V + E) log V)",
+      "memory": "O(V)",
+      "weights": "Any (uses the estimate only)",
+      "precondition": "A distance estimate"
+    }
   }
 ]
