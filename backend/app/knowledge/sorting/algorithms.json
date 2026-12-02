@@ -174,7 +174,7 @@
     "name": "Heapsort",
     "family": "comparison",
     "variant": "In-place binary-heap heapsort on an array.",
-    "summary": "Builds a max-heap, then repeatedly moves the maximum to the end.",
+    "summary": "Arranges the items into a special tree, then repeatedly takes out the largest item.",
     "props": {
       "stable": false,
       "worst_nlogn": true,
@@ -325,7 +325,7 @@
     "name": "Timsort",
     "family": "hybrid comparison",
     "variant": "Timsort as implemented by CPython's list.sort() and sorted(); Java's Arrays.sort(Object[]) uses a Timsort-derived merge sort.",
-    "summary": "Detects existing ascending and descending runs (reversing descending runs while keeping it stable), extends short runs with binary insertion sort and merges runs with galloping.",
+    "summary": "Finds sections that are already in order, then merges them; the built-in sort of Python and Java.",
     "props": {
       "stable": true,
       "worst_nlogn": true,

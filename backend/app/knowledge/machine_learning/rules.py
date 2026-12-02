@@ -213,7 +213,7 @@ class MachineLearningEngine(ConsultationEngine):
         Answer(q="ml_modality", v=MATCH.m & NOT_TABULAR),
         conditions="Input is not tabular.",
         conclusion="Report the modality as unsupported, with next steps.",
-        explanation="This knowledge base covers tabular data only; {m} input needs different methods.",
+        explanation="The detailed rules cover tables only; {m} data needs a different kind of method.",
         status="sourced", sources=("SKL-SUPERVISED",),
     )
     def v_modality(self, m: str) -> None:
@@ -281,14 +281,13 @@ class MachineLearningEngine(ConsultationEngine):
         conditions="Labels for only some rows.",
         conclusion="Train and evaluate on the labelled rows; mention semi-supervised options for the rest.",
         explanation=(
-            "Only some rows are labelled, so every recommendation assumes you train and cross-validate on the labelled rows "
-            "(the row count you entered). Semi-supervised methods such as self-training can also use the unlabelled rows, but "
-            "they are outside this module, and labelling more rows is often the most reliable improvement."
+            "Only some rows have the answer recorded, so the recommendation assumes you train and test on those rows only. "
+            "Recording the answer for more rows is usually the most reliable way to get better results."
         ),
         status="sourced", sources=("SKL-SUPERVISED",),
     )
     def x_partial_labels(self, c: str) -> None:
-        self.pipeline(c, 0, "Keep only the labelled rows for training and cross-validation.")
+        self.pipeline(c, 0, "Use only the rows where the answer is recorded.")
         self.note()
 
     @rule(
@@ -324,7 +323,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="native_missing", value=False),
         conditions="Missing values AND no imputation step AND candidate cannot accept missing values.",
         conclusion="Exclude the candidate.",
-        explanation="{name} cannot fit on data with missing values, and your pipeline cannot impute them.",
+        explanation="{name} cannot work with empty cells, and you cannot fill them in.",
         status="sourced", sources=("SKL-IMPUTE",),
     )
     def e_missing(self, c: str) -> None:
@@ -338,7 +337,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="native_missing", value=False),
         conditions="Missing values AND unknown whether imputation is possible.",
         conclusion="Candidate is conditional on an imputation step.",
-        explanation="{name} needs an imputation step for your missing values.",
+        explanation="{name} needs the empty cells filled in first.",
         status="sourced", sources=("SKL-IMPUTE",),
     )
     def c_missing_preprocess(self, c: str) -> None:
@@ -352,7 +351,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="native_missing", value=False),
         conditions="Unknown whether values are missing AND no confirmed imputation step.",
         conclusion="Candidate is conditional on there being no missing values.",
-        explanation="{name} cannot handle missing values without imputation.",
+        explanation="{name} cannot handle empty cells unless they are filled in first.",
         status="sourced", sources=("SKL-IMPUTE",),
     )
     def c_missing_unknown(self, c: str) -> None:
@@ -370,14 +369,14 @@ class MachineLearningEngine(ConsultationEngine):
         status="sourced", sources=("SKL-IMPUTE",),
     )
     def x_impute(self, c: str) -> None:
-        self.pipeline(c, 1, "Impute missing values (for example SimpleImputer), fitted inside cross-validation.")
+        self.pipeline(c, 1, "Fill in the empty cells (for example with the column average).")
 
     @rule(
         "ML-X02", "explanation",
         Answer(q="ml_missing", v="extensive"),
         conditions="Many missing values.",
         conclusion="Add a general note on missingness.",
-        explanation="With many missing values, check whether missingness itself is informative (missing-indicator features) and how imputation changes the data distribution.",
+        explanation="With many empty cells, check whether a cell being empty means something, and how filling them in changes the data.",
         status="sourced", sources=("SKL-IMPUTE",),
     )
     def x_extensive_missing(self) -> None:
@@ -392,7 +391,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="native_categorical", value=False),
         conditions="Categorical features AND no encoding step AND candidate needs numeric input.",
         conclusion="Exclude the candidate.",
-        explanation="{name} needs categorical features encoded as numbers, and your pipeline cannot encode them.",
+        explanation="{name} needs categories turned into numbers, and you cannot do that step.",
         status="sourced", sources=("SKL-PREPROC",),
     )
     def e_categorical(self, c: str) -> None:
@@ -438,7 +437,7 @@ class MachineLearningEngine(ConsultationEngine):
         status="sourced", sources=("SKL-PREPROC",),
     )
     def x_encode(self, c: str) -> None:
-        self.pipeline(c, 2, "Encode categorical features (one-hot for linear, kernel and distance-based models; ordinal encoding is usually adequate for trees).")
+        self.pipeline(c, 2, "Turn categories into numbers (for example one column per category).")
 
     @rule(
         "ML-X04", "explanation",
@@ -538,7 +537,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="boosting_library", value=MATCH.lib),
         conditions="Small dataset, for boosting libraries.",
         conclusion="Weigh against heavily tuned boosting on small data.",
-        explanation="Your dataset is small: {name} has many settings and can easily overfit it.",
+        explanation="Your dataset is small: {name} has many settings and can easily memorise the data instead of learning from it.",
         weight=-0.3, dim="small_data", sources=("LIGHTGBM2017",) + H,
     )
     def s_boosting_small(self, c: str, lib: str) -> None:
@@ -556,7 +555,7 @@ class MachineLearningEngine(ConsultationEngine):
     def s_ts_short(self, c: str, n: float) -> None:
         verdict = {"ts_ets": (1.0, "exponential smoothing needs the least data"),
                    "ts_arima": (0.3, "ARIMA can work but has little to estimate from"),
-                   "ts_lgbm_lags": (-1.0, "a learned model with lag features has too little to learn from")}[c]
+                   "ts_lgbm_lags": (-1.0, "a machine-learning model has too little history to learn from")}[c]
         self.support(c, factor=verdict[0], verdict=verdict[1])
 
     @rule(
@@ -581,7 +580,7 @@ class MachineLearningEngine(ConsultationEngine):
         weight=0.7, dim="series", sources=("M5-2022",) + H,
     )
     def s_ts_many(self, c: str) -> None:
-        verdict = {"ts_lgbm_lags": (1.0, "one LightGBM model learns across all of them, as in the M5 competition"),
+        verdict = {"ts_lgbm_lags": (1.0, "one LightGBM model learns from all of them together, the approach that won a major international forecasting competition"),
                    "ts_ets": (-0.3, "exponential smoothing needs a separate model for each series"),
                    "ts_arima": (-0.3, "ARIMA needs a separate, tuned model for each series")}[c]
         self.support(c, factor=verdict[0], verdict=verdict[1])
@@ -620,7 +619,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="neural", value=True),
         conditions="Small dataset, for a neural network.",
         conclusion="Weigh against the neural network.",
-        explanation="Your dataset is small: a neural network has many weights to learn and is likely to overfit.",
+        explanation="Your dataset is small: a neural network has a lot to learn and is likely to memorise the data instead of learning from it.",
         weight=-0.5, dim="small_data", sources=("SKL-NEURAL", "ISLR2") + H,
     )
     def s_mlp_small(self, c: str) -> None:
@@ -634,7 +633,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="neural", value=True),
         conditions="Medium or large table, for a neural network.",
         conclusion="Weigh slightly against the neural network.",
-        explanation="On tables, tree ensembles are usually as accurate as a neural network with far less tuning (published benchmarks).",
+        explanation="On tables, tree-based models are usually just as accurate as a neural network, with much less tuning.",
         weight=-0.3, dim="tabular", sources=("GRINSZTAJN2022",) + H, gates=("ml_modality",),
     )
     def s_mlp_tabular(self, c: str) -> None:
@@ -647,7 +646,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="needs_scaling", value=True),
         conditions="No scaling step, for scale-sensitive models.",
         conclusion="Weigh against the candidate.",
-        explanation="{name} is sensitive to feature scales (distances, margins or penalties), and your pipeline cannot scale features.",
+        explanation="{name} needs numbers rescaled to similar ranges, and you cannot do that step.",
         weight=-0.6, dim="scaling", sources=("SKL-PREPROC", "SKL-SVM") + H,
     )
     def s_no_scaling(self, c: str) -> None:
@@ -689,7 +688,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="intrinsic_global", value=False),
         conditions="Interpretability essential, kind unknown, model not intrinsically interpretable.",
         conclusion="Candidate is conditional on per-prediction explanations being enough.",
-        explanation="{name} is acceptable only if post-hoc, per-prediction explanations satisfy your interpretability need.",
+        explanation="{name} fits only if explaining each prediction afterwards (rather than reading the model) is enough for you.",
         status="sourced", sources=("ISLR2",),
     )
     def c_interpret_kind(self, c: str) -> None:
@@ -716,7 +715,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="intrinsic_global", value=False),
         conditions="Per-prediction explanations essential, for opaque models.",
         conclusion="Add a note on post-hoc explanation.",
-        explanation="Explain individual predictions of {name} with post-hoc methods (for example permutation importance or SHAP), and check that the explanations are stable.",
+        explanation="To explain single predictions from {name}, use an explanation tool (for example SHAP) and check that the explanations are consistent.",
         status="sourced", sources=("ISLR2",),
     )
     def x_post_hoc(self, c: str) -> None:
@@ -760,7 +759,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="kernel", value=True),
         conditions="Many rows, for kernel SVM/SVR.",
         conclusion="Weigh against kernel methods (strongly when rows are large).",
-        explanation="Kernel {name} fit time grows at least quadratically with the number of rows (scikit-learn documentation), which is costly at your row count.",
+        explanation="{name} gets much slower to train as rows increase, which is costly with this many rows.",
         weight=-0.8, dim="scale", sources=("SKL-SVM",) + H,
     )
     def s_kernel_rows(self, size: str, c: str) -> None:
@@ -786,7 +785,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="simple_model", value=True),
         conditions="Few rows, for simple low-variance models.",
         conclusion="Support the candidate.",
-        explanation="With few rows, {name} has fewer parameters to estimate and lower overfitting risk.",
+        explanation="With few rows, a simple model such as {name} is less likely to memorise the data.",
         weight=0.3, dim="scale", sources=("ISLR2",) + H,
     )
     def s_small_data(self, c: str) -> None:
@@ -813,7 +812,7 @@ class MachineLearningEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="tabular_ensemble", value=MATCH.r),
         conditions="Tabular data with at least ~1,000 rows, for tree ensembles.",
         conclusion="Support tree ensembles.",
-        explanation="On medium-sized tabular data, tree ensembles such as {name} are consistently strong baselines in published benchmarks.",
+        explanation="On tables of this size, tree-based models such as {name} are consistently among the most accurate.",
         weight=0.5, dim="tabular", sources=("GRINSZTAJN2022",) + H, gates=('ml_modality',),
     )
     def s_tabular_ensemble(self, c: str, r: float) -> None:
@@ -837,7 +836,7 @@ class MachineLearningEngine(ConsultationEngine):
         Candidate(id="ml_reg_linear"),
         conditions="At least as many features as rows, for OLS.",
         conclusion="Weigh strongly against OLS.",
-        explanation="With at least as many features as rows, ordinary least squares has no unique solution and will overfit.",
+        explanation="With as many columns as rows, plain linear regression cannot find a reliable answer.",
         weight=-0.7, dim="shape", status="sourced", sources=("ISLR2",),
     )
     def s_wide_ols(self) -> None:
@@ -898,7 +897,7 @@ class MachineLearningEngine(ConsultationEngine):
         Answer(q="ml_imbalance", v="imbalanced"),
         conditions="Imbalanced classes.",
         conclusion="Add an evaluation note; do not change model support.",
-        explanation="Imbalance does not decide the model by itself. Use stratified cross-validation, class weights or resampling, and metrics such as balanced accuracy, F1 or precision-recall AUC rather than plain accuracy.",
+        explanation="Because one outcome is rare, do not judge models by plain accuracy: use measures such as F1 score, and give the rare outcome more weight when training.",
         status="sourced", sources=("SKL-METRICS", "SKL-MODELSEL"),
     )
     def x_imbalance(self) -> None:
@@ -920,7 +919,7 @@ class MachineLearningEngine(ConsultationEngine):
         Derived(name="task", value=MATCH.t),
         conditions="A supported task is established.",
         conclusion="State that the output is a shortlist to evaluate.",
-        explanation="These are candidate pipelines to compare with cross-validation on your own data. No accuracy is implied, and the best model can only be found by evaluation.",
+        explanation="Try the recommended model and the alternatives on your own data and compare their results; no accuracy is promised in advance.",
         status="sourced", sources=("SKL-MODELSEL",),
     )
     def x_evaluate(self, t: str) -> None:
@@ -938,4 +937,4 @@ class MachineLearningEngine(ConsultationEngine):
         status="sourced", sources=("SKL-MODELSEL",),
     )
     def x_fit_step(self, t: str, c: str) -> None:
-        self.pipeline(c, 9, f"Fit {self.module.candidate(c).name} and compare candidates with cross-validation.")
+        self.pipeline(c, 9, f"Train {self.module.candidate(c).name}, then test it on data it has not seen and compare it with the alternatives.")

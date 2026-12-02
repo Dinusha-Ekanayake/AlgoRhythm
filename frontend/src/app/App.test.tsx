@@ -116,9 +116,12 @@ describe('results', () => {
 
   it('shows unsuitable options with reasons, other options, and the rules in the details', async () => {
     await showResult()
-    expect(screen.getByRole('heading', { name: 'Not suitable' })).toBeInTheDocument()
+    // Details are split into separate sections, opened one at a time.
+    expect(screen.queryByText(/Quicksort is not stable\./)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: /Not suitable/ }))
+    expect(screen.getByRole('heading', { name: 'Not suitable for your answers' })).toBeInTheDocument()
     expect(screen.getByText(/Quicksort is not stable\./)).toBeInTheDocument()
-    expect(screen.getByText('More details')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Rules fired/ })).toBeInTheDocument()
     // The recommendation shows its confidence and the rules behind it.
     expect(screen.getAllByText('Confidence').length).toBeGreaterThan(0)
     expect(screen.getByText('SORT-S01')).toBeInTheDocument()
@@ -184,7 +187,20 @@ describe('results', () => {
   it('lets the user edit an answer from the results', async () => {
     mocked.evaluate.mockResolvedValueOnce(completeResponse())
     await startSorting()
+    await userEvent.click(await screen.findByRole('tab', { name: /Your answers/ }))
     await userEvent.click(await screen.findByRole('button', { name: /Edit answer: How ordered/ }))
     expect(await screen.findByRole('heading', { name: 'Existing order' })).toBeInTheDocument()
+  })
+})
+
+describe('back button', () => {
+  it('appears at the top once a category is chosen and returns to the categories', async () => {
+    mocked.evaluate.mockResolvedValueOnce(pendingResponse([dataQ]))
+    await startSorting()
+    await screen.findByRole('heading', { name: 'Your data' })
+    const back = await screen.findAllByRole('button', { name: 'All categories' })
+    expect(back.length).toBeGreaterThan(0)
+    await userEvent.click(back[0])
+    expect(await screen.findByRole('heading', { name: 'Find the algorithm that fits.' })).toBeInTheDocument()
   })
 })

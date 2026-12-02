@@ -231,8 +231,8 @@ class SearchingEngine(ConsultationEngine):
         conditions="Undirected graph with a negative edge, but 'no negative cycle' stated.",
         conclusion="Report a contradiction.",
         explanation=(
-            "In an undirected graph a negative edge u-v forms the negative cycle u -> v -> u, "
-            "so the graph cannot be free of negative cycles."
+            "With two-way connections, a step that gives something back can be repeated forever, "
+            "so there is always a loop that keeps gaining."
         ),
         status="sourced", sources=("CLRS4",),
     )
@@ -246,7 +246,7 @@ class SearchingEngine(ConsultationEngine):
         NOT(Derived(name="inherent_negative_cycle", value=True)),
         conditions="A negative cycle is reachable.",
         conclusion="Report that shortest paths through it are undefined.",
-        explanation="A reachable negative cycle makes path costs unbounded below, so no shortest path exists to vertices reachable through it.",
+        explanation="A loop that keeps gaining means there is no cheapest path: going round it again always lowers the cost.",
         status="sourced", sources=("CLRS4", "BELLMAN1958"),
     )
     def v_negative_cycle(self) -> None:
@@ -259,7 +259,7 @@ class SearchingEngine(ConsultationEngine):
         NOT(Answer(q="graph_neg_cycle", v="none")),
         conditions="Undirected graph with a negative edge.",
         conclusion="Report that shortest walks are unbounded.",
-        explanation="In an undirected graph a negative edge forms a negative cycle (u -> v -> u), so shortest walks are unbounded below.",
+        explanation="With two-way connections, a step that gives something back can be repeated forever, so there is no cheapest path.",
         status="sourced", sources=("CLRS4",),
     )
     def v_inherent(self) -> None:
@@ -287,7 +287,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="binary_search"),
         conditions="Unsorted data AND a single lookup.",
         conclusion="Exclude binary search.",
-        explanation="Binary search needs sorted data; sorting first (O(n log n)) costs more than one linear scan (O(n)).",
+        explanation="Binary search needs the list in order, and putting it in order first takes longer than simply checking every item once.",
         status="sourced", sources=("CLRS4",),
     )
     def e_binary_single(self) -> None:
@@ -312,7 +312,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="binary_search"),
         conditions="Sequential-only storage.",
         conclusion="Exclude binary search.",
-        explanation="Binary search needs constant-time access to the middle item; with sequential access each probe costs O(n), so it loses its advantage.",
+        explanation="Binary search jumps straight to the middle of the list; when items can only be read one after another, it loses its speed.",
         status="sourced", sources=("CLRS4", "KNUTH3"),
     )
     def e_binary_access(self) -> None:
@@ -379,8 +379,8 @@ class SearchingEngine(ConsultationEngine):
         status="sourced", sources=("CLRS4",),
     )
     def x_sort_first(self) -> None:
-        self.pipeline("binary_search", 1, "Sort the collection once by the search key (O(n log n)).")
-        self.pipeline("binary_search", 2, "Answer each lookup with binary search (O(log n)).")
+        self.pipeline("binary_search", 1, "Put the list in order once, by the thing you search for.")
+        self.pipeline("binary_search", 2, "Then answer each lookup with binary search.")
 
     # ----------------------------------------------- collection suitability
     @rule(
@@ -613,7 +613,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="linear_search"),
         conditions="A single lookup.",
         conclusion="Support linear search.",
-        explanation="For a single lookup, one O(n) scan needs no preparation.",
+        explanation="For a single lookup, checking items one by one needs no preparation.",
         weight=0.6, dim="queries", sources=("CLRS4",) + H,
     )
     def s_linear_once(self) -> None:
@@ -642,7 +642,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="binary_search"),
         conditions="A single lookup in already sorted data.",
         conclusion="Support binary search moderately.",
-        explanation="The data is already sorted, so even a single lookup is O(log n) with binary search.",
+        explanation="The list is already in order, so binary search finds the item in a few steps, even for one lookup.",
         weight=0.4, dim="queries", sources=("CLRS4",) + H,
     )
     def s_binary_sorted_once(self) -> None:
@@ -695,7 +695,7 @@ class SearchingEngine(ConsultationEngine):
         Answer(q="coll_match", v="exact"),
         conditions="Repeated exact-match lookups.",
         conclusion="Mention hash tables as an out-of-scope option.",
-        explanation="For many exact-match lookups, a hash table (a set or dict) gives expected O(1) lookups. It is a data structure rather than a search algorithm, so it is outside this module's candidates.",
+        explanation="For many exact lookups, also consider a hash table (a Python set or dict), which finds items almost instantly.",
         status="sourced", sources=("CLRS4",),
     )
     def x_hash(self) -> None:
@@ -708,7 +708,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="bfs"),
         conditions="Nearest-first exploration.",
         conclusion="Support BFS.",
-        explanation="BFS visits nodes in order of their distance in edges from the start.",
+        explanation="Breadth-first search visits points in order of how many steps they are from the start.",
         weight=0.7, dim="need", status="sourced", sources=("CLRS4",),
     )
     def s_bfs_levels(self) -> None:
@@ -732,7 +732,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & P(lambda c: c in ("bfs", "dfs"))),
         conditions="Reachability only.",
         conclusion="Support BFS and DFS equally.",
-        explanation="{name} finds every reachable node in O(V + E).",
+        explanation="{name} finds every reachable point, visiting each connection once.",
         weight=0.4, dim="need", status="sourced", sources=("CLRS4",),
     )
     def s_reachability(self, c: str) -> None:
@@ -744,7 +744,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="dfs"),
         conditions="Exploration with DFS.",
         conclusion="Warn about recursion depth.",
-        explanation="On deep graphs use an explicit stack: recursive DFS can exceed the language's recursion limit.",
+        explanation="On very deep networks, write depth-first search with a loop rather than recursion, to avoid crashing.",
         status="sourced", sources=("SEDGEWICK4",),
     )
     def x_dfs_stack(self) -> None:
@@ -770,7 +770,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="bfs"),
         conditions="Shortest paths with differing edge costs.",
         conclusion="Exclude BFS.",
-        explanation="BFS minimises the number of edges, not the total cost, so it gives wrong answers when edge costs differ.",
+        explanation="Breadth-first search finds the fewest steps, not the lowest cost, so it gives wrong answers when costs differ.",
         status="sourced", sources=("CLRS4", "NX-SP"),
     )
     def e_bfs_weighted(self) -> None:
@@ -783,7 +783,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="bfs"),
         conditions="Unknown whether edge costs differ.",
         conclusion="BFS is conditional on equal edge costs.",
-        explanation="BFS gives shortest paths only if every edge costs the same.",
+        explanation="Breadth-first search finds the best path only if every step costs the same.",
         status="sourced", sources=("CLRS4",),
     )
     def c_bfs_weighted(self) -> None:
@@ -795,7 +795,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & NON_NEGATIVE_METHODS),
         conditions="Some edge costs are negative.",
         conclusion="Exclude Dijkstra and A*.",
-        explanation="Standard {name} assumes no negative edge costs; with them it can settle a vertex too early and return a wrong distance.",
+        explanation="{name} assumes no step gives something back; with refunds or discounts it can give wrong answers.",
         status="sourced", sources=("CLRS4", "NX-SP", "RN-AIMA4"),
     )
     def e_negative(self, c: str) -> None:
@@ -807,7 +807,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & NON_NEGATIVE_METHODS),
         conditions="Unknown whether any edge cost is negative.",
         conclusion="Dijkstra and A* are conditional on non-negative costs.",
-        explanation="{name} is correct only if no edge cost is negative.",
+        explanation="{name} is correct only if no step gives something back.",
         status="sourced", sources=("CLRS4", "NX-SP"),
     )
     def c_negative(self, c: str) -> None:
@@ -843,7 +843,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="No heuristic available.",
         conclusion="Exclude A*.",
-        explanation="A* needs a heuristic estimate; with h = 0 it does exactly what Dijkstra does.",
+        explanation="A* needs an estimate of the remaining distance; without one it is the same as Dijkstra's algorithm.",
         status="sourced", sources=("RN-AIMA4",),
     )
     def e_astar_no_heuristic(self) -> None:
@@ -855,7 +855,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="Unknown whether a suitable heuristic exists.",
         conclusion="A* is conditional on an admissible heuristic.",
-        explanation="A* needs a heuristic, and it must be admissible (never overestimate) for a guaranteed shortest path.",
+        explanation="A* needs a distance estimate that is never too high to guarantee the best path.",
         status="sourced", sources=("RN-AIMA4", "HART1968"),
     )
     def c_astar_heuristic(self) -> None:
@@ -868,7 +868,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="Optimal path required AND heuristic may overestimate.",
         conclusion="Exclude A*.",
-        explanation="With a heuristic that can overestimate, A* may return a path that is not shortest, but you require optimality.",
+        explanation="Your estimate can be too high, so A* may return a path that is not the best, but you need the best one.",
         status="sourced", sources=("RN-AIMA4", "HART1968"),
     )
     def e_astar_inadmissible(self) -> None:
@@ -881,7 +881,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="Heuristic may overestimate AND unknown whether optimality is required.",
         conclusion="A* is conditional on a near-optimal path being acceptable.",
-        explanation="With this heuristic A* is acceptable only if a path that may not be shortest is good enough.",
+        explanation="With this estimate, A* fits only if a good path, not necessarily the best, is enough.",
         status="sourced", sources=("RN-AIMA4",),
     )
     def c_astar_optimal(self) -> None:
@@ -894,7 +894,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & P(lambda c: c in ("bellman_ford", "floyd_warshall"))),
         conditions="Negative edge costs AND unknown whether edges are directed.",
         conclusion="Candidate is conditional on the graph being directed.",
-        explanation="{name} applies only if the edges are one-way: in an undirected graph a negative edge is itself a negative cycle, and then no shortest path exists.",
+        explanation="{name} fits only if connections are one-way: with two-way connections, a step that gives something back creates an endless gaining loop.",
         status="sourced", sources=("CLRS4",),
     )
     def c_directed(self, c: str) -> None:
@@ -906,7 +906,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="Admissible heuristic not known to be consistent.",
         conclusion="Add an implementation note.",
-        explanation="With an admissible but inconsistent heuristic, graph-search A* must allow closed nodes to be reopened (or run as tree search) to keep its optimality guarantee.",
+        explanation="With this kind of estimate, A* must be allowed to revisit points it has already checked to keep its guarantee of the best path.",
         status="sourced", sources=("RN-AIMA4",),
     )
     def x_admissible(self) -> None:
@@ -945,7 +945,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & P(lambda c: c in ("bfs", "dijkstra", "bellman_ford"))),
         conditions="Shortest paths with equal edge costs.",
         conclusion="Support BFS strongly; weigh against heavier weighted methods.",
-        explanation="Every edge costs the same: {verdict}.",
+        explanation="Every step costs the same: {verdict}.",
         weight=0.8, dim="weights", sources=("CLRS4", "NX-SP") + H, gates=('search_objective',),
     )
     def s_unweighted(self, c: str) -> None:
@@ -1002,7 +1002,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="floyd_warshall"),
         conditions="One source only.",
         conclusion="Weigh strongly against Floyd-Warshall.",
-        explanation="You need paths from one source, but Floyd-Warshall computes all V^2 pairs in O(V^3): an all-pairs method is not a substitute for a single-source run.",
+        explanation="You need paths from one starting point, but Floyd-Warshall works out every pair of points, which is far more work than needed.",
         weight=-0.7, dim="pairs", status="sourced", sources=("CLRS4", "NX-SP"),
     )
     def s_fw_single(self) -> None:
@@ -1034,7 +1034,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="floyd_warshall"),
         conditions="All pairs on a small graph (at most 500 nodes).",
         conclusion="Support Floyd-Warshall.",
-        explanation="With so few nodes Floyd-Warshall's V^3 work is small, and its triple loop is the simplest all-pairs method to implement correctly.",
+        explanation="With so few points, Floyd-Warshall is quick and is the simplest way to get paths between every pair.",
         weight=0.7, dim="size", sources=("FLOYD1962",) + H, gates=('graph_pairs',),
     )
     def s_fw_small(self, n: float) -> None:
@@ -1047,7 +1047,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="floyd_warshall"),
         conditions="Large graph.",
         conclusion="Weigh strongly against Floyd-Warshall.",
-        explanation="Your graph is large: Floyd-Warshall's O(V^3) time and V x V matrix become impractical.",
+        explanation="Your network is large: Floyd-Warshall becomes far too slow and needs a huge table.",
         weight=-0.8, dim="size", sources=("CLRS4",) + H,
     )
     def s_fw_large(self) -> None:
@@ -1059,7 +1059,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="floyd_warshall"),
         conditions="Memory is tight.",
         conclusion="Weigh against Floyd-Warshall.",
-        explanation="Floyd-Warshall stores a V x V distance matrix.",
+        explanation="Floyd-Warshall keeps a table with one entry for every pair of points, which needs a lot of memory.",
         weight=-0.5, dim="memory", sources=("CLRS4",) + H,
     )
     def s_fw_memory(self) -> None:
@@ -1072,7 +1072,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="One destination AND an admissible heuristic.",
         conclusion="Support A*.",
-        explanation="With one destination and an admissible heuristic, A* keeps the optimality guarantee and usually explores fewer nodes than Dijkstra.",
+        explanation="With one destination and a good distance estimate, A* still finds the best path and usually checks far fewer points than Dijkstra.",
         weight=0.5, dim="heuristic", sources=("HART1968", "RN-AIMA4") + H, gates=('graph_pairs',),
     )
     def s_astar(self) -> None:
@@ -1085,7 +1085,7 @@ class SearchingEngine(ConsultationEngine):
         Candidate(id="astar"),
         conditions="Optimality not required AND heuristic may overestimate.",
         conclusion="Support A* as a fast approximate search.",
-        explanation="Optimality is not required, so A* with an overestimating heuristic can trade path quality for speed.",
+        explanation="A good path is enough, so A* can use your rough estimate to find one faster.",
         weight=0.3, dim="heuristic", sources=("RN-AIMA4",) + H,
     )
     def s_astar_fast(self) -> None:

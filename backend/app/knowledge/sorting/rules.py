@@ -164,8 +164,8 @@ class SortingEngine(ConsultationEngine):
         conditions="Original must be preserved AND extra memory must be minimal.",
         conclusion="Report a requirements conflict.",
         explanation=(
-            "Keeping the original untouched means sorting a copy of all n items, which needs O(n) "
-            "extra memory, but you allow only O(1) or O(log n) extra memory."
+            "Keeping the original order means sorting a full copy of the data, "
+            "but you said there is very little spare memory."
         ),
         status="sourced", sources=("CLRS4",),
     )
@@ -202,7 +202,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="stable", value=False),
         conditions="Stability required AND candidate is unstable.",
         conclusion="Exclude the candidate.",
-        explanation="{name} is not stable in its documented variant, but you require a stable sort.",
+        explanation="{name} can swap equal items around, but you need equal items to keep their order.",
         status="sourced", sources=("CLRS4", "SEDGEWICK4"),
     )
     def e_stability(self, c: str) -> None:
@@ -215,7 +215,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="worst_nlogn", value=False),
         conditions="Worst-case O(n log n) required AND candidate can be quadratic.",
         conclusion="Exclude the candidate.",
-        explanation="{name} can take O(n^2) time in the worst case, but you require a worst-case guarantee.",
+        explanation="{name} can become very slow on unlucky data, but you need it to be fast every time.",
         status="sourced", sources=("CLRS4",),
     )
     def e_worst_case(self, c: str) -> None:
@@ -229,7 +229,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value=HEAVY_AUX),
         conditions="Minimal extra memory AND array data AND candidate needs O(n) or more auxiliary memory.",
         conclusion="Exclude the candidate.",
-        explanation="{name} needs O(n) or more extra memory on arrays, but you allow only O(1) or O(log n).",
+        explanation="{name} needs extra memory about the size of the data, but you said there is very little spare memory.",
         status="sourced", sources=("CLRS4", "CPY-LISTSORT"),
     )
     def e_memory_array(self, c: str) -> None:
@@ -244,7 +244,7 @@ class SortingEngine(ConsultationEngine):
         NOT(Prop(cand=MATCH.c, key="list_low_memory", value=True)),
         conditions="Minimal extra memory AND candidate needs O(n)+ memory in every documented variant.",
         conclusion="Exclude the candidate.",
-        explanation="{name} needs O(n) or more extra memory, but you allow only O(1) or O(log n).",
+        explanation="{name} needs extra memory about the size of the data, but you said there is very little spare memory.",
         status="sourced", sources=("CLRS4",),
     )
     def e_memory_any(self, c: str) -> None:
@@ -257,7 +257,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="requires_integer_keys", value=True),
         conditions="Keys are not integers AND candidate requires integer keys.",
         conclusion="Exclude the candidate.",
-        explanation="{name} (documented variant) works only on integer keys.",
+        explanation="{name} works only when sorting by whole numbers.",
         status="sourced", sources=("CLRS4",),
     )
     def e_key_type(self, c: str) -> None:
@@ -285,7 +285,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value="range"),
         conditions="Extra memory limited to O(n) AND candidate needs O(n + k) with k > n.",
         conclusion="Exclude the candidate when the key range exceeds the item count.",
-        explanation="{name} needs a count array of {k} entries, more than the one-copy (O(n)) memory you allow.",
+        explanation="{name} needs a counter for every possible value ({k} of them), which is more memory than you allow.",
         status="sourced", sources=("CLRS4",),
     )
     def e_count_array(self, k: int, n: float, c: str) -> None:
@@ -301,7 +301,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value="range"),
         conditions="Worst-case O(n log n) required AND key range k exceeds n log n, for range-dependent sorts.",
         conclusion="Exclude the candidate.",
-        explanation="{name} takes O(n + k) time; with k = {k} and n = {n} that is worse than the O(n log n) guarantee you require.",
+        explanation="{name} has to walk through every possible value ({k} of them), which is too slow for {n} items.",
         status="sourced", sources=("CLRS4",),
     )
     def e_count_worst_case(self, k: int, n: float, c: str) -> None:
@@ -333,7 +333,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value="range"),
         conditions="Memory limited to O(n) AND item count unknown, for range-dependent sorts.",
         conclusion="Candidate is conditional on the key range not exceeding the item count.",
-        explanation="{name} needs a count array of {k} entries; it fits your O(n) memory limit only if you have at least that many items.",
+        explanation="{name} needs a counter for every possible value ({k} of them); that fits your memory only if you have at least that many items.",
         status="sourced", sources=("CLRS4",),
     )
     def c_count_memory(self, k: int, c: str) -> None:
@@ -348,7 +348,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value="range"),
         conditions="Worst-case guarantee required AND item count unknown, for range-dependent sorts.",
         conclusion="Candidate is conditional on k not exceeding n log n.",
-        explanation="{name} takes O(n + k) time, which meets the O(n log n) guarantee only if the key range is not much larger than n log n.",
+        explanation="{name} is fast only if the range of values is not much bigger than the number of items.",
         status="sourced", sources=("CLRS4",),
     )
     def c_count_worst(self, k: int, c: str) -> None:
@@ -374,7 +374,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="worst_nlogn", value=False),
         conditions="Worst-case requirement unknown AND candidate can be quadratic.",
         conclusion="Candidate is conditional on no worst-case guarantee being needed.",
-        explanation="{name} is suitable only if an occasional O(n^2) run is acceptable.",
+        explanation="{name} fits only if an occasional very slow run is acceptable.",
         status="sourced", sources=("CLRS4",),
     )
     def c_worst_case(self, c: str) -> None:
@@ -387,7 +387,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value=HEAVY_AUX),
         conditions="Memory allowance unknown AND candidate needs O(n) or more extra memory.",
         conclusion="Candidate is conditional on O(n) extra memory being available.",
-        explanation="{name} is suitable only if O(n) or more extra memory is acceptable.",
+        explanation="{name} fits only if extra memory about the size of the data is available.",
         status="sourced", sources=("CLRS4",),
     )
     def c_memory(self, c: str) -> None:
@@ -401,7 +401,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="list_low_memory", value=True),
         conditions="Minimal memory AND storage unknown AND candidate is low-memory only on linked lists.",
         conclusion="Candidate is conditional on the data being a linked list.",
-        explanation="{name} meets your memory limit only on a linked list; on an array it needs O(n) extra memory.",
+        explanation="{name} fits your memory limit only on a linked list; on a normal list it needs a full extra copy.",
         status="sourced", sources=("CLRS4", "SEDGEWICK4"),
     )
     def c_memory_structure(self, c: str) -> None:
@@ -504,7 +504,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id="insertion_sort"),
         conditions="Mostly sorted AND large input, for insertion sort.",
         conclusion="Weigh against insertion sort.",
-        explanation="'Mostly sorted' does not bound the number of inversions; on a large input even a small fraction of misplaced items can make insertion sort slow.",
+        explanation="On a large list, even a small share of items out of place can make insertion sort slow.",
         weight=-0.5, dim="order", sources=("CLRS4",) + H,
     )
     def s_nearly_sorted_large(self) -> None:
@@ -516,7 +516,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id="timsort"),
         conditions="Data mostly reversed, for Timsort.",
         conclusion="Support Timsort.",
-        explanation="Timsort detects descending runs and reverses them in place (keeping the sort stable), so reversed input is cheap.",
+        explanation="Timsort spots backwards sections and flips them, so backwards data sorts quickly.",
         weight=0.6, dim="order", status="sourced", sources=("CPY-LISTSORT",),
     )
     def s_reversed_timsort(self) -> None:
@@ -528,7 +528,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id="insertion_sort"),
         conditions="Data mostly reversed, for insertion sort.",
         conclusion="Weigh against insertion sort.",
-        explanation="Reverse-ordered input is insertion sort's worst case (every pair is an inversion).",
+        explanation="Backwards data is the slowest possible case for insertion sort.",
         weight=-0.7, dim="order", status="sourced", sources=("CLRS4",),
     )
     def s_reversed_insertion(self) -> None:
@@ -540,7 +540,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id="insertion_sort"),
         conditions="Small input, for insertion sort.",
         conclusion="Support insertion sort.",
-        explanation="For a small input, insertion sort's low overhead outweighs its O(n^2) growth.",
+        explanation="For a small list, insertion sort is simple and fast.",
         weight=0.6, dim="size", sources=("CPY-LISTSORT",) + H,
     )
     def s_small(self) -> None:
@@ -552,7 +552,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & QUADRATIC),
         conditions="Large input, for insertion sort.",
         conclusion="Weigh strongly against insertion sort.",
-        explanation="For a large input, {name}'s O(n^2) growth is likely to dominate.",
+        explanation="For a large list, {name} becomes very slow (its work grows with the square of the list size).",
         weight=-0.9, dim="size", sources=("CLRS4",) + H,
     )
     def s_large_insertion(self, c: str) -> None:
@@ -564,7 +564,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id=MATCH.c & GENERAL_NLOGN),
         conditions="Large input, for O(n log n) comparison sorts.",
         conclusion="Support the candidate.",
-        explanation="{name} scales as O(n log n), which suits a large input.",
+        explanation="{name} stays fast as the list grows, which suits a large list.",
         weight=0.3, dim="size", sources=("CLRS4",) + H,
     )
     def s_large_nlogn(self, c: str) -> None:
@@ -602,7 +602,7 @@ class SortingEngine(ConsultationEngine):
         Candidate(id="radix_sort"),
         conditions="Large input AND key width needs few radix passes.",
         conclusion="Support radix sort when passes <= 4; weigh against it when passes > 8.",
-        explanation="Your keys need {d} radix pass(es) over a large input.",
+        explanation="Radix sort needs only {d} pass(es) over your large list, so it is very fast.",
         weight=0.4, dim="key_range", sources=("CLRS4",) + H,
     )
     def s_radix_passes(self, d: int) -> None:
@@ -683,7 +683,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="aux", value="constant"),
         conditions="Minimal memory AND candidate uses O(1) auxiliary memory.",
         conclusion="Support the candidate.",
-        explanation="{name} sorts with O(1) extra memory, comfortably inside your limit.",
+        explanation="{name} needs almost no extra memory, well within your limit.",
         weight=0.3, dim="memory", sources=("CLRS4",) + H,
     )
     def s_constant_memory(self, c: str) -> None:
@@ -696,7 +696,7 @@ class SortingEngine(ConsultationEngine):
         Prop(cand=MATCH.c, key="list_low_memory", value=True),
         conditions="Data is a linked list AND candidate relinks nodes efficiently.",
         conclusion="Support the candidate.",
-        explanation="{name} works naturally on linked lists by relinking nodes, without an O(n) buffer.",
+        explanation="{name} works naturally on linked lists without needing an extra copy.",
         weight=0.6, dim="structure", sources=("SEDGEWICK4",) + H,
     )
     def s_linked_list(self, c: str) -> None:
@@ -721,7 +721,7 @@ class SortingEngine(ConsultationEngine):
         Derived(name="copy_required", value=True),
         conditions="Original must be preserved.",
         conclusion="Add a note that copying costs O(n) whichever algorithm is chosen.",
-        explanation="Because the original must stay untouched, you will sort a copy: that costs O(n) time and memory on top of the algorithm's own auxiliary memory. Being 'in place' does not avoid this.",
+        explanation="Because you need the original order too, sort a copy of the data; this needs extra memory whichever method you use.",
         status="sourced", sources=("CLRS4",),
     )
     def x_copy(self) -> None:
@@ -744,7 +744,7 @@ class SortingEngine(ConsultationEngine):
         Answer(q="sort_key_type", v="decimals"),
         conditions="Decimal keys.",
         conclusion="Explain why the integer sorts are out of scope.",
-        explanation="Counting and radix sort are modelled here for integer keys only. Radix sorts for floating-point keys exist (using bit transforms) but are not covered by this knowledge base.",
+        explanation="Counting sort and radix sort are covered here for whole numbers only.",
         status="sourced", sources=("KNUTH3",),
     )
     def x_decimals(self) -> None:

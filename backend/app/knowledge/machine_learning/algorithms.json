@@ -44,8 +44,8 @@
     ],
     "comparison": {
       "interpretability": "High (coefficients)",
-      "training": "Low",
-      "prediction": "Very low",
+      "training": "Short",
+      "prediction": "Very fast",
       "preprocessing": "Scale, encode, impute",
       "missing": "Needs imputation"
     }
@@ -94,8 +94,8 @@
     ],
     "comparison": {
       "interpretability": "High if shallow",
-      "training": "Low",
-      "prediction": "Very low",
+      "training": "Short",
+      "prediction": "Very fast",
       "preprocessing": "Encode",
       "missing": "Native (current scikit-learn)"
     }
@@ -144,7 +144,7 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
       "prediction": "Medium",
       "preprocessing": "Encode",
@@ -196,9 +196,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -208,7 +208,7 @@
     "name": "Support vector machine (RBF)",
     "family": "kernel method",
     "variant": "scikit-learn SVC with the RBF kernel.",
-    "summary": "Finds a maximum-margin boundary (or epsilon-tube) in a kernel-induced feature space.",
+    "summary": "Draws the widest possible boundary between the groups, which can curve around the data.",
     "props": {
       "considered_for": [
         "classification"
@@ -297,7 +297,7 @@
     "comparison": {
       "interpretability": "Medium (by example)",
       "training": "None",
-      "prediction": "High",
+      "prediction": "Slow",
       "preprocessing": "Scale, encode, impute",
       "missing": "Needs imputation"
     }
@@ -347,8 +347,8 @@
     ],
     "comparison": {
       "interpretability": "Medium-high",
-      "training": "Very low",
-      "prediction": "Very low",
+      "training": "Very short",
+      "prediction": "Very fast",
       "preprocessing": "Impute",
       "missing": "Needs imputation"
     }
@@ -398,8 +398,8 @@
     ],
     "comparison": {
       "interpretability": "High (coefficients)",
-      "training": "Low",
-      "prediction": "Very low",
+      "training": "Short",
+      "prediction": "Very fast",
       "preprocessing": "Encode, impute",
       "missing": "Needs imputation"
     }
@@ -450,8 +450,8 @@
     ],
     "comparison": {
       "interpretability": "High (shrunk coefficients)",
-      "training": "Low",
-      "prediction": "Very low",
+      "training": "Short",
+      "prediction": "Very fast",
       "preprocessing": "Scale, encode, impute",
       "missing": "Needs imputation"
     }
@@ -500,8 +500,8 @@
     ],
     "comparison": {
       "interpretability": "High if shallow",
-      "training": "Low",
-      "prediction": "Very low",
+      "training": "Short",
+      "prediction": "Very fast",
       "preprocessing": "Encode",
       "missing": "Native (current scikit-learn)"
     }
@@ -550,7 +550,7 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
       "prediction": "Medium",
       "preprocessing": "Encode",
@@ -602,9 +602,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -614,7 +614,7 @@
     "name": "Support vector regression (RBF)",
     "family": "kernel method",
     "variant": "scikit-learn SVR with the RBF kernel.",
-    "summary": "Finds a maximum-margin boundary (or epsilon-tube) in a kernel-induced feature space.",
+    "summary": "Fits a smooth curve through the data while ignoring small errors.",
     "props": {
       "considered_for": [
         "regression"
@@ -703,7 +703,7 @@
     "comparison": {
       "interpretability": "Medium (by example)",
       "training": "None",
-      "prediction": "High",
+      "prediction": "Slow",
       "preprocessing": "Scale, encode, impute",
       "missing": "Needs imputation"
     }
@@ -713,7 +713,7 @@
     "name": "XGBoost",
     "family": "tree ensemble",
     "variant": "XGBoost gradient-boosted trees (hist tree method) (classifier).",
-    "summary": "Popular, well-tested gradient boosting library with built-in regularisation.",
+    "summary": "A popular, well-tested gradient boosting library with built-in protection against memorising the data.",
     "props": {
       "considered_for": [
         "classification"
@@ -756,9 +756,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -811,9 +811,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -866,9 +866,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -878,7 +878,7 @@
     "name": "XGBoost",
     "family": "tree ensemble",
     "variant": "XGBoost gradient-boosted trees (hist tree method) (regressor).",
-    "summary": "Popular, well-tested gradient boosting library with built-in regularisation.",
+    "summary": "A popular, well-tested gradient boosting library with built-in protection against memorising the data.",
     "props": {
       "considered_for": [
         "regression"
@@ -921,9 +921,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -976,9 +976,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -1031,9 +1031,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "None required",
       "missing": "Native"
     }
@@ -1073,8 +1073,8 @@
     ],
     "comparison": {
       "interpretability": "High",
-      "training": "Low",
-      "prediction": "Low",
+      "training": "Short",
+      "prediction": "Fast",
       "preprocessing": "Regular time steps",
       "missing": "Fill gaps first"
     }
@@ -1114,8 +1114,8 @@
     ],
     "comparison": {
       "interpretability": "Medium",
-      "training": "Low",
-      "prediction": "Low",
+      "training": "Short",
+      "prediction": "Fast",
       "preprocessing": "Regular time steps",
       "missing": "Fill gaps first"
     }
@@ -1156,18 +1156,18 @@
     ],
     "comparison": {
       "interpretability": "High",
-      "training": "Low",
-      "prediction": "Low",
+      "training": "Short",
+      "prediction": "Fast",
       "preprocessing": "Date column",
       "missing": "Tolerated"
     }
   },
   {
     "id": "ts_lgbm_lags",
-    "name": "LightGBM with lag features",
+    "name": "LightGBM using past values",
     "family": "forecasting",
     "variant": "One LightGBM model trained on past values (lags), calendar features and outside factors, across all series.",
-    "summary": "Turns forecasting into a table problem: each row holds recent past values and known factors, and one model learns across many series.",
+    "summary": "Turns forecasting into a table: each row holds recent values and known factors, and one model learns from many series.",
     "props": {
       "considered_for": [
         "forecast"
@@ -1183,7 +1183,7 @@
     ],
     "memory": "Small for one series",
     "advantages": [
-      "Best results in the M5 competition across thousands of related series",
+      "Won a major international forecasting competition with thousands of related series",
       "Uses outside factors naturally",
       "One model for many series"
     ],
@@ -1197,9 +1197,9 @@
       "LIGHTGBM2017"
     ],
     "comparison": {
-      "interpretability": "Low (post-hoc only)",
+      "interpretability": "Low",
       "training": "Medium",
-      "prediction": "Low",
+      "prediction": "Fast",
       "preprocessing": "Lag and calendar features",
       "missing": "Native"
     }
@@ -1251,9 +1251,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Very low (post-hoc only)",
-      "training": "High",
-      "prediction": "Low",
+      "interpretability": "Very low",
+      "training": "Long",
+      "prediction": "Fast",
       "preprocessing": "Scaling; encoding",
       "missing": "Impute first"
     }
@@ -1305,9 +1305,9 @@
       "GRINSZTAJN2022"
     ],
     "comparison": {
-      "interpretability": "Very low (post-hoc only)",
-      "training": "High",
-      "prediction": "Low",
+      "interpretability": "Very low",
+      "training": "Long",
+      "prediction": "Fast",
       "preprocessing": "Scaling; encoding",
       "missing": "Impute first"
     }

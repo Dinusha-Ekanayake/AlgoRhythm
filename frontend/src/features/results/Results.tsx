@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, GitBranch, Pencil, RotateCcw, X } from 'lucide-react'
+import { ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, StickyNote, Table2, Workflow, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
@@ -27,9 +27,10 @@ const HEADLINES: Record<ConsultationResult['status'], string> = {
 const QUICK_FACTS = 3
 
 export function Results({ consultation, categoryTitle }: ResultsProps) {
-  const { state, editStep, back, reset } = consultation
+  const { state, editStep, reset } = consultation
   const heading = useRef<HTMLHeadingElement>(null)
   const [showAlternatives, setShowAlternatives] = useState(false)
+  const [openDetail, setOpenDetail] = useState<string | null>(null)
   const result = state.response?.result
 
   useEffect(() => {
@@ -52,6 +53,104 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
   const conditional = showCandidates ? result.conditional.filter((c) => c.id !== result.best) : []
   const notSuitable = result.excluded.filter((c) => c.id !== result.best)
 
+  const details: { id: string; label: string; title: string; icon: typeof X; count?: number; content: React.ReactNode }[] = []
+  if (showCandidates && (result.compatible.length > 0 || result.conditional.length > 0)) {
+    details.push({
+      id: 'comparison', label: 'Comparison', title: 'Side-by-side comparison', icon: Table2,
+      content: <ComparisonTable candidates={[...result.compatible, ...result.conditional]} columns={result.comparison_columns} />,
+    })
+  }
+  if (showCandidates && notSuitable.length > 0) {
+    details.push({
+      id: 'excluded', label: 'Not suitable', title: 'Not suitable for your answers', icon: X, count: notSuitable.length,
+      content: (
+        <ul className="divide-y divide-line rounded-xl border border-line">
+          {notSuitable.map((c) => (
+            <li key={c.id} className="flex gap-3 px-4 py-3 text-sm">
+              <X aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
+              <p>
+                <span className="font-medium text-ink">{c.name}</span>
+                <span className="text-muted">: {c.exclusions[0]?.reason}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      ),
+    })
+  }
+  if (result.what_would_change.length > 0) {
+    details.push({
+      id: 'whatif', label: 'What would change', title: 'What would change the recommendation?', icon: GitBranch,
+      count: result.what_would_change.length,
+      content: (
+        <ul className="space-y-2 text-sm">
+          {result.what_would_change.map((w, i) => (
+            <li key={`${w.question}-${i}`} className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-line px-4 py-2">
+              <span className="text-ink">
+                If you answered "{w.alternative}" to "{w.prompt}": {w.effect}.
+              </span>
+              <button type="button" className="ml-auto text-primary hover:underline" onClick={() => editQuestion(w.question)}>
+                Change
+              </button>
+            </li>
+          ))}
+        </ul>
+      ),
+    })
+  }
+  if (showCandidates && result.assumed.length > 0) {
+    details.push({
+      id: 'assumptions', label: 'Assumptions', title: 'What we assumed', icon: Lightbulb, count: result.assumed.length,
+      content: (
+        <div className="text-sm">
+          <p className="text-muted">To keep the questions short, these were not asked:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
+            {result.assumed.map((a) => (
+              <li key={a.question}>{a.note}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    })
+  }
+  if (result.general_notes.length > 0) {
+    details.push({
+      id: 'notes', label: 'Notes', title: 'Notes and advice', icon: StickyNote, count: result.general_notes.length,
+      content: (
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
+          {result.general_notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      ),
+    })
+  }
+  details.push({
+    id: 'answers', label: 'Your answers', title: 'Your answers', icon: ListChecks, count: result.answers.length,
+    content: (
+      <dl className="divide-y divide-line rounded-xl border border-line text-sm">
+        {result.answers.map((a) => (
+          <div key={a.question} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+            <dt className="flex-1 text-muted">{a.prompt}</dt>
+            <dd className="font-medium text-ink">{a.display}</dd>
+            <button
+              type="button"
+              onClick={() => editStep(a.step)}
+              aria-label={`Edit answer: ${a.prompt}`}
+              className="rounded p-1 text-muted hover:text-primary"
+            >
+              <Pencil aria-hidden className="size-4" />
+            </button>
+          </div>
+        ))}
+      </dl>
+    ),
+  })
+  details.push({
+    id: 'rules', label: 'Rules fired', title: 'Reasoning trace: every rule applied', icon: Workflow, count: result.trace.length,
+    content: <ReasoningPanel result={result} />,
+  })
+
   return (
     <section aria-labelledby="result-heading" className="animate-fade-in space-y-8">
       <div>
@@ -71,26 +170,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         )}
       </div>
 
-      <Headline result={result} best={best} facts={facts} onEdit={editQuestion} totalRules={result.trace.length} />
-
-      {result.assumed.length > 0 && showCandidates && (
-        <div className="rounded-xl border border-line bg-surface p-4 text-sm">
-          <p className="font-medium text-ink">To keep the questions short, we assumed:</p>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">
-            {result.assumed.map((a) => (
-              <li key={a.question}>{a.note}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {result.general_notes.length > 0 && (
-        <ul className="space-y-1 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-          {result.general_notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-      )}
+      <Headline result={result} best={best} facts={facts} onEdit={editQuestion} />
 
       {(others.length > 0 || conditional.length > 0) && (
         <section>
@@ -121,78 +201,40 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         </section>
       )}
 
-      {showCandidates && notSuitable.length > 0 && (
-        <Section title="Not suitable">
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-            {notSuitable.map((c) => (
-              <li key={c.id} className="flex gap-3 px-4 py-3 text-sm">
-                <X aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
-                <p>
-                  <span className="font-medium text-ink">{c.name}</span>
-                  <span className="text-muted">: {c.exclusions[0]?.reason}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      <details className="group rounded-xl border border-line bg-surface">
-        <summary className="flex items-center justify-between px-5 py-4 font-semibold text-ink">
-          More details
-          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="space-y-8 border-t border-line px-5 py-5">
-          {showCandidates && (result.compatible.length > 0 || result.conditional.length > 0) && (
-            <Section title="Comparison">
-              <ComparisonTable candidates={[...result.compatible, ...result.conditional]} columns={result.comparison_columns} />
-            </Section>
-          )}
-          {result.what_would_change.length > 0 && (
-            <Section title="What would change the recommendation?">
-              <ul className="space-y-2 text-sm">
-                {result.what_would_change.map((w, i) => (
-                  <li key={`${w.question}-${i}`} className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-line px-4 py-2">
-                    <GitBranch aria-hidden className="size-3.5 self-center text-primary" />
-                    <span className="text-ink">
-                      If you answered "{w.alternative}" to "{w.prompt}": {w.effect}.
-                    </span>
-                    <button type="button" className="ml-auto text-primary hover:underline" onClick={() => editQuestion(w.question)}>
-                      Change
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-          <Section title="Your answers">
-            <dl className="divide-y divide-line rounded-xl border border-line text-sm">
-              {result.answers.map((a) => (
-                <div key={a.question} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-                  <dt className="flex-1 text-muted">{a.prompt}</dt>
-                  <dd className="font-medium text-ink">{a.display}</dd>
-                  <button
-                    type="button"
-                    onClick={() => editStep(a.step)}
-                    aria-label={`Edit answer: ${a.prompt}`}
-                    className="rounded p-1 text-muted hover:text-primary"
-                  >
-                    <Pencil aria-hidden className="size-4" />
-                  </button>
-                </div>
-              ))}
-            </dl>
-          </Section>
-          <Section title="Reasoning trace">
-            <ReasoningPanel result={result} />
-          </Section>
+      <section aria-label="Details" className="space-y-3">
+        <p className="text-sm font-semibold text-ink">Details</p>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Detail sections">
+          {details.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              role="tab"
+              aria-selected={openDetail === d.id}
+              aria-controls={`detail-${d.id}`}
+              onClick={() => setOpenDetail((cur) => (cur === d.id ? null : d.id))}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                openDetail === d.id ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-ink hover:border-primary/60'
+              }`}
+            >
+              <d.icon aria-hidden className="size-4" />
+              {d.label}
+              {d.count !== undefined && (
+                <span className={`rounded-full px-1.5 text-xs ${openDetail === d.id ? 'bg-on-primary/20' : 'bg-page text-muted'}`}>{d.count}</span>
+              )}
+            </button>
+          ))}
         </div>
-      </details>
+        {details
+          .filter((d) => d.id === openDetail)
+          .map((d) => (
+            <div key={d.id} id={`detail-${d.id}`} role="tabpanel" className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+              <h3 className="text-base font-semibold text-ink">{d.title}</h3>
+              <div className="mt-3">{d.content}</div>
+            </div>
+          ))}
+      </section>
 
       <div className="flex flex-wrap gap-3 border-t border-line pt-5">
-        <button type="button" onClick={back} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-ink">
-          <ArrowLeft aria-hidden className="size-4" /> Back to questions
-        </button>
         <button
           type="button"
           onClick={reset}
@@ -205,21 +247,11 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h3 className="text-lg font-semibold text-ink">{title}</h3>
-      <div className="mt-3">{children}</div>
-    </section>
-  )
-}
-
 interface HeadlineProps {
   result: ConsultationResult
   best: CandidateResult | null
   facts: ComparisonColumn[]
   onEdit: (question: string) => void
-  totalRules: number
 }
 
 type Tone = 'warn' | 'bad' | 'plain'
@@ -304,14 +336,14 @@ function AdviceView({ result }: { result: ConsultationResult }) {
   )
 }
 
-function Headline({ result, best, facts, onEdit, totalRules }: HeadlineProps) {
+function Headline({ result, best, facts, onEdit }: HeadlineProps) {
   if (result.status === 'conflict') return <ConflictView result={result} onEdit={onEdit} />
   if (result.status === 'unsupported') return <AdviceView result={result} />
   if (!best) return <Message tone="bad">No supported algorithm matches these answers.</Message>
   const note = firmness(result, best)
   return (
     <div className="space-y-3">
-      <CandidateCard candidate={best} facts={facts} totalRules={totalRules} heading={result.status === 'no_candidate' ? 'Closest option' : 'Recommended'} />
+      <CandidateCard candidate={best} facts={facts} heading={result.status === 'no_candidate' ? 'Closest option' : 'Recommended'} />
       {note && <Message tone={note.tone}>{note.text}</Message>}
     </div>
   )

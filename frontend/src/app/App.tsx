@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client'
 import { ErrorBanner } from '../components/ErrorBanner'
@@ -46,6 +47,21 @@ export function App() {
   }, [attempt])
 
   const { state } = consultation
+
+  // One back button at the top of every page except the home page (the app window has no browser toolbar).
+  const goHome = () => {
+    window.location.assign('#/')
+  }
+  const backTarget: { label: string; go: () => void } | null =
+    view !== 'consult'
+      ? { label: 'Back', go: () => (window.history.length > 1 ? window.history.back() : goHome()) }
+      : state.category && state.phase === 'results'
+        ? { label: 'Back to questions', go: consultation.back }
+        : state.category && state.history.length > 0
+          ? { label: 'Back', go: consultation.back }
+          : state.category
+            ? { label: 'All categories', go: consultation.reset }
+            : null
   const categoryTitle = categories.find((c) => c.id === state.category)?.title ?? ''
 
   return (
@@ -88,6 +104,16 @@ export function App() {
       </header>
 
       <main id="main" className="mx-auto max-w-5xl px-5 py-10">
+        {backTarget && (
+          <button
+            type="button"
+            onClick={backTarget.go}
+            disabled={state.loading}
+            className="mb-6 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink shadow-sm hover:border-primary/60 hover:text-primary disabled:opacity-50"
+          >
+            <ArrowLeft aria-hidden className="size-4" /> {backTarget.label}
+          </button>
+        )}
         {view === 'knowledge' && <KnowledgeExplorer />}
         {view === 'how' && <HowItWorks />}
         {view === 'consult' && (

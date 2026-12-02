@@ -7,12 +7,10 @@ interface CandidateCardProps {
   candidate: CandidateResult
   facts: ComparisonColumn[]
   heading?: string
-  /** How many rules the system applied in this consultation. */
-  totalRules?: number
 }
 
 /** Rule ids shown on the card before "and N more". */
-const MAX_RULES = 6
+const MAX_RULES = 3
 
 function ConfidenceMeter({ cf }: { cf: number | null }) {
   const pct = Math.round(Math.max(cf ?? 0, 0) * 100)
@@ -30,7 +28,7 @@ function ConfidenceMeter({ cf }: { cf: number | null }) {
 }
 
 /** The recommended algorithm: name, short explanation, confidence, quick facts and the rules behind it. */
-export function CandidateCard({ candidate, facts, heading, totalRules }: CandidateCardProps) {
+export function CandidateCard({ candidate, facts, heading }: CandidateCardProps) {
   const fired = [
     ...candidate.reasons_for.map((r) => ({ rule: r.rule, text: r.reason, positive: true })),
     ...candidate.reasons_against.map((r) => ({ rule: r.rule, text: r.reason, positive: false })),
@@ -74,12 +72,6 @@ export function CandidateCard({ candidate, facts, heading, totalRules }: Candida
               </li>
             ))}
           </ul>
-          {(fired.length > MAX_RULES || totalRules) && (
-            <p className="mt-2 text-xs text-muted">
-              {fired.length > MAX_RULES ? `and ${fired.length - MAX_RULES} more. ` : ''}
-              {totalRules ? `${totalRules} rules were applied in total (see More details).` : ''}
-            </p>
-          )}
         </section>
       )}
 

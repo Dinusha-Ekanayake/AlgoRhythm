@@ -23,7 +23,7 @@ class TestCollections:
         result = coll_run(coll_sorted="unsorted", coll_preprocess="allowed")
         binary = cand(result, "binary_search")
         assert binary["eligibility"] == "compatible"
-        assert [p["step"][:4] for p in binary["pipeline"]] == ["Sort", "Answ"]
+        assert [p["step"][:4] for p in binary["pipeline"]] == ["Put ", "Then"]
 
     def test_unknown_sortedness_is_conditional(self, coll_run) -> None:
         # Not being allowed to sort does not mean the data is unsorted.

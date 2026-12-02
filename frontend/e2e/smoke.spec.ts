@@ -45,10 +45,10 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
 
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Timsort' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Not suitable' })).toBeVisible()
-  await expect(page.getByText(/is not stable in its documented variant/).first()).toBeVisible()
-  await page.getByText('More details', { exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Reasoning trace' })).toBeVisible()
+  await page.getByRole('tab', { name: /Not suitable/ }).click()
+  await expect(page.getByText(/can swap equal items around/).first()).toBeVisible()
+  await page.getByRole('tab', { name: /Rules fired/ }).click()
+  await expect(page.getByRole('heading', { name: /Reasoning trace/ })).toBeVisible()
   await expect(page.getByText(/The system applied \d+ rules/)).toBeVisible()
 })
 
@@ -62,14 +62,15 @@ test('the first step offers a way back to the categories', async ({ page }) => {
 test('negative edge weights exclude Dijkstra', async ({ page }) => {
   await openPreset(page, 'search-toll-refunds')
   await expect(page.getByRole('heading', { name: /Bellman-Ford/ }).first()).toBeVisible()
-  await expect(page.getByText(/Standard Dijkstra's algorithm assumes no negative edge costs/)).toBeVisible()
+  await page.getByRole('tab', { name: /Not suitable/ }).click()
+  await expect(page.getByText(/assumes no step gives something back/).first()).toBeVisible()
 })
 
 test('photo data gets a named method and says it is outside the detailed rules', async ({ page }) => {
   await openPreset(page, 'ml-leaf-images')
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Transfer learning with a pre-trained CNN/ })).toBeVisible()
-  await expect(page.getByText(/covers tabular data only/)).toBeVisible()
+  await expect(page.getByText(/cover tables only/)).toBeVisible()
 })
 
 test('the knowledge explorer lists provisional rules', async ({ page }) => {

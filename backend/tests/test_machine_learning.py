@@ -27,9 +27,9 @@ def test_partial_labels_still_recommend_models_trained_on_labelled_rows(ml_run) 
     assert result["status"] not in ("unsupported", "no_candidate")
     assert result["primary"], "partly labelled data should still get recommendations"
     assert result["primary"] == full["primary"], "partial labels only add advice; they do not change the ranking"
-    assert any("labelled rows" in n for n in result["general_notes"])
+    assert any("answer recorded" in n for n in result["general_notes"])
     leader = next(c for c in result["compatible"] if c["id"] == result["primary"][0])
-    assert any("labelled rows" in p["step"] for p in leader["pipeline"])
+    assert any("answer is recorded" in p["step"] for p in leader["pipeline"])
 
 
 def test_unsupported_modality_is_routed_to_a_limitation() -> None:
@@ -55,7 +55,7 @@ def test_imputation_makes_the_pipeline_eligible(ml_run) -> None:
     logreg = cand(result, "ml_clf_logreg")
     assert logreg["eligibility"] == "compatible"
     steps = [p["step"] for p in logreg["pipeline"]]
-    assert steps[0].startswith("Impute") and steps[-1].startswith("Fit")
+    assert steps[0].startswith("Fill in the empty cells") and steps[-1].startswith("Train")
 
 
 def test_categorical_features_without_encoding(ml_run) -> None:
@@ -81,7 +81,7 @@ def test_per_prediction_interpretability_keeps_ensembles_with_a_note(ml_run) -> 
     result = ml_run(ml_interpret="essential", ml_interpret_kind="local")
     gbt = cand(result, "ml_clf_gbt")
     assert gbt["eligibility"] == "compatible"
-    assert any("post-hoc" in n for n in gbt["notes"])
+    assert any("explanation tool" in n for n in gbt["notes"])
 
 
 def test_large_data_and_limited_budget_weigh_against_kernel_svm(ml_run) -> None:
@@ -98,7 +98,7 @@ def test_imbalance_does_not_change_model_support(ml_run) -> None:
     balanced = ml_run(ml_imbalance="balanced")
     imbalanced = ml_run(ml_imbalance="imbalanced")
     assert [(c["id"], c["cf"]) for c in balanced["compatible"]] == [(c["id"], c["cf"]) for c in imbalanced["compatible"]]
-    assert any("balanced accuracy" in n for n in imbalanced["general_notes"])
+    assert any("F1 score" in n for n in imbalanced["general_notes"])
 
 
 def test_gpu_does_not_favour_complex_models(ml_run) -> None:
@@ -115,7 +115,7 @@ def test_more_features_than_rows_favours_ridge_over_ols(ml_run) -> None:
 
 def test_no_accuracy_is_promised(ml_run) -> None:
     result = ml_run()
-    assert any("No accuracy is implied" in n for n in result["general_notes"])
+    assert any("no accuracy is promised" in n for n in result["general_notes"])
     text = str(result).lower()
     assert "% accuracy" not in text and "guaranteed accuracy" not in text
 

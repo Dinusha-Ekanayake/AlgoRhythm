@@ -176,7 +176,7 @@
     "name": "Dijkstra's algorithm",
     "family": "shortest path",
     "variant": "Binary-heap Dijkstra (lazy deletion) on an adjacency list.",
-    "summary": "Repeatedly settles the closest unsettled vertex and relaxes its edges.",
+    "summary": "Grows outwards from the start, always extending the cheapest path found so far.",
     "props": {
       "considered_for": [
         "shortest_path"
@@ -223,7 +223,7 @@
     "name": "A* search",
     "family": "shortest path",
     "variant": "Graph-search A* with a closed set and a binary heap. With a consistent heuristic, nodes never need reopening.",
-    "summary": "Dijkstra guided by a heuristic estimate h(n) of the remaining cost to the target.",
+    "summary": "Like Dijkstra's algorithm, but guided towards the destination by a distance estimate.",
     "props": {
       "considered_for": [
         "shortest_path"
@@ -264,7 +264,7 @@
     "name": "Bellman-Ford",
     "family": "shortest path",
     "variant": "Standard Bellman-Ford: V - 1 relaxation rounds plus one round to detect negative cycles.",
-    "summary": "Relaxes every edge V - 1 times; a further improvement reveals a reachable negative cycle.",
+    "summary": "Repeatedly improves every path estimate; also detects loops that keep gaining.",
     "props": {
       "considered_for": [
         "shortest_path"
@@ -305,7 +305,7 @@
     "name": "Floyd-Warshall",
     "family": "shortest path",
     "variant": "Dynamic-programming Floyd-Warshall over a V x V distance matrix.",
-    "summary": "Computes shortest distances between every pair of vertices.",
+    "summary": "Works out the shortest path between every pair of points in one table.",
     "props": {
       "considered_for": [
         "shortest_path"

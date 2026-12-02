@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ConsultationApi } from './useConsultation'
 import { QuestionField } from './QuestionField'
@@ -10,7 +10,7 @@ interface ConsultationStepProps {
 }
 
 export function ConsultationStep({ consultation, categoryTitle }: ConsultationStepProps) {
-  const { state, setAnswer, next, back } = consultation
+  const { state, setAnswer, next } = consultation
   const heading = useRef<HTMLHeadingElement>(null)
   const response = state.response
 
@@ -27,7 +27,6 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
   const unanswered = questions.filter((q) => state.answers[q.id] === undefined)
   const issues = new Map(state.error?.issues.map((i) => [i.question, i.message]))
   const visitedSteps = response.steps.filter((s) => response.questions.some((q) => q.step === s.id))
-  const isFirstStep = state.history.length === 0
 
   return (
     <section aria-labelledby="step-heading" className="animate-fade-in">
@@ -79,15 +78,7 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
 
         {state.error && <ErrorBanner error={state.error} onRetry={consultation.retry} />}
 
-        <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
-          <button
-            type="button"
-            onClick={isFirstStep ? consultation.reset : back}
-            disabled={state.loading}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-ink disabled:opacity-50"
-          >
-            <ArrowLeft aria-hidden className="size-4" /> {isFirstStep ? 'All categories' : 'Back'}
-          </button>
+        <div className="flex items-center justify-end gap-3 border-t border-line pt-5">
           <div className="flex items-center gap-3">
             {unanswered.length > 0 && (
               <span className="text-sm text-muted" aria-live="polite">
