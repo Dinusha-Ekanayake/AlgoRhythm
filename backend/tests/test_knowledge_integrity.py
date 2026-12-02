@@ -9,7 +9,7 @@ from app.knowledge.loader import load_sources
 from app.knowledge.modules import base_engine
 from app.knowledge.modules import CATEGORY_IDS, get_binding
 
-HEURISTIC = "ALGORHYTHM-HEURISTIC"
+HEURISTIC = "DEVELOPER-HEURISTIC"
 
 
 @pytest.fixture(params=CATEGORY_IDS)

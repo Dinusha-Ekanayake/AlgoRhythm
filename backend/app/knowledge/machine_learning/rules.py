@@ -13,7 +13,7 @@ from app.engine.facts import Answer, Candidate, Derived, Prop
 from app.engine.registry import rule
 
 NUM = P(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool))
-H = ("ALGORHYTHM-HEURISTIC",)
+H = ("DEVELOPER-HEURISTIC",)
 HAS_MISSING = P(lambda v: v in ("some", "extensive"))
 HAS_CATEGORICAL = P(lambda v: v in ("categorical", "mixed"))
 NOT_TABULAR = P(lambda v: v in ("text", "images", "audio", "mixed"))

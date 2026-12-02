@@ -197,9 +197,9 @@
     "used_for": "Rule salience, agenda and forward-chaining behaviour."
   },
   {
-    "id": "ALGORHYTHM-HEURISTIC",
+    "id": "DEVELOPER-HEURISTIC",
     "kind": "provisional_heuristic",
-    "citation": "AlgoRhythm provisional practical heuristic, written by the developer and awaiting review by a local lecturer or developer.",
+    "citation": "Provisional practical heuristic, written by the developer and awaiting review by a local lecturer or developer.",
     "used_for": "Rule weights and thresholds that are not taken from a cited source."
   },
   {

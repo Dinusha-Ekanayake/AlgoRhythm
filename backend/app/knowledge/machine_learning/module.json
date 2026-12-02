@@ -60,19 +60,19 @@
     "rows_small_max": {
       "value": 1000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Below this, simpler models with fewer parameters are favoured to limit overfitting."
     },
     "rows_medium_min": {
       "value": 10000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
-      "note": "scikit-learn's documentation states its histogram-based gradient boosting is orders of magnitude faster than the classic version once samples reach tens of thousands, and that kernel SVM fit time is at least quadratic in samples. 10,000 is AlgoRhythm's provisional cut-off."
+      "source": "DEVELOPER-HEURISTIC",
+      "note": "scikit-learn's documentation states its histogram-based gradient boosting is orders of magnitude faster than the classic version once samples reach tens of thousands, and that kernel SVM fit time is at least quadratic in samples. 10,000 is this system's provisional cut-off."
     },
     "rows_large_min": {
       "value": 100000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Kernel SVM/SVR training (at least quadratic in samples) is treated as impractical from here."
     }
   }

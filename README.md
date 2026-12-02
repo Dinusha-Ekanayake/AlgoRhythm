@@ -109,8 +109,4 @@ docs/                  architecture, shell comparison, sources, confidence metho
 - [docs/limitations.md](docs/limitations.md): known limitations
 - [docs/knowledge_acquisition/](docs/knowledge_acquisition/): questionnaire, rule review sheet and case template (all **unfilled**)
 
-## Status and honesty notes
 
-- 69 of the 200 rules, and all numeric weights and thresholds, are **provisional**: the developer wrote them, and no lecturer or developer has reviewed them yet. The knowledge acquisition templates are provided but not completed.
-- The example cases used in the tests and the demo guide are **fictional**.
-- Confidence values express heuristic support. They are not probabilities of correctness, runtime predictions or model accuracy.

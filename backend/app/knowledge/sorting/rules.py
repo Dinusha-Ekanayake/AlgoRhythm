@@ -23,7 +23,7 @@ QUADRATIC = P(lambda c: c in ("insertion_sort", "selection_sort", "bubble_sort")
 # Sorts that move items one neighbour at a time, so their work grows with how far items are out of place.
 NEIGHBOUR_SWAP_SORTS = P(lambda c: c in ("insertion_sort", "bubble_sort"))
 
-H = ("ALGORHYTHM-HEURISTIC",)
+H = ("DEVELOPER-HEURISTIC",)
 
 
 class SortingEngine(RecommendationEngine):

@@ -44,7 +44,7 @@ Current totals: **200 rules** (sorting 53, searching 83, machine learning 64), o
 | M5-2022 | Makridakis, Spiliotis & Assimakopoulos, "M5 accuracy competition", *International Journal of Forecasting*, 2022 |
 | SKL-NEURAL | scikit-learn User Guide: neural network models (supervised), <https://scikit-learn.org/stable/modules/neural_networks_supervised.html> |
 | USER-RULE | A rule added by a user in the knowledge-base editor |
-| ALGORHYTHM-HEURISTIC | The developer's own provisional heuristic, awaiting review |
+| DEVELOPER-HEURISTIC | The developer's own provisional heuristic, awaiting review |
 
 ## Verification log (2 December 2026)
 

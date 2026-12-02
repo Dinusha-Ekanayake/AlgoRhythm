@@ -41,7 +41,7 @@ function Open-AlgoRhythm([string]$Target, [string]$Browser) {
 
 # Already running (for example, launched twice): just open the page.
 if (Test-AlgoRhythm $url) {
-    Write-Host "AlgoRhythm is already running at $url"
+    Write-Host "Algorithm Selection Expert System is already running at $url"
     if (-not $NoBrowser) { Open-AlgoRhythm $url $appBrowser }
     exit 0
 }
@@ -72,13 +72,13 @@ for ($i = 0; $i -lt 60 -and -not $server.HasExited; $i++) {
     Start-Sleep -Milliseconds 500
 }
 if (-not $ready) {
-    Write-Host 'The AlgoRhythm server did not start. See the messages above.'
+    Write-Host 'The server did not start. See the messages above.'
     exit 1
 }
 if (-not $NoBrowser) { Open-AlgoRhythm $url $appBrowser }
 
 Write-Host ''
-Write-Host "  AlgoRhythm is running at $url"
+Write-Host "  Algorithm Selection Expert System is running at $url"
 Write-Host '  Keep this window open while you use the app. Close it to stop.'
 Write-Host ''
 Wait-Process -Id $server.Id

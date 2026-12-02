@@ -75,7 +75,7 @@ export function HowItWorks() {
       <header>
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">How it works</h1>
         <p className="mt-3 text-base text-muted sm:text-lg">
-          AlgoRhythm is a rule-based expert system. It gives the advice an experienced developer would give about which algorithm to
+          The Algorithm Selection Expert System is a rule-based expert system. It gives the advice an experienced developer would give about which algorithm to
           use, to people who do not know the algorithms themselves.
         </p>
         {data && (
@@ -99,7 +99,7 @@ export function HowItWorks() {
         <p>
           Choosing an algorithm needs expertise most people do not have: which sorts keep equal items in order, which searches need
           a sorted list, which models cope with empty cells. A human expert asks a few questions about your situation and applies
-          rules of thumb they have learned. AlgoRhythm stores those rules and applies them the same way, explains every step, and is
+          rules of thumb they have learned. This system stores those rules and applies them the same way, explains every step, and is
           available whenever you need it.
         </p>
         <p>
@@ -138,7 +138,7 @@ export function HowItWorks() {
       <Section title="3. The expert-system shell: Experta">
         <p>
           The inference engine is <strong>Experta</strong>, a Python expert-system shell modelled on CLIPS. It provides facts, IF ... THEN
-          rules, pattern matching with the RETE algorithm, forward chaining and an agenda with priorities. AlgoRhythm adds its knowledge
+          rules, pattern matching with the RETE algorithm, forward chaining and an agenda with priorities. The system adds its knowledge
           (the rules and algorithm facts) on top of the shell.
         </p>
         <p>
@@ -185,7 +185,7 @@ THEN rule the algorithm out
 
       <Section title="5. Reasoning: forward chaining, step by step">
         <p>
-          AlgoRhythm reasons forwards from what it knows to what follows. Each new fact can make further rules match, and the engine
+          The system reasons forwards from what it knows to what follows. Each new fact can make further rules match, and the engine
           keeps going until no rule has anything new to add. Example:
         </p>
         <ol className="space-y-2">
@@ -209,7 +209,7 @@ THEN rule the algorithm out
           facts it has and draws every conclusion that follows. XCON configured computers this way.
         </p>
         <p>
-          AlgoRhythm uses forward chaining. You describe your situation, and it must judge every algorithm at once: rule out the ones
+          This system uses forward chaining. You describe your situation, and it must judge every algorithm at once: rule out the ones
           that cannot work, rank the rest, and offer alternatives and reasons why the others were not chosen. Backward chaining would
           test one algorithm at a time, which suits confirming a single guess, not comparing many options.
         </p>

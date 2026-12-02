@@ -12,7 +12,7 @@ from app.engine.facts import Answer, Candidate, Derived, Prop
 from app.engine.registry import rule
 
 NUM = P(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool))
-H = ("ALGORHYTHM-HEURISTIC",)
+H = ("DEVELOPER-HEURISTIC",)
 GRAPH = P(lambda v: v in ("exploration", "shortest_path"))
 NOT_SORTED = P(lambda v: v in ("unsorted", UNKNOWN))
 WEIGHTED_OR_UNKNOWN = P(lambda v: v in ("weighted", UNKNOWN))

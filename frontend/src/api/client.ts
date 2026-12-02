@@ -21,7 +21,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     })
   } catch {
-    throw new ApiError('Could not reach the AlgoRhythm server. Check that the backend is running.', 0)
+    throw new ApiError('Could not reach the server. Check that the backend is running.', 0)
   }
   if (!response.ok) {
     let issues: { question: string; message: string }[] = []

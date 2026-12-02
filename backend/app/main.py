@@ -28,7 +28,7 @@ DEFAULT_DEV_ORIGINS ="http://localhost:5173,http://127.0.0.1:5173"
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="AlgoRhythm",
+        title="Algorithm Selection Expert System",
         description="Algorithm Selection Expert System - find the algorithm that fits.",
         version="1.0.0",
     )

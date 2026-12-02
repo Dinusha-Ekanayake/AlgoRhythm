@@ -70,7 +70,7 @@ describe('finding an algorithm', () => {
   it('keeps selections and offers retry after a network error', async () => {
     mocked.evaluate
       .mockResolvedValueOnce(pendingResponse([dataQ]))
-      .mockRejectedValueOnce(new ApiError('Could not reach the AlgoRhythm server.', 0))
+      .mockRejectedValueOnce(new ApiError('Could not reach the server.', 0))
       .mockResolvedValueOnce(completeResponse())
     await startSorting()
     await userEvent.click(await screen.findByRole('radio', { name: 'Yes' }))
@@ -90,7 +90,7 @@ describe('finding an algorithm', () => {
     render(<App />)
     await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
     // Return home and start again before the first request resolves.
-    await userEvent.click(screen.getByRole('link', { name: /AlgoRhythm home/ }))
+    await userEvent.click(screen.getByRole('link', { name: /Home: start again/ }))
     await userEvent.click(await screen.findByRole('button', { name: /Sorting/ }))
     expect(await screen.findByRole('heading', { name: 'Your data' })).toBeInTheDocument()
     resolveSlow(completeResponse())
@@ -101,7 +101,7 @@ describe('finding an algorithm', () => {
     mocked.evaluate.mockResolvedValue(pendingResponse([dataQ]))
     await startSorting()
     await userEvent.click(await screen.findByRole('radio', { name: 'Yes' }))
-    await userEvent.click(screen.getByRole('link', { name: /AlgoRhythm home/ }))
+    await userEvent.click(screen.getByRole('link', { name: /Home: start again/ }))
     await userEvent.click(await screen.findByRole('button', { name: /Searching/ }))
     expect(mocked.evaluate).toHaveBeenLastCalledWith('searching', {})
   })

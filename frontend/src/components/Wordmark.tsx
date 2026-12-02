@@ -1,4 +1,4 @@
-/** AlgoRhythm wordmark. The symbol is the app icon (same drawing as public/favicon.svg). */
+/** Application wordmark. The symbol is the app icon (same drawing as public/favicon.svg). */
 export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
@@ -14,10 +14,10 @@ export function Wordmark() {
         />
       </svg>
       <span className="leading-tight">
-        <span className="block text-lg font-semibold tracking-tight text-ink">
-          Algo<span className="text-primary">Rhythm</span>
+        <span className="block text-base font-semibold tracking-tight text-ink sm:text-lg">
+          Algorithm Selection <span className="text-primary">Expert System</span>
         </span>
-        <span className="block text-xs text-muted">Algorithm Selection Expert System</span>
+        <span className="block text-xs text-muted">Find the algorithm that fits</span>
       </span>
     </span>
   )

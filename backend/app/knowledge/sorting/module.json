@@ -45,55 +45,55 @@
     "size_small_max": {
       "value": 50,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "At or below this count the O(n^2) cost of insertion sort is negligible and its low overhead helps. Production hybrids switch to insertion sort for short runs (CPython uses a minimum run length between 32 and 64)."
     },
     "size_small_borderline_max": {
       "value": 200,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Counts up to here are treated as 'small' with certainty 0.5."
     },
     "size_large_min": {
       "value": 100000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "From here quadratic algorithms are treated as clearly unsuitable."
     },
     "size_large_borderline_min": {
       "value": 10000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Counts from here are treated as 'large' with certainty 0.6."
     },
     "compact_ratio_strong": {
       "value": 1,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Key range width k <= n: counting sort's O(n + k) is linear in n."
     },
     "compact_ratio_moderate": {
       "value": 4,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "k <= 4n: still compact (certainty 0.6)."
     },
     "wide_ratio": {
       "value": 16,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "k > 16n: the count array dominates time and memory."
     },
     "compact_absolute_max": {
       "value": 65536,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "If the item count is unknown, a range of at most 65,536 values is treated as compact with certainty 0.4."
     },
     "count_array_max": {
       "value": 100000000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Above 100 million entries (hundreds of MB of counters) a count array is treated as infeasible for an in-memory sort."
     }
   }

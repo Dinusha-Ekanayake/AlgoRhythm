@@ -77,7 +77,7 @@ export function App() {
             href="#/"
             onClick={() => finder.reset()}
             className="rounded-md"
-            aria-label="AlgoRhythm home: start again"
+            aria-label="Home: start again"
           >
             <Wordmark />
           </a>

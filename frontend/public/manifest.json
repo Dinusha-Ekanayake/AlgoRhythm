@@ -1,6 +1,6 @@
 {
-  "name": "AlgoRhythm",
-  "short_name": "AlgoRhythm",
+  "name": "Algorithm Selection Expert System",
+  "short_name": "Algorithm ES",
   "description": "Find the algorithm that fits: an explainable expert system for algorithm selection.",
   "start_url": "/",
   "scope": "/",

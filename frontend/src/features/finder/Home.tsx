@@ -22,7 +22,7 @@ export function Home({ categories, onStart }: HomeProps) {
             Find the algorithm that fits.
           </h1>
           <p className="mt-4 text-base text-muted sm:text-lg">
-            Answer a few simple questions about your problem. AlgoRhythm recommends the algorithm that fits and tells you why.
+            Answer a few simple questions about your problem. The system recommends the algorithm that fits and tells you why.
           </p>
         </div>
         <div className="mx-auto w-full max-w-sm md:max-w-none">

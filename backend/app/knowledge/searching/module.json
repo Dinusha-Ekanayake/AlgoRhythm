@@ -55,31 +55,31 @@
     "coll_small_max": {
       "value": 64,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Up to this size a linear scan is simple and its cost negligible."
     },
     "coll_large_min": {
       "value": 10000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "From this size repeated linear scans become costly compared with O(log n) lookups."
     },
     "graph_large_borderline": {
       "value": 2000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "From this vertex count Floyd-Warshall's V^3 work (8e9 steps) is treated as heavy, certainty 0.6."
     },
     "graph_large": {
       "value": 10000,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "From this vertex count V^3 = 1e12 steps and V^2 = 1e8 matrix cells: treated as clearly unsuitable."
     },
     "graph_small_max": {
       "value": 500,
       "status": "provisional",
-      "source": "ALGORHYTHM-HEURISTIC",
+      "source": "DEVELOPER-HEURISTIC",
       "note": "Up to this vertex count V^3 is at most 1.25e8 basic steps: small enough for Floyd-Warshall's simplicity to win."
     }
   }
