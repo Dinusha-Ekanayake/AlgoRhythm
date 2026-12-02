@@ -50,7 +50,7 @@ export function Home({ categories, onStart }: HomeProps) {
                   <span className="mt-5 text-xl font-semibold text-ink">{c.title}</span>
                   <span className="mt-1 text-muted">{c.description}</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-primary">
-                    Start consultation <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    Get a recommendation <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </button>
               </li>

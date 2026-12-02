@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown, GitBranch, Pencil, RotateCcw, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
 import { ErrorBanner } from '../../components/ErrorBanner'
@@ -29,6 +29,7 @@ const QUICK_FACTS = 3
 export function Results({ consultation, categoryTitle }: ResultsProps) {
   const { state, editStep, back, reset } = consultation
   const heading = useRef<HTMLHeadingElement>(null)
+  const [showAlternatives, setShowAlternatives] = useState(false)
   const result = state.response?.result
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         )}
       </div>
 
-      <Headline result={result} best={best} facts={facts} onEdit={editQuestion} />
+      <Headline result={result} best={best} facts={facts} onEdit={editQuestion} totalRules={result.trace.length} />
 
       {result.assumed.length > 0 && showCandidates && (
         <div className="rounded-xl border border-line bg-surface p-4 text-sm">
@@ -92,8 +93,19 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
       )}
 
       {(others.length > 0 || conditional.length > 0) && (
-        <Section title="Other options">
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <section>
+          <button
+            type="button"
+            aria-expanded={showAlternatives}
+            aria-controls="alternatives"
+            onClick={() => setShowAlternatives((v) => !v)}
+            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary/60"
+          >
+            {showAlternatives ? 'Hide' : 'Show'} alternative solutions ({others.length + conditional.length})
+            <ChevronDown aria-hidden className={`size-4 transition-transform ${showAlternatives ? 'rotate-180' : ''}`} />
+          </button>
+          {showAlternatives && (
+          <ul id="alternatives" className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
             {others.map((c) => (
               <OptionRow
                 key={c.id}
@@ -105,7 +117,8 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
               <OptionRow key={c.id} candidate={c} reason={`Only if: ${c.conditions[0]?.reason ?? 'an unsure answer is confirmed'}`} />
             ))}
           </ul>
-        </Section>
+          )}
+        </section>
       )}
 
       {showCandidates && notSuitable.length > 0 && (
@@ -185,7 +198,7 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
           onClick={reset}
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
         >
-          <RotateCcw aria-hidden className="size-4" /> New consultation
+          <RotateCcw aria-hidden className="size-4" /> Start again
         </button>
       </div>
     </section>
@@ -206,6 +219,7 @@ interface HeadlineProps {
   best: CandidateResult | null
   facts: ComparisonColumn[]
   onEdit: (question: string) => void
+  totalRules: number
 }
 
 type Tone = 'warn' | 'bad' | 'plain'
@@ -290,14 +304,14 @@ function AdviceView({ result }: { result: ConsultationResult }) {
   )
 }
 
-function Headline({ result, best, facts, onEdit }: HeadlineProps) {
+function Headline({ result, best, facts, onEdit, totalRules }: HeadlineProps) {
   if (result.status === 'conflict') return <ConflictView result={result} onEdit={onEdit} />
   if (result.status === 'unsupported') return <AdviceView result={result} />
   if (!best) return <Message tone="bad">No supported algorithm matches these answers.</Message>
   const note = firmness(result, best)
   return (
     <div className="space-y-3">
-      <CandidateCard candidate={best} facts={facts} heading={result.status === 'no_candidate' ? 'Closest option' : 'Recommended'} />
+      <CandidateCard candidate={best} facts={facts} totalRules={totalRules} heading={result.status === 'no_candidate' ? 'Closest option' : 'Recommended'} />
       {note && <Message tone={note.tone}>{note.text}</Message>}
     </div>
   )

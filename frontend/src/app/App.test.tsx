@@ -28,7 +28,7 @@ beforeEach(() => {
   window.location.hash = ''
   mocked.categories.mockResolvedValue([
     { id: 'sorting', title: 'Sorting', description: 'Put records in order.', scope_note: 'In-memory sorting.' },
-    { id: 'searching', title: 'Searching & Pathfinding', description: 'Find things.', scope_note: 'Search.' },
+    { id: 'searching', title: 'Searching', description: 'Find things.', scope_note: 'Search.' },
   ])
 })
 
@@ -118,8 +118,17 @@ describe('results', () => {
     await showResult()
     expect(screen.getByRole('heading', { name: 'Not suitable' })).toBeInTheDocument()
     expect(screen.getByText(/Quicksort is not stable\./)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Other options' })).toBeInTheDocument()
     expect(screen.getByText('More details')).toBeInTheDocument()
+    // The recommendation shows its confidence and the rules behind it.
+    expect(screen.getAllByText('Confidence').length).toBeGreaterThan(0)
+    expect(screen.getByText('SORT-S01')).toBeInTheDocument()
+    expect(screen.getByText('Your data is mostly sorted.')).toBeInTheDocument()
+    // Alternatives appear on request.
+    const toggle = screen.getByRole('button', { name: /Show alternative solutions \(1\)/ })
+    expect(document.getElementById('alternatives')).toBeNull()
+    await userEvent.click(toggle)
+    expect(document.getElementById('alternatives')).toHaveTextContent('Merge sort')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('reports conflicts without forcing a recommendation', async () => {
@@ -131,7 +140,7 @@ describe('results', () => {
       }),
     )
     expect(screen.getByRole('heading', { name: 'Some answers contradict each other' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Other options' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /alternative solutions/ })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Change:/ })).toHaveLength(2)
   })
 

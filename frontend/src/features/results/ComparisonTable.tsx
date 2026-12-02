@@ -1,4 +1,5 @@
 import { StatusTag } from '../../components/StatusTag'
+import { formatBound } from './formatBound'
 import type { CandidateResult } from '../../types/api'
 
 interface ComparisonTableProps {
@@ -33,7 +34,7 @@ export function ComparisonTable({ candidates, columns }: ComparisonTableProps) {
               <td className="px-4 py-2 font-mono text-ink">{c.cf === null ? '-' : c.cf.toFixed(2)}</td>
               {columns.map((col) => (
                 <td key={col.key} className="px-4 py-2 text-muted">
-                  {c.comparison[col.key] ?? '-'}
+                  {formatBound(c.comparison[col.key])}
                 </td>
               ))}
             </tr>

@@ -59,7 +59,7 @@ export function App() {
             href="#/"
             onClick={() => consultation.reset()}
             className="rounded-md"
-            aria-label="AlgoRhythm home: start a new consultation"
+            aria-label="AlgoRhythm home: start again"
           >
             <Wordmark />
           </a>
@@ -67,7 +67,7 @@ export function App() {
             <nav aria-label="Main">
               <ul className="flex gap-1 text-sm">
                 {([
-                  ['consult', '#/', 'Consult'],
+                  ['consult', '#/', 'Find an algorithm'],
                   ['knowledge', '#/knowledge', 'Knowledge base'],
                   ['how', '#/how', 'How it works'],
                 ] as const).map(([id, href, label]) => (
@@ -75,7 +75,7 @@ export function App() {
                     <a
                       href={href}
                       aria-current={view === id ? 'page' : undefined}
-                      className={`rounded-md px-3 py-1.5 ${view === id ? 'bg-primary-tint font-medium text-primary' : 'text-muted hover:text-ink'}`}
+                      className={`whitespace-nowrap rounded-md px-2 py-1.5 sm:px-3 ${view === id ? 'bg-primary-tint font-medium text-primary' : 'text-muted hover:text-ink'}`}
                     >
                       {label}
                     </a>

@@ -20,14 +20,14 @@ test.beforeEach(async ({ page }) => {
 
 test('home shows the three categories', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Find the algorithm that fits.' })).toBeVisible()
-  for (const name of ['Sorting', 'Searching & Pathfinding', 'Machine Learning']) {
+  for (const name of ['Sorting', 'Searching', 'Machine Learning']) {
     await expect(page.getByRole('button', { name: new RegExp(name) }).first()).toBeVisible()
   }
   await expect(page.getByText(/Demonstration scenarios/)).toHaveCount(0)
 })
 
 test('a full sorting consultation by keyboard reaches an explained recommendation', async ({ page }) => {
-  await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
+  await page.getByRole('button', { name: /^Sorting.*Get a recommendation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
   await page.getByRole('radio', { name: /^Small/ }).check({ force: true })
   await page.getByRole('radio', { name: /Several fields or my own rule/ }).check({ force: true })
@@ -47,13 +47,13 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
   await expect(page.getByRole('heading', { name: 'Timsort' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Not suitable' })).toBeVisible()
   await expect(page.getByText(/is not stable in its documented variant/).first()).toBeVisible()
-  await page.getByText('More details').click()
+  await page.getByText('More details', { exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reasoning trace' })).toBeVisible()
   await expect(page.getByText(/The system applied \d+ rules/)).toBeVisible()
 })
 
 test('the first step offers a way back to the categories', async ({ page }) => {
-  await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
+  await page.getByRole('button', { name: /^Sorting.*Get a recommendation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
   await page.getByRole('button', { name: 'All categories' }).click()
   await expect(page.getByRole('heading', { name: 'Find the algorithm that fits.' })).toBeVisible()
@@ -75,7 +75,8 @@ test('photo data gets a named method and says it is outside the detailed rules',
 test('the knowledge explorer lists provisional rules', async ({ page }) => {
   await page.getByRole('link', { name: 'Knowledge base' }).click()
   await expect(page.getByRole('heading', { name: 'Knowledge base' })).toBeVisible()
-  await expect(page.getByRole('cell', { name: 'SORT-E01' })).toBeVisible()
+  await expect(page.getByText('SORT-E01', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add a rule' })).toBeVisible()
   await expect(page.getByText('provisional').first()).toBeVisible()
 })
 
