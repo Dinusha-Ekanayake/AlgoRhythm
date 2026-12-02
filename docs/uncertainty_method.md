@@ -79,8 +79,11 @@ CFs are displayed to two decimals with their label, never as percentages. The la
 
 ## 6. Ties and weak evidence
 
-- If the gap to the leader is below **0.05**, the candidates are reported as equally plausible (`tie`) and no winner is forced.
-- If the leader's CF is below **0.15**, no candidate is recommended (`insufficient_evidence`). A single compatible candidate below 0.15 is reported as `only_option`: it is the only valid choice, but the result says plainly that the evidence counts against it.
+- A provisional **everyday-default** rule gives dependable general-purpose choices a small head start (weight 0.35 in its own dimension), so the options are separated even when the user's answers say little.
+- If the gap to the leader is below **0.05**, the status is `tie`: the top option is named and the others are shown as equally good.
+- If the leader's CF is below **0.15** (`insufficient_evidence`), the top option is still named, with a note that the answers do not separate the options strongly. A single compatible candidate below 0.15 is reported as `only_option`: it is the only valid choice, and the result says plainly that the evidence counts against it.
+- Named methods for requests outside the detailed rules carry a fixed, provisional confidence chosen by how well established the advice is (for example 0.85 for external merge sort, 0.5 for clustering unlabelled data).
+- The interface shows confidence as a word (High ≥ 0.70, Medium ≥ 0.40, Low ≥ 0.15, Very low below that), a bar and the number.
 
 ## Provisional status
 

@@ -11,7 +11,7 @@ The machine-readable source list is `backend/app/knowledge/common/sources.json`.
 | Provisional practical heuristics (size thresholds, rule weights, simplicity and speed ratings) | `module.json` `heuristics`, suitability rule weights, `algorithms.json` ratings | `provisional` |
 | Expert-reviewed heuristics | none yet | `expert_reviewed` (unused) |
 
-Current totals: **189 rules** (sorting 53, searching 74, machine learning 62), of which **65 are provisional**. No rule is marked expert-reviewed, and a test enforces this until real reviews exist.
+Current totals: **200 rules** (sorting 53, searching 83, machine learning 64), of which **69 are provisional**, and **46 algorithms** with **39 cited sources**. No rule is marked expert-reviewed, and a test enforces this until real reviews exist.
 
 ## Sources
 
@@ -42,6 +42,8 @@ Current totals: **189 rules** (sorting 53, searching 74, machine learning 62), o
 | HYNDMAN-FPP3 | Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., 2021, <https://otexts.com/fpp3/> |
 | TAYLOR2018 | Taylor & Letham, "Forecasting at scale" (Prophet), *The American Statistician*, 2018 |
 | M5-2022 | Makridakis, Spiliotis & Assimakopoulos, "M5 accuracy competition", *International Journal of Forecasting*, 2022 |
+| SKL-NEURAL | scikit-learn User Guide: neural network models (supervised), <https://scikit-learn.org/stable/modules/neural_networks_supervised.html> |
+| USER-RULE | A rule added by a user in the knowledge-base editor |
 | ALGORHYTHM-HEURISTIC | The developer's own provisional heuristic, awaiting review |
 
 ## Verification log (2 December 2026)

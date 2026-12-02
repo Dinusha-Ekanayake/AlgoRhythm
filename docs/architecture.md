@@ -44,18 +44,22 @@ Each evaluation builds a **fresh** engine from the current answers and runs to q
 6. **Support** candidates with practical heuristics (salience 40): weighted, dimension-tagged certainty factors.
 7. **Explain** (salience 20): notes, modelling limits and pipeline steps.
 
-The service then assigns eligibility (`excluded` > `conditional` > `compatible`) **before** looking at any CF. It ranks only compatible candidates and chooses a status:
+The service then assigns eligibility (`excluded` > `conditional` > `compatible`) **before** looking at any CF. It ranks only compatible candidates and chooses a status. Whatever the status, the result also names **one option to lead with** (`best`), so every session ends in a clear answer; the status says how firm that answer is:
 
 | Status | Meaning |
 |---|---|
 | `recommendation` | One clear leader (CF ≥ 0.15), or a single compatible candidate with at least that support. |
 | `only_option` | Exactly one candidate meets every essential requirement, but the evidence does not support it (CF < 0.15). It is shown as a fallback, not a recommendation. |
-| `tie` | Several compatible candidates have support within 0.05 of the leader. No winner is forced. |
-| `insufficient_evidence` | The leader's CF is below 0.15, so the candidates are listed without a recommendation. |
-| `conditional_only` | Nothing is confirmed; the advice depends on unknown answers. |
-| `no_candidate` | Every candidate is excluded. Possible relaxations come from re-runs. |
-| `conflict` | The requirements contradict each other. The questions to reconsider are named. |
-| `unsupported` | The request is outside the module's scope. The system explains why and gives next steps. |
+| `tie` | Several compatible candidates have support within 0.05 of the leader. The top one is named and the others are shown as equally good. |
+| `insufficient_evidence` | The leader's CF is below 0.15. The dependable everyday choice is named, with a note that the answers do not separate the options strongly. |
+| `conditional_only` | Nothing is confirmed. The best option is named together with the unsure answer it depends on. |
+| `no_candidate` | Every candidate is excluded. The closest option (fewest broken requirements) is named with what it misses. |
+| `conflict` | The requirements contradict each other. The answers to reconsider are named; no option is recommended. |
+| `unsupported` | The request is outside the detailed rules (text, images, sound, unlabelled data, data too big for memory, unknown task type, a loop that keeps gaining). A named method is given with a confidence, a reason and an alternative. |
+
+### Assumed answers and follow-ups
+
+To keep sessions short, rare details are not asked. Each such question has an `assume` value in `questions.json`; the rules use it, the result lists it, and an explicit answer always overrides it. Some return as follow-up questions only when relevant (for example memory for very large lists, or table details only for tabular ML data).
 
 ### Question selection policy
 
@@ -81,6 +85,7 @@ Working memory is rebuilt from the submitted answers on every request, so retrac
 | `POST /api/recommendations/evaluate` | `{category, answers, explain_changes?}` → the asked questions (with *why*), the pending ids, ignored answers, and the result once complete |
 | `GET /api/knowledge`, `GET /api/knowledge/{category}` | Rules, algorithms, thresholds, sources |
 | `POST /api/knowledge/{category}/rules`, `DELETE .../rules/{id}`, `PUT .../rules/{id}/enabled` | Add or delete a user rule; switch a built-in rule off or on |
+| `POST /api/recommendations/evaluate` (see above) | Every result candidate carries `complexity_summary`: best/average/worst time and space, or training/prediction cost and space for models |
 | `GET /api/scenarios`, `GET /api/scenarios/{id}` | Fictional example cases (answer sets) used by the tests and the demo guide; not shown in the UI |
 
 Validation errors return HTTP 422 with `[{question, message}]`. Endpoints are synchronous because inference is CPU-bound, so FastAPI runs them in its thread pool. A complete evaluation, including counterfactual re-runs, takes about 0.02 to 0.3 s locally.

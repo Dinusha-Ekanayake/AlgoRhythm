@@ -2,9 +2,9 @@
 
 ## Knowledge
 
-- **No expert review yet.** All 49 provisional rules, every rule weight, the size thresholds and the per-algorithm ratings were written by the developer. The knowledge acquisition templates in `knowledge_acquisition/` are provided **unfilled**.
-- **The local context is presented, not established.** The Sri Lankan example cases are fictional, inspired by local projects. Whether this application meets the assignment's local-application criterion has not been confirmed with the lecturer.
-- **Fixed candidate sets.** Algorithms outside each module are only mentioned in notes or next steps, never ranked. Examples: hash tables, external merge sort, Johnson's algorithm, introsort as its own entry, CategoricalNB, neural networks.
+- **No expert review yet.** All 69 provisional rules, every rule weight, the size thresholds and the per-algorithm ratings were written by the developer. The knowledge acquisition templates in `knowledge_acquisition/` are provided **unfilled**.
+- **Fictional example cases.** The example cases used in the tests and the demo guide are invented, not real projects.
+- **Fixed candidate sets.** Algorithms outside each module are only mentioned in notes or next steps, never ranked. Examples: hash tables, Johnson's algorithm, introsort as its own entry, CategoricalNB, clustering methods (named as advice only).
 - **Variant-specific properties.** Stability, memory and complexity refer to the stated variant (for example quicksort with a random pivot). Other implementations can differ.
 - **Textbook claims** were not re-checked page by page in this build; see the verification log in `knowledge_sources.md`.
 
@@ -16,15 +16,16 @@
 
 - **Certainty factors are heuristic.** They rank eligible candidates and do not measure performance. The independence assumption between clusters is a simplification, and the clustering is deliberately conservative, so some genuinely distinct evidence may be under-counted.
 - **Gates must be declared by hand.** Questions that only establish applicability are declared per rule (`gates=`). A rule author who forgets a gate makes the policy more conservative, never less.
-- **No backward chaining.** The engine is forward chaining with targeted follow-up questions.
+- **No backward chaining.** The engine is forward chaining with targeted follow-up questions; How it works explains the difference.
+- **Response time.** A finished session takes up to about one second, mostly for the "what would change" re-runs (each re-run builds a fresh Experta engine).
 - **"What would change"** probes only single-choice questions involved in conditions, exclusions or conflicts, up to 40 re-runs. It does not search combinations of changes or numeric thresholds.
 - **Performance requirements** such as "finish within 2 seconds" are not accepted as hard constraints, because Big-O bounds cannot guarantee them.
 
 ## Scope
 
-- **Sorting:** in memory only; data that does not fit in RAM is reported as unsupported, with next steps.
+- **Sorting:** in memory only; data that does not fit in memory gets external merge sort as a named method.
 - **Searching:** a shortest-path algorithm does not solve vehicle routing, time windows, multi-vehicle fleet allocation or dynamic traffic, and the app says so.
-- **Machine learning:** tabular supervised learning only. Text, images, audio, mixed modalities and unlabelled data are recognised but unsupported. Partly labelled data is handled by recommending models trained on the labelled rows; semi-supervised methods are only mentioned. The system recommends *candidates to evaluate*, never a best model.
+- **Machine learning:** tabular supervised learning only. Text, images, audio, mixed data and unlabelled data get a named starting method rather than a ranked list. Partly labelled data is handled by recommending models trained on the labelled rows; semi-supervised methods are only mentioned. The system recommends *candidates to evaluate*, never a best model.
 
 ## Engineering
 
