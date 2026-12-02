@@ -1,0 +1,9 @@
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+Lecture_Slides/
+Seniors_Projects/
+**/__pycache__/
+*.lock
+package-lock.json

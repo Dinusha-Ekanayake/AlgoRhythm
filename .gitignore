@@ -1,2 +1,23 @@
+# Course material (not part of the project source)
 Lecture_Slides/
 Seniors_Projects/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / frontend build
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/node_modules/.tmp/
+*.tsbuildinfo
+
+# Local tooling
+graphify-out/
+.env
