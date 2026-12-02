@@ -153,7 +153,7 @@
   },
   {
     "id": "ml_clf_gbt",
-    "name": "Gradient-boosted trees",
+    "name": "Histogram gradient boosting (scikit-learn)",
     "family": "tree ensemble",
     "variant": "scikit-learn HistGradientBoostingClassifier.",
     "summary": "Adds shallow trees one after another, each correcting the previous errors.",
@@ -171,7 +171,7 @@
       "sparse_friendly": false,
       "tabular_ensemble": 1.0,
       "large_data": true,
-      "everyday_default": 0.7
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -559,7 +559,7 @@
   },
   {
     "id": "ml_reg_gbt",
-    "name": "Gradient-boosted trees",
+    "name": "Histogram gradient boosting (scikit-learn)",
     "family": "tree ensemble",
     "variant": "scikit-learn HistGradientBoostingRegressor.",
     "summary": "Adds shallow trees one after another, each correcting the previous errors.",
@@ -577,7 +577,7 @@
       "sparse_friendly": false,
       "tabular_ensemble": 1.0,
       "large_data": true,
-      "everyday_default": 0.7
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -706,6 +706,502 @@
       "prediction": "High",
       "preprocessing": "Scale, encode, impute",
       "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_clf_xgb",
+    "name": "XGBoost",
+    "family": "tree ensemble",
+    "variant": "XGBoost gradient-boosted trees (hist tree method) (classifier).",
+    "summary": "Popular, well-tested gradient boosting library with built-in regularisation.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.65,
+      "boosting_library": "xgb"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Very widely used and documented"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Categorical columns need enable_categorical or encoding",
+      "Separate library: pip install xgboost"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "XGBOOST2016",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_clf_lgbm",
+    "name": "LightGBM",
+    "family": "tree ensemble",
+    "variant": "LightGBM gradient-boosted trees (leaf-wise growth) (classifier).",
+    "summary": "Fast gradient boosting designed for large datasets.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.65,
+      "boosting_library": "lgbm"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Very fast on large datasets"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Can overfit small datasets unless limited (num_leaves, min_data_in_leaf)",
+      "Separate library: pip install lightgbm"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "LIGHTGBM2017",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_clf_cat",
+    "name": "CatBoost",
+    "family": "tree ensemble",
+    "variant": "CatBoost gradient-boosted trees (ordered boosting) (classifier).",
+    "summary": "Gradient boosting that handles category columns directly and works well with default settings.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.6,
+      "boosting_library": "cat"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Handles category columns without manual encoding"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Slower to train than LightGBM on large data",
+      "Separate library: pip install catboost"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "CATBOOST2018",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_reg_xgb",
+    "name": "XGBoost",
+    "family": "tree ensemble",
+    "variant": "XGBoost gradient-boosted trees (hist tree method) (regressor).",
+    "summary": "Popular, well-tested gradient boosting library with built-in regularisation.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.65,
+      "boosting_library": "xgb"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Very widely used and documented"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Categorical columns need enable_categorical or encoding",
+      "Separate library: pip install xgboost"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "XGBOOST2016",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_reg_lgbm",
+    "name": "LightGBM",
+    "family": "tree ensemble",
+    "variant": "LightGBM gradient-boosted trees (leaf-wise growth) (regressor).",
+    "summary": "Fast gradient boosting designed for large datasets.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.65,
+      "boosting_library": "lgbm"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Very fast on large datasets"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Can overfit small datasets unless limited (num_leaves, min_data_in_leaf)",
+      "Separate library: pip install lightgbm"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "LIGHTGBM2017",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_reg_cat",
+    "name": "CatBoost",
+    "family": "tree ensemble",
+    "variant": "CatBoost gradient-boosted trees (ordered boosting) (regressor).",
+    "summary": "Gradient boosting that handles category columns directly and works well with default settings.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "tabular_ensemble": 1.0,
+      "large_data": true,
+      "everyday_default": 0.6,
+      "boosting_library": "cat"
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of trees",
+    "advantages": [
+      "Among the strongest methods on tabular data",
+      "Handles empty cells natively",
+      "Handles category columns without manual encoding"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole",
+      "Slower to train than LightGBM on large data",
+      "Separate library: pip install catboost"
+    ],
+    "tradeoff": "Top accuracy on tables, at the cost of tuning and an extra library.",
+    "sources": [
+      "CATBOOST2018",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ts_ets",
+    "name": "Exponential smoothing (ETS / Holt-Winters)",
+    "family": "forecasting",
+    "variant": "statsmodels ExponentialSmoothing / ETS with trend and seasonal components.",
+    "summary": "Forecasts from a weighted average of past values that gives recent values more weight, with optional trend and seasonality.",
+    "props": {
+      "considered_for": [
+        "forecast"
+      ],
+      "everyday_default": 0.7
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Depends on model order and series length",
+        "assumptions": "No universal bound is claimed."
+      }
+    ],
+    "memory": "Small for one series",
+    "advantages": [
+      "Strong, simple baseline",
+      "Works with short histories",
+      "Handles trend and seasonality"
+    ],
+    "limitations": [
+      "Cannot use outside factors such as promotions",
+      "One model per series"
+    ],
+    "tradeoff": "Reliable and simple, but uses past values only.",
+    "sources": [
+      "HYNDMAN-FPP3"
+    ],
+    "comparison": {
+      "interpretability": "High",
+      "training": "Low",
+      "prediction": "Low",
+      "preprocessing": "Regular time steps",
+      "missing": "Fill gaps first"
+    }
+  },
+  {
+    "id": "ts_arima",
+    "name": "ARIMA / SARIMA",
+    "family": "forecasting",
+    "variant": "statsmodels SARIMAX (seasonal ARIMA, optional outside factors).",
+    "summary": "Models how each value depends on recent values and recent errors; the seasonal version adds yearly or weekly patterns.",
+    "props": {
+      "considered_for": [
+        "forecast"
+      ],
+      "everyday_default": 0.5
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Depends on model order and series length",
+        "assumptions": "No universal bound is claimed."
+      }
+    ],
+    "memory": "Small for one series",
+    "advantages": [
+      "Well-established statistical method",
+      "Can include outside factors (ARIMAX)",
+      "Gives prediction intervals"
+    ],
+    "limitations": [
+      "Needs a reasonably long, regular history",
+      "Choosing the model order takes care (or use auto-ARIMA)"
+    ],
+    "tradeoff": "Flexible and well understood, but needs more history and tuning than smoothing.",
+    "sources": [
+      "HYNDMAN-FPP3"
+    ],
+    "comparison": {
+      "interpretability": "Medium",
+      "training": "Low",
+      "prediction": "Low",
+      "preprocessing": "Regular time steps",
+      "missing": "Fill gaps first"
+    }
+  },
+  {
+    "id": "ts_prophet",
+    "name": "Prophet",
+    "family": "forecasting",
+    "variant": "Meta's Prophet (additive trend, seasonality and holiday effects).",
+    "summary": "Fits a trend plus yearly, weekly and holiday patterns, with optional outside factors.",
+    "props": {
+      "considered_for": [
+        "forecast"
+      ],
+      "everyday_default": 0.5
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Depends on model order and series length",
+        "assumptions": "No universal bound is claimed."
+      }
+    ],
+    "memory": "Small for one series",
+    "advantages": [
+      "Handles several seasonal patterns and holidays",
+      "Robust to gaps and outliers",
+      "Easy to use"
+    ],
+    "limitations": [
+      "Often beaten by simple methods on short or irregular series",
+      "Separate library: pip install prophet"
+    ],
+    "tradeoff": "Convenient for business series with holidays, but not automatically more accurate.",
+    "sources": [
+      "TAYLOR2018",
+      "HYNDMAN-FPP3"
+    ],
+    "comparison": {
+      "interpretability": "High",
+      "training": "Low",
+      "prediction": "Low",
+      "preprocessing": "Date column",
+      "missing": "Tolerated"
+    }
+  },
+  {
+    "id": "ts_lgbm_lags",
+    "name": "LightGBM with lag features",
+    "family": "forecasting",
+    "variant": "One LightGBM model trained on past values (lags), calendar features and outside factors, across all series.",
+    "summary": "Turns forecasting into a table problem: each row holds recent past values and known factors, and one model learns across many series.",
+    "props": {
+      "considered_for": [
+        "forecast"
+      ],
+      "everyday_default": 0.4
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Depends on model order and series length",
+        "assumptions": "No universal bound is claimed."
+      }
+    ],
+    "memory": "Small for one series",
+    "advantages": [
+      "Best results in the M5 competition across thousands of related series",
+      "Uses outside factors naturally",
+      "One model for many series"
+    ],
+    "limitations": [
+      "Needs a lot of history",
+      "Needs careful feature building and time-based validation"
+    ],
+    "tradeoff": "Very strong for many related series with extra factors; overkill for one short series.",
+    "sources": [
+      "M5-2022",
+      "LIGHTGBM2017"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "Lag and calendar features",
+      "missing": "Native"
     }
   }
 ]

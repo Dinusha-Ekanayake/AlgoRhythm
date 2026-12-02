@@ -14,7 +14,12 @@
       {
         "id": "regression",
         "label": "An amount or a number",
-        "description": "For example next week's sales, a house price or a temperature"
+        "description": "For example a house price, a delivery time or a temperature"
+      },
+      {
+        "id": "forecast",
+        "label": "Future values over time",
+        "description": "For example next month's sales from past monthly sales"
       },
       {
         "id": "unsure",
@@ -355,5 +360,82 @@
     ],
     "assume": "flexible",
     "assume_note": "There is no strict requirement on prediction speed."
+  },
+  {
+    "id": "ml_ts_history",
+    "step": "series",
+    "type": "count",
+    "integer": true,
+    "min": 1,
+    "max": 100000000,
+    "prompt": "How many past time points do you have?",
+    "help": "For example 3 years of monthly sales is 36 points; 2 years of daily sales is about 730.",
+    "unit": "time points",
+    "presets": [
+      {
+        "label": "About 36",
+        "value": 36
+      },
+      {
+        "label": "About 365",
+        "value": 365
+      },
+      {
+        "label": "About 2,000",
+        "value": 2000
+      }
+    ]
+  },
+  {
+    "id": "ml_ts_seasonal",
+    "step": "series",
+    "type": "single",
+    "prompt": "Does the series repeat a pattern over the year, month or week?",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes",
+        "description": "For example more sales every December or every weekend"
+      },
+      {
+        "id": "no",
+        "label": "No clear repeating pattern"
+      }
+    ]
+  },
+  {
+    "id": "ml_ts_series",
+    "step": "series",
+    "type": "single",
+    "prompt": "How many series do you need to forecast?",
+    "options": [
+      {
+        "id": "one",
+        "label": "One",
+        "description": "For example total sales"
+      },
+      {
+        "id": "many",
+        "label": "Many related ones",
+        "description": "For example sales for each of 200 shops or products"
+      }
+    ]
+  },
+  {
+    "id": "ml_ts_external",
+    "step": "series",
+    "type": "single",
+    "prompt": "Do other known factors affect the values?",
+    "help": "Factors you know in advance for the forecast period, such as holidays, promotions, prices or weather forecasts.",
+    "options": [
+      {
+        "id": "yes",
+        "label": "Yes, and they are known in advance"
+      },
+      {
+        "id": "no",
+        "label": "No, only past values"
+      }
+    ]
   }
 ]

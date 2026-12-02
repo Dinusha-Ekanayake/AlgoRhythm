@@ -11,7 +11,7 @@ The machine-readable source list is `backend/app/knowledge/common/sources.json`.
 | Provisional practical heuristics (size thresholds, rule weights, simplicity and speed ratings) | `module.json` `heuristics`, suitability rule weights, `algorithms.json` ratings | `provisional` |
 | Expert-reviewed heuristics | none yet | `expert_reviewed` (unused) |
 
-Current totals: **164 rules** (sorting 50, searching 63, machine learning 51), of which **49 are provisional**. No rule is marked expert-reviewed, and a test enforces this until real reviews exist.
+Current totals: **189 rules** (sorting 53, searching 74, machine learning 62), of which **65 are provisional**. No rule is marked expert-reviewed, and a test enforces this until real reviews exist.
 
 ## Sources
 
@@ -36,6 +36,12 @@ Current totals: **164 rules** (sorting 50, searching 63, machine learning 51), o
 | NX-SP | <https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html> |
 | SKL-* | scikit-learn User Guide pages: supervised learning, linear models, SVM, trees, ensembles, Naive Bayes, neighbours, preprocessing, imputation, model selection, metrics, computational performance (URLs in `sources.json`) |
 | EXPERTA-DOCS | <https://experta.readthedocs.io/en/latest/> |
+| XGBOOST2016 | Chen & Guestrin, "XGBoost: A scalable tree boosting system", KDD 2016 |
+| LIGHTGBM2017 | Ke et al., "LightGBM: A highly efficient gradient boosting decision tree", NeurIPS 2017 |
+| CATBOOST2018 | Prokhorenkova et al., "CatBoost: unbiased boosting with categorical features", NeurIPS 2018 |
+| HYNDMAN-FPP3 | Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., 2021, <https://otexts.com/fpp3/> |
+| TAYLOR2018 | Taylor & Letham, "Forecasting at scale" (Prophet), *The American Statistician*, 2018 |
+| M5-2022 | Makridakis, Spiliotis & Assimakopoulos, "M5 accuracy competition", *International Journal of Forecasting*, 2022 |
 | ALGORHYTHM-HEURISTIC | The developer's own provisional heuristic, awaiting review |
 
 ## Verification log (2 December 2026)

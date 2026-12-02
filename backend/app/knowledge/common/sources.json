@@ -1,33 +1,242 @@
 [
-  {"id": "CLRS4", "kind": "textbook", "citation": "Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). Introduction to Algorithms (4th ed.). MIT Press.", "used_for": "Insertion, merge, heap, quick, counting and radix sort; BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall; binary search."},
-  {"id": "KNUTH3", "kind": "textbook", "citation": "Knuth, D. E. (1998). The Art of Computer Programming, Vol. 3: Sorting and Searching (2nd ed.). Addison-Wesley.", "used_for": "Sorting and searching properties."},
-  {"id": "SEDGEWICK4", "kind": "textbook", "citation": "Sedgewick, R., & Wayne, K. (2011). Algorithms (4th ed.). Addison-Wesley.", "used_for": "Practical sorting and graph-search properties, including stability and memory use."},
-  {"id": "MUSSER1997", "kind": "paper", "citation": "Musser, D. R. (1997). Introspective sorting and selection algorithms. Software: Practice and Experience, 27(8), 983-993.", "used_for": "Introsort as the worst-case-safe quicksort variant."},
-  {"id": "PY-SORTING", "kind": "official_docs", "citation": "Python Software Foundation. Sorting Techniques (Python documentation).", "url": "https://docs.python.org/3/howto/sorting.html", "used_for": "Built-in sort stability guarantee."},
-  {"id": "CPY-LISTSORT", "kind": "implementation_notes", "citation": "Peters, T. listsort.txt - design notes for CPython's list sort (Timsort).", "url": "https://github.com/python/cpython/blob/main/Objects/listsort.txt", "used_for": "Run detection, descending-run reversal, merge memory and minrun."},
-  {"id": "JAVA-ARRAYS", "kind": "official_docs", "citation": "Oracle. java.util.Arrays (Java SE 21 API documentation).", "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html", "used_for": "Object-array sort is a stable, adaptive, iterative merge sort derived from Timsort."},
-  {"id": "AUGER2018", "kind": "paper", "citation": "Auger, N., Jugé, V., Nicaud, C., & Pivoteau, C. (2018). On the worst-case complexity of TimSort. ESA 2018, LIPIcs 112.", "used_for": "O(n log n) worst-case bound for Timsort."},
-  {"id": "RN-AIMA4", "kind": "textbook", "citation": "Russell, S., & Norvig, P. (2020). Artificial Intelligence: A Modern Approach (4th ed.). Pearson.", "used_for": "A* optimality conditions (admissible / consistent heuristics); BFS and DFS properties."},
-  {"id": "HART1968", "kind": "paper", "citation": "Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. IEEE Transactions on Systems Science and Cybernetics, 4(2), 100-107.", "used_for": "A* algorithm."},
-  {"id": "DIJKSTRA1959", "kind": "paper", "citation": "Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. Numerische Mathematik, 1, 269-271.", "used_for": "Dijkstra's algorithm."},
-  {"id": "BELLMAN1958", "kind": "paper", "citation": "Bellman, R. (1958). On a routing problem. Quarterly of Applied Mathematics, 16(1), 87-90.", "used_for": "Bellman-Ford algorithm."},
-  {"id": "FLOYD1962", "kind": "paper", "citation": "Floyd, R. W. (1962). Algorithm 97: Shortest path. Communications of the ACM, 5(6), 345.", "used_for": "Floyd-Warshall algorithm."},
-  {"id": "NX-SP", "kind": "official_docs", "citation": "NetworkX developers. Shortest Paths (NetworkX reference).", "url": "https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html", "used_for": "Separation of unweighted, weighted, single-source and all-pairs shortest-path methods."},
-  {"id": "SKL-SUPERVISED", "kind": "official_docs", "citation": "scikit-learn developers. Supervised learning (User Guide).", "url": "https://scikit-learn.org/stable/supervised_learning.html", "used_for": "Candidate model families for classification and regression."},
-  {"id": "SKL-LINEAR", "kind": "official_docs", "citation": "scikit-learn developers. Linear Models (User Guide).", "url": "https://scikit-learn.org/stable/modules/linear_model.html", "used_for": "Linear, ridge and logistic regression."},
-  {"id": "SKL-SVM", "kind": "official_docs", "citation": "scikit-learn developers. Support Vector Machines (User Guide).", "url": "https://scikit-learn.org/stable/modules/svm.html", "used_for": "SVM/SVR fit time at least quadratic in samples; sensitivity to feature scaling."},
-  {"id": "SKL-TREE", "kind": "official_docs", "citation": "scikit-learn developers. Decision Trees (User Guide).", "url": "https://scikit-learn.org/stable/modules/tree.html", "used_for": "Decision-tree interpretability, overfitting and missing-value support."},
-  {"id": "SKL-ENSEMBLE", "kind": "official_docs", "citation": "scikit-learn developers. Ensembles: gradient boosting, random forests, bagging (User Guide).", "url": "https://scikit-learn.org/stable/modules/ensemble.html", "used_for": "Random forests and histogram-based gradient boosting, including native missing-value and categorical support."},
-  {"id": "SKL-NB", "kind": "official_docs", "citation": "scikit-learn developers. Naive Bayes (User Guide).", "url": "https://scikit-learn.org/stable/modules/naive_bayes.html", "used_for": "Gaussian Naive Bayes assumptions."},
-  {"id": "SKL-NEIGHBORS", "kind": "official_docs", "citation": "scikit-learn developers. Nearest Neighbors (User Guide).", "url": "https://scikit-learn.org/stable/modules/neighbors.html", "used_for": "k-NN classification/regression and query cost."},
-  {"id": "SKL-PREPROC", "kind": "official_docs", "citation": "scikit-learn developers. Preprocessing data (User Guide).", "url": "https://scikit-learn.org/stable/modules/preprocessing.html", "used_for": "Scaling and categorical encoding pipelines."},
-  {"id": "SKL-IMPUTE", "kind": "official_docs", "citation": "scikit-learn developers. Imputation of missing values (User Guide).", "url": "https://scikit-learn.org/stable/modules/impute.html", "used_for": "Estimators that need imputation of missing values."},
-  {"id": "SKL-MODELSEL", "kind": "official_docs", "citation": "scikit-learn developers. Model selection and evaluation (User Guide).", "url": "https://scikit-learn.org/stable/model_selection.html", "used_for": "Candidates must be compared by cross-validated evaluation."},
-  {"id": "SKL-METRICS", "kind": "official_docs", "citation": "scikit-learn developers. Metrics and scoring (User Guide).", "url": "https://scikit-learn.org/stable/modules/model_evaluation.html", "used_for": "Metrics suited to imbalanced classification."},
-  {"id": "SKL-PERF", "kind": "official_docs", "citation": "scikit-learn developers. Computational Performance (User Guide).", "url": "https://scikit-learn.org/stable/computing/computational_performance.html", "used_for": "Prediction latency depends on model, representation and hardware."},
-  {"id": "GRINSZTAJN2022", "kind": "paper", "citation": "Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS 2022 Datasets and Benchmarks Track.", "used_for": "Tree ensembles as strong baselines on medium-sized tabular data."},
-  {"id": "ISLR2", "kind": "textbook", "citation": "James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). An Introduction to Statistical Learning (2nd ed.). Springer.", "used_for": "Interpretability/flexibility trade-off; ridge regularisation; k-NN behaviour."},
-  {"id": "MYCIN-CF", "kind": "paper", "citation": "Shortliffe, E. H., & Buchanan, B. G. (1975). A model of inexact reasoning in medicine. Mathematical Biosciences, 23(3-4), 351-379.", "used_for": "Certainty-factor combination formula."},
-  {"id": "EXPERTA-DOCS", "kind": "official_docs", "citation": "Experta documentation.", "url": "https://experta.readthedocs.io/en/latest/", "used_for": "Rule salience, agenda and forward-chaining behaviour."},
-  {"id": "ALGORHYTHM-HEURISTIC", "kind": "provisional_heuristic", "citation": "AlgoRhythm provisional practical heuristic, written by the developer and awaiting review by a local lecturer or developer.", "used_for": "Rule weights and thresholds that are not taken from a cited source."}
+  {
+    "id": "CLRS4",
+    "kind": "textbook",
+    "citation": "Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). Introduction to Algorithms (4th ed.). MIT Press.",
+    "used_for": "Insertion, merge, heap, quick, counting and radix sort; BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall; binary search."
+  },
+  {
+    "id": "KNUTH3",
+    "kind": "textbook",
+    "citation": "Knuth, D. E. (1998). The Art of Computer Programming, Vol. 3: Sorting and Searching (2nd ed.). Addison-Wesley.",
+    "used_for": "Sorting and searching properties."
+  },
+  {
+    "id": "SEDGEWICK4",
+    "kind": "textbook",
+    "citation": "Sedgewick, R., & Wayne, K. (2011). Algorithms (4th ed.). Addison-Wesley.",
+    "used_for": "Practical sorting and graph-search properties, including stability and memory use."
+  },
+  {
+    "id": "MUSSER1997",
+    "kind": "paper",
+    "citation": "Musser, D. R. (1997). Introspective sorting and selection algorithms. Software: Practice and Experience, 27(8), 983-993.",
+    "used_for": "Introsort as the worst-case-safe quicksort variant."
+  },
+  {
+    "id": "PY-SORTING",
+    "kind": "official_docs",
+    "citation": "Python Software Foundation. Sorting Techniques (Python documentation).",
+    "url": "https://docs.python.org/3/howto/sorting.html",
+    "used_for": "Built-in sort stability guarantee."
+  },
+  {
+    "id": "CPY-LISTSORT",
+    "kind": "implementation_notes",
+    "citation": "Peters, T. listsort.txt - design notes for CPython's list sort (Timsort).",
+    "url": "https://github.com/python/cpython/blob/main/Objects/listsort.txt",
+    "used_for": "Run detection, descending-run reversal, merge memory and minrun."
+  },
+  {
+    "id": "JAVA-ARRAYS",
+    "kind": "official_docs",
+    "citation": "Oracle. java.util.Arrays (Java SE 21 API documentation).",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html",
+    "used_for": "Object-array sort is a stable, adaptive, iterative merge sort derived from Timsort."
+  },
+  {
+    "id": "AUGER2018",
+    "kind": "paper",
+    "citation": "Auger, N., Jugé, V., Nicaud, C., & Pivoteau, C. (2018). On the worst-case complexity of TimSort. ESA 2018, LIPIcs 112.",
+    "used_for": "O(n log n) worst-case bound for Timsort."
+  },
+  {
+    "id": "RN-AIMA4",
+    "kind": "textbook",
+    "citation": "Russell, S., & Norvig, P. (2020). Artificial Intelligence: A Modern Approach (4th ed.). Pearson.",
+    "used_for": "A* optimality conditions (admissible / consistent heuristics); BFS and DFS properties."
+  },
+  {
+    "id": "HART1968",
+    "kind": "paper",
+    "citation": "Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. IEEE Transactions on Systems Science and Cybernetics, 4(2), 100-107.",
+    "used_for": "A* algorithm."
+  },
+  {
+    "id": "DIJKSTRA1959",
+    "kind": "paper",
+    "citation": "Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. Numerische Mathematik, 1, 269-271.",
+    "used_for": "Dijkstra's algorithm."
+  },
+  {
+    "id": "BELLMAN1958",
+    "kind": "paper",
+    "citation": "Bellman, R. (1958). On a routing problem. Quarterly of Applied Mathematics, 16(1), 87-90.",
+    "used_for": "Bellman-Ford algorithm."
+  },
+  {
+    "id": "FLOYD1962",
+    "kind": "paper",
+    "citation": "Floyd, R. W. (1962). Algorithm 97: Shortest path. Communications of the ACM, 5(6), 345.",
+    "used_for": "Floyd-Warshall algorithm."
+  },
+  {
+    "id": "NX-SP",
+    "kind": "official_docs",
+    "citation": "NetworkX developers. Shortest Paths (NetworkX reference).",
+    "url": "https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html",
+    "used_for": "Separation of unweighted, weighted, single-source and all-pairs shortest-path methods."
+  },
+  {
+    "id": "SKL-SUPERVISED",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Supervised learning (User Guide).",
+    "url": "https://scikit-learn.org/stable/supervised_learning.html",
+    "used_for": "Candidate model families for classification and regression."
+  },
+  {
+    "id": "SKL-LINEAR",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Linear Models (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+    "used_for": "Linear, ridge and logistic regression."
+  },
+  {
+    "id": "SKL-SVM",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Support Vector Machines (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/svm.html",
+    "used_for": "SVM/SVR fit time at least quadratic in samples; sensitivity to feature scaling."
+  },
+  {
+    "id": "SKL-TREE",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Decision Trees (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/tree.html",
+    "used_for": "Decision-tree interpretability, overfitting and missing-value support."
+  },
+  {
+    "id": "SKL-ENSEMBLE",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Ensembles: gradient boosting, random forests, bagging (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+    "used_for": "Random forests and histogram-based gradient boosting, including native missing-value and categorical support."
+  },
+  {
+    "id": "SKL-NB",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Naive Bayes (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/naive_bayes.html",
+    "used_for": "Gaussian Naive Bayes assumptions."
+  },
+  {
+    "id": "SKL-NEIGHBORS",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Nearest Neighbors (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+    "used_for": "k-NN classification/regression and query cost."
+  },
+  {
+    "id": "SKL-PREPROC",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Preprocessing data (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/preprocessing.html",
+    "used_for": "Scaling and categorical encoding pipelines."
+  },
+  {
+    "id": "SKL-IMPUTE",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Imputation of missing values (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/impute.html",
+    "used_for": "Estimators that need imputation of missing values."
+  },
+  {
+    "id": "SKL-MODELSEL",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Model selection and evaluation (User Guide).",
+    "url": "https://scikit-learn.org/stable/model_selection.html",
+    "used_for": "Candidates must be compared by cross-validated evaluation."
+  },
+  {
+    "id": "SKL-METRICS",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Metrics and scoring (User Guide).",
+    "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "used_for": "Metrics suited to imbalanced classification."
+  },
+  {
+    "id": "SKL-PERF",
+    "kind": "official_docs",
+    "citation": "scikit-learn developers. Computational Performance (User Guide).",
+    "url": "https://scikit-learn.org/stable/computing/computational_performance.html",
+    "used_for": "Prediction latency depends on model, representation and hardware."
+  },
+  {
+    "id": "GRINSZTAJN2022",
+    "kind": "paper",
+    "citation": "Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS 2022 Datasets and Benchmarks Track.",
+    "used_for": "Tree ensembles as strong baselines on medium-sized tabular data."
+  },
+  {
+    "id": "ISLR2",
+    "kind": "textbook",
+    "citation": "James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). An Introduction to Statistical Learning (2nd ed.). Springer.",
+    "used_for": "Interpretability/flexibility trade-off; ridge regularisation; k-NN behaviour."
+  },
+  {
+    "id": "MYCIN-CF",
+    "kind": "paper",
+    "citation": "Shortliffe, E. H., & Buchanan, B. G. (1975). A model of inexact reasoning in medicine. Mathematical Biosciences, 23(3-4), 351-379.",
+    "used_for": "Certainty-factor combination formula."
+  },
+  {
+    "id": "EXPERTA-DOCS",
+    "kind": "official_docs",
+    "citation": "Experta documentation.",
+    "url": "https://experta.readthedocs.io/en/latest/",
+    "used_for": "Rule salience, agenda and forward-chaining behaviour."
+  },
+  {
+    "id": "ALGORHYTHM-HEURISTIC",
+    "kind": "provisional_heuristic",
+    "citation": "AlgoRhythm provisional practical heuristic, written by the developer and awaiting review by a local lecturer or developer.",
+    "used_for": "Rule weights and thresholds that are not taken from a cited source."
+  },
+  {
+    "id": "XGBOOST2016",
+    "kind": "paper",
+    "citation": "Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. KDD 2016.",
+    "used_for": "XGBoost."
+  },
+  {
+    "id": "LIGHTGBM2017",
+    "kind": "paper",
+    "citation": "Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS 2017.",
+    "used_for": "LightGBM (histogram-based, leaf-wise growth, speed on large data)."
+  },
+  {
+    "id": "CATBOOST2018",
+    "kind": "paper",
+    "citation": "Prokhorenkova, L., et al. (2018). CatBoost: unbiased boosting with categorical features. NeurIPS 2018.",
+    "used_for": "CatBoost (ordered target statistics for categorical features)."
+  },
+  {
+    "id": "HYNDMAN-FPP3",
+    "kind": "textbook",
+    "citation": "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (3rd ed.). OTexts.",
+    "url": "https://otexts.com/fpp3/",
+    "used_for": "Exponential smoothing, ARIMA, benchmark forecasts and time-series evaluation."
+  },
+  {
+    "id": "TAYLOR2018",
+    "kind": "paper",
+    "citation": "Taylor, S. J., & Letham, B. (2018). Forecasting at scale. The American Statistician, 72(1), 37-45.",
+    "used_for": "Prophet (seasonality, holidays, extra regressors)."
+  },
+  {
+    "id": "M5-2022",
+    "kind": "paper",
+    "citation": "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting, 38(4).",
+    "used_for": "Global gradient-boosting models (LightGBM) across many related series."
+  }
 ]

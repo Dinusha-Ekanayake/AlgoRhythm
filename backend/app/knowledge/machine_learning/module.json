@@ -1,12 +1,17 @@
 {
   "title": "Machine Learning",
-  "description": "Choose candidate methods for a prediction task.",
-  "scope_note": "Supervised classification and regression on tabular data. The output is a shortlist of candidate pipelines to evaluate with cross-validation, never a promise of accuracy. Text, image, audio and unlabelled tasks are recognised but not supported.",
+  "description": "Choose a method for a prediction or forecasting task.",
+  "scope_note": "Classification, regression and time-series forecasting, mainly on tabular data. Text, images, sound and unlabelled data get a named starting method. Results are methods to try and compare on your own data, never a promise of accuracy.",
   "steps": [
     {
       "id": "task",
       "title": "What to predict",
       "description": "The answer you want the computer to give."
+    },
+    {
+      "id": "series",
+      "title": "Your time series",
+      "description": "How much history you have and what drives it."
     },
     {
       "id": "data",

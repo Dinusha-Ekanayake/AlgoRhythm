@@ -19,6 +19,7 @@ RANGE = P(lambda v: isinstance(v, tuple) and len(v) == 2)
 HEAVY_AUX = P(lambda v: v in ("linear", "range"))
 NON_INTEGER_KEYS = P(lambda v: v in ("decimals", "strings", "records"))
 GENERAL_NLOGN = P(lambda c: c in ("quicksort", "merge_sort", "heapsort", "timsort"))
+QUADRATIC = P(lambda c: c in ("insertion_sort", "selection_sort", "bubble_sort"))
 
 H = ("ALGORHYTHM-HEURISTIC",)
 
@@ -473,6 +474,17 @@ class SortingEngine(ConsultationEngine):
         self.support(c, factor=s)
 
     @rule(
+        "SORT-S19", "suitability",
+        Candidate(id=MATCH.c & P(lambda c: c in ("selection_sort", "bubble_sort"))),
+        conditions="Selection or bubble sort.",
+        conclusion="Weigh against it: insertion sort is the better simple quadratic sort.",
+        explanation="{name} is as simple as insertion sort but slower in practice, so it is mainly useful for teaching.",
+        weight=-0.4, dim="simple_quadratic", sources=("KNUTH3", "SEDGEWICK4") + H,
+    )
+    def s_teaching_sorts(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
         "SORT-S01", "suitability",
         Answer(q="sort_order", v="nearly_sorted"),
         Candidate(id=MATCH.c),
@@ -537,14 +549,14 @@ class SortingEngine(ConsultationEngine):
     @rule(
         "SORT-S06", "suitability",
         Derived(name="size", value="large"),
-        Candidate(id="insertion_sort"),
+        Candidate(id=MATCH.c & QUADRATIC),
         conditions="Large input, for insertion sort.",
         conclusion="Weigh strongly against insertion sort.",
-        explanation="For a large input, insertion sort's O(n^2) growth is likely to dominate.",
+        explanation="For a large input, {name}'s O(n^2) growth is likely to dominate.",
         weight=-0.9, dim="size", sources=("CLRS4",) + H,
     )
-    def s_large_insertion(self) -> None:
-        self.support("insertion_sort")
+    def s_large_insertion(self, c: str) -> None:
+        self.support(c)
 
     @rule(
         "SORT-S07", "suitability",

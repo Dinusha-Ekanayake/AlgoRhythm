@@ -93,7 +93,7 @@ EXPECTED = {
     "search-toll-refunds": ("recommendation", ["bellman_ford"]),
     "search-library-catalogue": ("recommendation", ["binary_search"]),
     "search-course-prerequisites": ("recommendation", ["dfs"]),
-    "ml-telco-churn": ("recommendation", ["ml_clf_gbt"]),
+    "ml-telco-churn": ("recommendation", ["ml_clf_cat"]),
     "ml-vegetable-demand": ("tie", ["ml_reg_linear", "ml_reg_ridge"]),
     "ml-leaf-images": ("unsupported", []),
 }

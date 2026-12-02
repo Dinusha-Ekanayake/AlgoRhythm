@@ -58,7 +58,7 @@ class MachineLearningEngine(ConsultationEngine):
 
     @rule(
         "ML-Q03", "question",
-        Answer(q="ml_task"),
+        Answer(q="ml_task", v=P(lambda v: v != "forecast")),
         conditions="The task question has been answered.",
         conclusion="Ask about data, features, preprocessing and constraints.",
         explanation="Machine-learning requirements",
@@ -85,6 +85,20 @@ class MachineLearningEngine(ConsultationEngine):
         self.ask("ml_interpret", reason="Some models are easy to read and explain; others are 'black boxes'.")
 
     @rule(
+        "ML-Q07", "question",
+        Answer(q="ml_task", v="forecast"),
+        conditions="The user wants to forecast future values.",
+        conclusion="Ask about the time series.",
+        explanation="Time series",
+        status="sourced", sources=("HYNDMAN-FPP3",),
+    )
+    def q_series(self) -> None:
+        self.ask("ml_ts_history", reason="Simple methods work with short histories; learned models need much more.")
+        self.ask("ml_ts_seasonal", reason="Repeating patterns need a method that models seasonality.")
+        self.ask("ml_ts_series", reason="Many related series favour one model learned across all of them.")
+        self.ask("ml_ts_external", reason="Only some methods can use outside factors such as promotions or holidays.")
+
+    @rule(
         "ML-Q04", "question",
         Derived(name="task", value="classification"),
         conditions="The task is classification.",
@@ -109,7 +123,7 @@ class MachineLearningEngine(ConsultationEngine):
     # ---------------------------------------------------------- derivations
     @rule(
         "ML-D01", "derivation",
-        Answer(q="ml_task", v=MATCH.t & P(lambda v: v in ("classification", "regression"))),
+        Answer(q="ml_task", v=MATCH.t & P(lambda v: v in ("classification", "regression", "forecast"))),
         conditions="Task stated directly.",
         conclusion="Derive the task.",
         explanation="Task taken from your answer.",
@@ -491,6 +505,113 @@ class MachineLearningEngine(ConsultationEngine):
     def s_everyday_default(self, c: str, s: float) -> None:
         # Small weight in its own dimension: it only decides when your answers do not.
         self.support(c, factor=s)
+
+    @rule(
+        "ML-S20", "suitability",
+        Answer(q="ml_feature_types", v=HAS_CATEGORICAL),
+        Derived(name="task", value=P(lambda t: t in ("classification", "regression"))),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ml_clf_cat", "ml_reg_cat"))),
+        conditions="Category columns present, for CatBoost.",
+        conclusion="Support CatBoost.",
+        explanation="You have category columns: CatBoost was designed to handle them directly, without manual encoding.",
+        weight=0.4, dim="categorical", sources=("CATBOOST2018",) + H,
+    )
+    def s_catboost_categories(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S21", "suitability",
+        Derived(name="rows", value="large"),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ml_clf_lgbm", "ml_reg_lgbm"))),
+        conditions="Very large dataset, for LightGBM.",
+        conclusion="Support LightGBM.",
+        explanation="Your dataset is very large: LightGBM is built for training speed on large data.",
+        weight=0.55, dim="speed_large", sources=("LIGHTGBM2017",) + H,
+    )
+    def s_lightgbm_large(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S22", "suitability",
+        Derived(name="rows", value="small"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="boosting_library", value=MATCH.lib),
+        conditions="Small dataset, for boosting libraries.",
+        conclusion="Weigh against heavily tuned boosting on small data.",
+        explanation="Your dataset is small: {name} has many settings and can easily overfit it.",
+        weight=-0.3, dim="small_data", sources=("LIGHTGBM2017",) + H,
+    )
+    def s_boosting_small(self, c: str, lib: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S30", "suitability",
+        Answer(q="ml_ts_history", v=MATCH.n & NUM & P(lambda n: n < 50)),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ts_ets", "ts_arima", "ts_lgbm_lags"))),
+        conditions="Short history (under 50 time points).",
+        conclusion="Favour simple methods; weigh against learned models.",
+        explanation="With a short history, {verdict}.",
+        weight=0.6, dim="history", sources=("HYNDMAN-FPP3",) + H,
+    )
+    def s_ts_short(self, c: str, n: float) -> None:
+        verdict = {"ts_ets": (1.0, "exponential smoothing needs the least data"),
+                   "ts_arima": (0.3, "ARIMA can work but has little to estimate from"),
+                   "ts_lgbm_lags": (-1.0, "a learned model with lag features has too little to learn from")}[c]
+        self.support(c, factor=verdict[0], verdict=verdict[1])
+
+    @rule(
+        "ML-S31", "suitability",
+        Answer(q="ml_ts_seasonal", v="yes"),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ts_ets", "ts_arima", "ts_prophet"))),
+        conditions="Seasonal pattern present.",
+        conclusion="Support methods that model seasonality.",
+        explanation="Your series repeats a pattern: {name} models seasonality directly.",
+        weight=0.4, dim="seasonality", sources=("HYNDMAN-FPP3", "TAYLOR2018") + H,
+    )
+    def s_ts_seasonal(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S32", "suitability",
+        Answer(q="ml_ts_series", v="many"),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ts_lgbm_lags", "ts_ets", "ts_arima"))),
+        conditions="Many related series.",
+        conclusion="Favour one global model over one model per series.",
+        explanation="You forecast many related series: {verdict}.",
+        weight=0.7, dim="series", sources=("M5-2022",) + H,
+    )
+    def s_ts_many(self, c: str) -> None:
+        verdict = {"ts_lgbm_lags": (1.0, "one LightGBM model learns across all of them, as in the M5 competition"),
+                   "ts_ets": (-0.3, "exponential smoothing needs a separate model for each series"),
+                   "ts_arima": (-0.3, "ARIMA needs a separate, tuned model for each series")}[c]
+        self.support(c, factor=verdict[0], verdict=verdict[1])
+
+    @rule(
+        "ML-S33", "suitability",
+        Answer(q="ml_ts_external", v="yes"),
+        Candidate(id=MATCH.c & P(lambda c: c.startswith("ts_"))),
+        conditions="Known outside factors.",
+        conclusion="Favour methods that can use outside factors.",
+        explanation="Outside factors are known in advance: {verdict}.",
+        weight=0.5, dim="external", sources=("HYNDMAN-FPP3", "TAYLOR2018", "M5-2022") + H,
+    )
+    def s_ts_external(self, c: str) -> None:
+        verdict = {"ts_lgbm_lags": (1.0, "LightGBM uses them as ordinary input columns"),
+                   "ts_prophet": (0.8, "Prophet adds holidays and extra factors directly"),
+                   "ts_arima": (0.4, "ARIMA can include them (ARIMAX)"),
+                   "ts_ets": (-1.0, "exponential smoothing cannot use them")}[c]
+        self.support(c, factor=verdict[0], verdict=verdict[1])
+
+    @rule(
+        "ML-X20", "explanation",
+        Answer(q="ml_task", v="forecast"),
+        conditions="Forecasting task.",
+        conclusion="Add evaluation advice for forecasts.",
+        explanation="Check any method against a seasonal naive forecast (repeat the last season), and test on the most recent period rather than random rows.",
+        status="sourced", sources=("HYNDMAN-FPP3",),
+    )
+    def x_forecast_eval(self) -> None:
+        self.note()
 
     @rule(
         "ML-S01", "suitability",

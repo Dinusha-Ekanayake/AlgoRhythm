@@ -378,5 +378,109 @@
       "keys": "Any comparable"
     },
     "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "selection_sort",
+    "name": "Selection sort",
+    "family": "comparison",
+    "variant": "Standard in-place selection sort on an array (swap-based, therefore not stable).",
+    "summary": "Repeatedly finds the smallest remaining item and swaps it into place.",
+    "props": {
+      "stable": false,
+      "worst_nlogn": false,
+      "aux": "constant",
+      "needs_random_access": false,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": false,
+      "list_variant": true,
+      "simplicity": 0.7,
+      "typical_speed": -0.5,
+      "everyday_default": 0.0
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(n^2)",
+        "assumptions": "Always n(n-1)/2 comparisons, whatever the input order."
+      }
+    ],
+    "memory": "O(1) auxiliary",
+    "advantages": [
+      "Very simple",
+      "At most n - 1 swaps (few writes)",
+      "No extra memory"
+    ],
+    "limitations": [
+      "Quadratic even on sorted input",
+      "Not stable in the usual swap form"
+    ],
+    "tradeoff": "Fewest swaps of the simple sorts, but always quadratic.",
+    "sources": [
+      "CLRS4",
+      "SEDGEWICK4"
+    ],
+    "comparison": {
+      "time": "O(n^2) / O(n^2) / O(n^2)",
+      "memory": "O(1)",
+      "stable": "No",
+      "adaptive": "No",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "bubble_sort",
+    "name": "Bubble sort",
+    "family": "comparison",
+    "variant": "Bubble sort with early exit when a pass makes no swaps.",
+    "summary": "Repeatedly swaps neighbouring items that are out of order until a pass makes no swaps.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": false,
+      "aux": "constant",
+      "needs_random_access": false,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": true,
+      "list_variant": true,
+      "simplicity": 0.7,
+      "typical_speed": -0.7,
+      "everyday_default": 0.0
+    },
+    "complexity": [
+      {
+        "case": "best",
+        "bound": "O(n)",
+        "assumptions": "Already sorted (one pass, early exit)."
+      },
+      {
+        "case": "worst",
+        "bound": "O(n^2)",
+        "assumptions": "Reverse-sorted input."
+      }
+    ],
+    "memory": "O(1) auxiliary",
+    "advantages": [
+      "Easiest sort to explain",
+      "Stable",
+      "Detects already-sorted input in one pass"
+    ],
+    "limitations": [
+      "Quadratic and slower than insertion sort in practice"
+    ],
+    "tradeoff": "Good for teaching; insertion sort does the same job faster.",
+    "sources": [
+      "KNUTH3",
+      "SEDGEWICK4"
+    ],
+    "comparison": {
+      "time": "O(n) / O(n^2) / O(n^2)",
+      "memory": "O(1)",
+      "stable": "Yes",
+      "adaptive": "Yes",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "Provisional developer ratings in [-1, 1] awaiting expert review."
   }
 ]

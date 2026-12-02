@@ -16,7 +16,7 @@ H = ("ALGORHYTHM-HEURISTIC",)
 GRAPH = P(lambda v: v in ("exploration", "shortest_path"))
 NOT_SORTED = P(lambda v: v in ("unsorted", UNKNOWN))
 WEIGHTED_OR_UNKNOWN = P(lambda v: v in ("weighted", UNKNOWN))
-NON_NEGATIVE_METHODS = P(lambda c: c in ("dijkstra", "astar"))
+NON_NEGATIVE_METHODS = P(lambda c: c in ("dijkstra", "astar", "ucs"))
 SINGLE_SOURCE_METHODS = P(lambda c: c in ("bfs", "dijkstra", "bellman_ford"))
 
 
@@ -379,6 +379,119 @@ class SearchingEngine(ConsultationEngine):
     def s_everyday_default(self, c: str, s: float) -> None:
         # Small weight in its own dimension: it only decides when your answers do not.
         self.support(c, factor=s)
+
+    @rule(
+        "SRCH-E16", "exclusion",
+        Answer(q="graph_pairs", v=P(lambda v: v in ("single_source", "all_pairs"))),
+        Candidate(id="ucs"),
+        conditions="Routes to every destination are needed.",
+        conclusion="Exclude uniform-cost search.",
+        explanation="Uniform-cost search stops at one destination; for routes to every destination, Dijkstra's algorithm is the same method run to completion.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def e_ucs_target(self) -> None:
+        self.exclude("ucs")
+
+    @rule(
+        "SRCH-C16", "condition",
+        Answer(q="graph_pairs", v=UNKNOWN),
+        Candidate(id="ucs"),
+        conditions="Unknown which routes are needed.",
+        conclusion="Uniform-cost search is conditional on a single destination.",
+        explanation="Uniform-cost search applies when you need the route to one destination.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def c_ucs_target(self) -> None:
+        self.condition("ucs", "graph_pairs")
+
+    @rule(
+        "SRCH-E17", "exclusion",
+        Answer(q="search_objective", v="shortest_path"),
+        Answer(q="graph_weighted", v="weighted"),
+        Candidate(id="iddfs"),
+        conditions="Shortest paths with differing costs.",
+        conclusion="Exclude iterative deepening.",
+        explanation="Iterative deepening finds the fewest steps, not the lowest total cost, so it gives wrong answers when costs differ.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def e_iddfs_weighted(self) -> None:
+        self.exclude("iddfs")
+
+    @rule(
+        "SRCH-C17", "condition",
+        Answer(q="search_objective", v="shortest_path"),
+        Answer(q="graph_weighted", v=UNKNOWN),
+        Candidate(id="iddfs"),
+        conditions="Unknown whether costs differ.",
+        conclusion="Iterative deepening is conditional on equal costs.",
+        explanation="Iterative deepening gives shortest routes only if every step costs the same.",
+        status="sourced", sources=("RN-AIMA4",),
+    )
+    def c_iddfs_weighted(self) -> None:
+        self.condition("iddfs", "graph_weighted")
+
+    @rule(
+        "SRCH-S32", "suitability",
+        Answer(q="graph_weighted", v="weighted"),
+        Answer(q="graph_negative", v="none"),
+        Answer(q="graph_pairs", v="single_pair"),
+        Candidate(id="ucs"),
+        conditions="One destination, non-negative costs.",
+        conclusion="Support uniform-cost search.",
+        explanation="You need the cheapest route to one destination: uniform-cost search stops as soon as it gets there.",
+        weight=0.5, dim="target", sources=("RN-AIMA4",) + H, gates=("graph_pairs",),
+    )
+    def s_ucs_single(self) -> None:
+        self.support("ucs")
+
+    @rule(
+        "SRCH-S33", "suitability",
+        Answer(q="search_objective", v="shortest_path"),
+        Answer(q="graph_weighted", v="unweighted"),
+        Candidate(id=MATCH.c & P(lambda c: c in ("iddfs", "ucs"))),
+        conditions="Every step costs the same.",
+        conclusion="BFS does this job more directly.",
+        explanation="Every step costs the same, so breadth-first search finds the same route with less work than {name}.",
+        weight=-0.3, dim="weights", sources=("RN-AIMA4",) + H, gates=("search_objective",),
+    )
+    def s_unweighted_heavier(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "SRCH-S34", "suitability",
+        Derived(name="graph_size", value="large"),
+        Candidate(id="iddfs"),
+        conditions="Large graph.",
+        conclusion="Support iterative deepening for its small memory use.",
+        explanation="Your graph is large: iterative deepening needs memory only for the current path, unlike BFS's whole frontier.",
+        weight=0.4, dim="memory", sources=("RN-AIMA4",) + H,
+    )
+    def s_iddfs_large(self) -> None:
+        self.support("iddfs")
+
+    @rule(
+        "SRCH-S35", "suitability",
+        Answer(q="graph_memory", v="limited"),
+        Candidate(id="iddfs"),
+        conditions="Memory is tight.",
+        conclusion="Support iterative deepening.",
+        explanation="Memory is tight: iterative deepening keeps only the current path in memory.",
+        weight=0.6, dim="memory", sources=("RN-AIMA4",) + H,
+    )
+    def s_iddfs_memory(self) -> None:
+        self.support("iddfs")
+
+    @rule(
+        "SRCH-S36", "suitability",
+        Answer(q="explore_need", v="structure"),
+        Candidate(id="iddfs"),
+        conditions="Structural analysis needed.",
+        conclusion="Weigh against iterative deepening.",
+        explanation="Loops, dependency order and groups come from a single depth-first search; repeating it with depth limits adds nothing.",
+        weight=-0.5, dim="exploration", sources=("CLRS4",) + H,
+    )
+    def s_iddfs_structure(self) -> None:
+        self.support("iddfs")
 
     @rule(
         "SRCH-S01", "suitability",

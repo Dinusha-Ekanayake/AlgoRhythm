@@ -8,11 +8,11 @@ It was built for the CM3610 Expert Systems assignment: investigate expert-system
 
 | Module | Candidates |
 |---|---|
-| **Sorting** (in memory) | Insertion, merge, quick, heap, counting, radix (LSD) sort, Timsort |
-| **Searching & Pathfinding** | Linear and binary search; BFS, DFS, Dijkstra, A*, Bellman-Ford, Floyd-Warshall |
-| **Machine Learning** (tabular, supervised) | Classification and regression variants of linear/logistic/ridge models, decision tree, random forest, gradient-boosted trees, SVM/SVR, k-NN, and Gaussian Naive Bayes (classification only) |
+| **Sorting** (in memory) | Bubble, selection, insertion, merge, quick, heap, counting, radix (LSD) sort, Timsort |
+| **Searching & Pathfinding** | Linear and binary search; BFS, DFS, iterative deepening, uniform-cost search, Dijkstra, A*, Bellman-Ford, Floyd-Warshall |
+| **Machine Learning** | Classification and regression: logistic/linear/ridge regression, decision tree, random forest, gradient boosting (scikit-learn, XGBoost, LightGBM, CatBoost), SVM/SVR, k-NN, Gaussian Naive Bayes. Time-series forecasting: exponential smoothing (ETS), ARIMA/SARIMA, Prophet, LightGBM with lag features |
 
-The recommendations come from **Experta** forward-chaining rules (164 rules in total) and from documented knowledge files. There is no hard-coded decision tree in the frontend.
+The recommendations come from **Experta** forward-chaining rules (189 rules in total) and from documented knowledge files. There is no hard-coded decision tree in the frontend.
 
 ## Quick start
 

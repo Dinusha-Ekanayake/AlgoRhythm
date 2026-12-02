@@ -342,5 +342,90 @@
       "weights": "Negative allowed",
       "precondition": "No negative cycle (detected)"
     }
+  },
+  {
+    "id": "ucs",
+    "name": "Uniform-cost search",
+    "family": "shortest path",
+    "variant": "Priority-queue search from the start that stops as soon as the destination is removed from the queue (Dijkstra's algorithm with an early stop).",
+    "summary": "Always expands the cheapest route found so far, until it reaches the destination.",
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.5
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O((V + E) log V)",
+        "assumptions": "Binary heap; often much less because it stops at the destination."
+      }
+    ],
+    "memory": "O(V) for the queue and visited set",
+    "advantages": [
+      "Cheapest route to one destination",
+      "Stops early instead of solving every destination",
+      "No distance estimate needed"
+    ],
+    "limitations": [
+      "Costs must not be negative",
+      "Explores in all directions (A* is faster when you can estimate the remaining distance)"
+    ],
+    "tradeoff": "Dijkstra's guarantee for one destination, without needing a distance estimate.",
+    "sources": [
+      "RN-AIMA4",
+      "DIJKSTRA1959"
+    ],
+    "comparison": {
+      "solves": "Cheapest route to one destination",
+      "time": "O((V + E) log V)",
+      "memory": "O(V)",
+      "weights": "Non-negative",
+      "precondition": "No negative costs"
+    }
+  },
+  {
+    "id": "iddfs",
+    "name": "Iterative deepening search (IDDFS)",
+    "family": "graph traversal",
+    "variant": "Depth-first search repeated with depth limits 0, 1, 2, ... until the goal is found or nothing new is reachable.",
+    "summary": "Runs depth-limited DFS with a growing limit, so it finds the fewest-steps route while using very little memory.",
+    "props": {
+      "considered_for": [
+        "exploration",
+        "shortest_path"
+      ],
+      "everyday_default": 0.2
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O(b^d)",
+        "assumptions": "Branching factor b, goal depth d; re-visits shallow levels, which costs only a constant factor on trees."
+      }
+    ],
+    "memory": "O(d), proportional to the depth only",
+    "advantages": [
+      "Fewest-steps route like BFS",
+      "Memory grows only with depth",
+      "Works on huge or implicit graphs (puzzles, game trees)"
+    ],
+    "limitations": [
+      "Repeats work at shallow levels",
+      "Ignores step costs",
+      "Needs care with cycles on general graphs"
+    ],
+    "tradeoff": "BFS's answer with DFS's memory use, at the price of repeated work.",
+    "sources": [
+      "RN-AIMA4"
+    ],
+    "comparison": {
+      "solves": "Traversal; fewest-steps paths",
+      "time": "O(b^d)",
+      "memory": "O(depth)",
+      "weights": "Unweighted only (for paths)",
+      "precondition": "Equal step costs for shortest paths"
+    }
   }
 ]
