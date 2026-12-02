@@ -1,0 +1,30 @@
+# Known limitations
+
+## Knowledge
+
+- **No expert review yet.** All 49 provisional rules, every rule weight, the size thresholds and the per-algorithm ratings were written by the developer. The knowledge acquisition templates in `knowledge_acquisition/` are provided **unfilled**.
+- **The local context is presented, not established.** The Sri Lankan scenarios are fictional presets inspired by local projects. Whether this application meets the assignment's local-application criterion has not been confirmed with the lecturer.
+- **Fixed candidate sets.** Algorithms outside each module are only mentioned in notes or next steps, never ranked. Examples: hash tables, external merge sort, Johnson's algorithm, introsort as its own entry, CategoricalNB, neural networks.
+- **Variant-specific properties.** Stability, memory and complexity refer to the stated variant (for example quicksort with a random pivot). Other implementations can differ.
+- **Textbook claims** were not re-checked page by page in this build; see the verification log in `knowledge_sources.md`.
+
+## Reasoning
+
+- **Certainty factors are heuristic.** They rank eligible candidates and do not measure performance. The independence assumption between clusters is a simplification, and the clustering is deliberately conservative, so some genuinely distinct evidence may be under-counted.
+- **Gates must be declared by hand.** Questions that only establish applicability are declared per rule (`gates=`). A rule author who forgets a gate makes the policy more conservative, never less.
+- **No backward chaining.** The engine is forward chaining with targeted follow-up questions.
+- **"What would change"** probes only single-choice questions involved in conditions, exclusions or conflicts, up to 40 re-runs. It does not search combinations of changes or numeric thresholds.
+- **Performance requirements** such as "finish within 2 seconds" are not accepted as hard constraints, because Big-O bounds cannot guarantee them.
+
+## Scope
+
+- **Sorting:** in memory only; data that does not fit in RAM is reported as unsupported, with next steps.
+- **Searching:** a shortest-path algorithm does not solve vehicle routing, time windows, multi-vehicle fleet allocation or dynamic traffic, and the app says so.
+- **Machine learning:** tabular supervised learning only. Text, images, audio, mixed modalities, partial labels and unlabelled data are recognised but unsupported. The system recommends *candidates to evaluate*, never a best model.
+
+## Engineering
+
+- **Experta is unmaintained** (last release 2019) and runs on Python 3.10+ only through the documented `collections` alias shim (`app/engine/compat.py`).
+- **No authentication, persistence or multi-user features.** Unfinished consultations persist only in the browser's session storage.
+- **Vitest on Windows** must be run from an upper-case drive path (`E:\...`), because of a module-duplication issue with mixed drive-letter casing.
+- The FastAPI test client prints a deprecation warning recommending `httpx2`. It is filtered in `pyproject.toml` and does not affect the tests.

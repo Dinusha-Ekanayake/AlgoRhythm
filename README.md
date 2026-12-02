@@ -1,0 +1,104 @@
+# AlgoRhythm: Algorithm Selection Expert System
+
+*Find the algorithm that fits.*
+
+AlgoRhythm is a rule-based expert system that recommends algorithms from requirements the user selects. It works like a consultation with an experienced developer. The system asks the questions that matter and rules out algorithms that cannot work. It then recommends one or more candidates with reasons, alternatives, a certainty level, and a list of what it is still unsure about.
+
+It was built for the CM3610 Expert Systems assignment: investigate expert-system shells, choose one, build an expert system with a local application context, and demonstrate the essential characteristics of an expert system.
+
+| Module | Candidates |
+|---|---|
+| **Sorting** (in memory) | Insertion, merge, quick, heap, counting, radix (LSD) sort, Timsort |
+| **Searching & Pathfinding** | Linear and binary search; BFS, DFS, Dijkstra, A*, Bellman-Ford, Floyd-Warshall |
+| **Machine Learning** (tabular, supervised) | Classification and regression variants of linear/logistic/ridge models, decision tree, random forest, gradient-boosted trees, SVM/SVR, k-NN, and Gaussian Naive Bayes (classification only) |
+
+The recommendations come from **Experta** forward-chaining rules (164 rules in total) and from documented knowledge files. There is no hard-coded decision tree in the frontend.
+
+## Quick start
+
+Prerequisites: Python 3.10 or newer (tested on 3.12.2) and Node.js 20 or newer (tested on 26.14).
+
+```bash
+# 1. Backend (from the repository root)
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.lock   # Windows
+# .venv/bin/python -m pip install -r requirements.lock     # macOS / Linux
+
+# 2. Frontend
+cd ../frontend
+npm ci
+npm run build          # produces frontend/dist, which the backend serves
+
+# 3. Run everything from one process
+cd ../backend
+.venv/Scripts/python -m uvicorn app.main:app --port 8765
+# open http://127.0.0.1:8765
+```
+
+On Windows, `./start.ps1` runs steps 1 to 3 in one go (it only installs or builds what is missing).
+
+### Development mode (hot reload)
+
+```bash
+cd backend  && .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
+cd frontend && npm run dev        # http://localhost:5173, proxies /api to port 8000
+```
+
+`ALGORHYTHM_CORS_ORIGINS` (comma-separated) overrides the allowed development origins. No other configuration and no secrets are needed.
+
+## Checks
+
+```bash
+cd backend  && .venv/Scripts/python -m pytest -q             # 156 tests: engine, modules, API, knowledge integrity (96% line coverage)
+cd frontend && npm run typecheck && npm run lint && npm test  # 14 component and flow tests
+cd frontend && npx playwright test                            # 12 browser smoke tests (needs the server on :8765)
+```
+
+> **Windows note:** run `npm test` from a path whose drive letter is upper case (`E:\...`). Vitest 5 loads modules twice when the drive letter's case differs (`e:` vs `E:`) and then reports "failed to find the current suite".
+
+## Using it
+
+1. Choose **Sorting**, **Searching & Pathfinding** or **Machine Learning**, or load one of the fictional **demonstration scenarios**.
+2. Answer each short step. "Not sure" is always available where it makes sense, and **Why are you asking?** shows which rule asked the question.
+3. Read the result:
+   - the recommended algorithm, or several when they are equally plausible;
+   - valid alternatives and conditional candidates;
+   - a comparison table and **Why not the others?**;
+   - **What would change the recommendation?**, worked out by actually re-running the engine with one answer changed;
+   - an expandable reasoning trace showing derived facts, agenda snapshots, certainty-factor clusters and the fired rules.
+4. Edit any answer from the results page. The engine re-runs from scratch, so no conclusion survives from an earlier answer.
+
+The **Knowledge base** page lists every rule with its salience, sources and review status. The **How it works** page maps each lecture characteristic to where it can be seen in the application.
+
+## Repository layout
+
+```
+backend/
+  app/engine/          shared inference: Experta adapter, facts, rule registry, instrumented run loop, certainty factors
+  app/knowledge/       one folder per module: module.json, questions.json, algorithms.json, rules.py; common/ holds sources and scenarios
+  app/services/        consultation (question settling, counterfactuals), results assembly, validation, knowledge views
+  app/api, app/schemas FastAPI routes and Pydantic contracts
+  tests/               pytest suite
+frontend/
+  src/features/        consultation, results, knowledge explorer
+  e2e/                 Playwright smoke tests
+docs/                  architecture, shell comparison, sources, CF method, demo guide, limitations, knowledge acquisition
+```
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md): layers, reasoning pipeline, API
+- [docs/shell_comparison.md](docs/shell_comparison.md): CLIPS, Experta, Pyke and Jess, and why Experta was chosen
+- [docs/knowledge_sources.md](docs/knowledge_sources.md): sources, verification status, provisional knowledge
+- [docs/uncertainty_method.md](docs/uncertainty_method.md): the certainty-factor method
+- [docs/demo_guide.md](docs/demo_guide.md): demonstration script mapped to the lecture's ES features
+- [docs/limitations.md](docs/limitations.md): known limitations
+- [docs/knowledge_acquisition/](docs/knowledge_acquisition/): questionnaire, rule review sheet and local-case template (all **unfilled**)
+
+## Status and honesty notes
+
+- All practical heuristics and numeric weights are **provisional**: the developer wrote them, and no lecturer or developer has reviewed them yet. The knowledge acquisition templates are provided but have not been completed.
+- The demonstration scenarios are **fictional** presets inspired by local projects, not verified cases.
+- Whether this application satisfies the assignment's local-context criterion has **not** been confirmed with the lecturer.
+- Certainty factors express heuristic support. They are not probabilities of correctness, runtime predictions or model accuracy.
