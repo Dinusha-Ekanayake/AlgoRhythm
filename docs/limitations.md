@@ -20,7 +20,7 @@
 
 - **Sorting:** in memory only; data that does not fit in RAM is reported as unsupported, with next steps.
 - **Searching:** a shortest-path algorithm does not solve vehicle routing, time windows, multi-vehicle fleet allocation or dynamic traffic, and the app says so.
-- **Machine learning:** tabular supervised learning only. Text, images, audio, mixed modalities, partial labels and unlabelled data are recognised but unsupported. The system recommends *candidates to evaluate*, never a best model.
+- **Machine learning:** tabular supervised learning only. Text, images, audio, mixed modalities and unlabelled data are recognised but unsupported. Partly labelled data is handled by recommending models trained on the labelled rows; semi-supervised methods are only mentioned. The system recommends *candidates to evaluate*, never a best model.
 
 ## Engineering
 

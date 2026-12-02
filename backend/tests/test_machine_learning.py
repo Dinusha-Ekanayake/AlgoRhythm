@@ -21,10 +21,15 @@ def test_missing_labels_are_unsupported(ml_run) -> None:
     assert result["primary"] == []
 
 
-def test_partial_labels_are_unsupported_with_next_steps(ml_run) -> None:
+def test_partial_labels_still_recommend_models_trained_on_labelled_rows(ml_run) -> None:
+    full = ml_run()
     result = ml_run(ml_labels="partial")
-    assert result["status"] == "unsupported"
-    assert len(result["unsupported"][0]["next_steps"]) >= 2
+    assert result["status"] not in ("unsupported", "no_candidate")
+    assert result["primary"], "partly labelled data should still get recommendations"
+    assert result["primary"] == full["primary"], "partial labels only add advice; they do not change the ranking"
+    assert any("labelled rows" in n for n in result["general_notes"])
+    leader = next(c for c in result["compatible"] if c["id"] == result["primary"][0])
+    assert any("labelled rows" in p["step"] for p in leader["pipeline"])
 
 
 def test_unsupported_modality_is_routed_to_a_limitation() -> None:

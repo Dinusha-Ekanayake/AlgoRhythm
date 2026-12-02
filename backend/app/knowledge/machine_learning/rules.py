@@ -228,21 +228,21 @@ class MachineLearningEngine(ConsultationEngine):
         )
 
     @rule(
-        "ML-V04", "validation",
+        "ML-X13", "explanation",
         Answer(q="ml_labels", v="partial"),
+        Candidate(id=MATCH.c),
         conditions="Labels for only some rows.",
-        conclusion="Report partial labelling as outside the supported scope.",
-        explanation="Only some rows are labelled. This module covers fully supervised learning only.",
+        conclusion="Train and evaluate on the labelled rows; mention semi-supervised options for the rest.",
+        explanation=(
+            "Only some rows are labelled, so every recommendation assumes you train and cross-validate on the labelled rows "
+            "(the row count you entered). Semi-supervised methods such as self-training can also use the unlabelled rows, but "
+            "they are outside this module, and labelling more rows is often the most reliable improvement."
+        ),
         status="sourced", sources=("SKL-SUPERVISED",),
     )
-    def v_partial_labels(self) -> None:
-        self.unsupported(
-            steps=(
-                "You can restart the consultation using only the labelled rows as your dataset (enter that row count).",
-                "Semi-supervised methods (for example self-training) can use unlabelled rows too, but are outside this module.",
-                "Labelling more rows is often the most reliable improvement.",
-            )
-        )
+    def x_partial_labels(self, c: str) -> None:
+        self.pipeline(c, 0, "Keep only the labelled rows for training and cross-validation.")
+        self.note()
 
     @rule(
         "ML-C01", "condition",
