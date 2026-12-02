@@ -28,8 +28,14 @@ function Find-AppBrowser {
 }
 $appBrowser = Find-AppBrowser
 
+# The app window gets its own small browser profile, so it runs as a separate process whose
+# options apply: in particular the browser must not force-darken the page (AlgoRhythm is light only).
+$profileDir = Join-Path $env:LOCALAPPDATA 'AlgoRhythm\app-window'
+$appArgs = "--app=$url --window-size=1280,860 --user-data-dir=`"$profileDir`" --no-first-run --no-default-browser-check " +
+    '--disable-features=WebContentsForceDark --blink-settings=forceDarkModeEnabled=false,preferredColorScheme=1'
+
 function Open-AlgoRhythm([string]$Target, [string]$Browser) {
-    if ($Browser) { Start-Process $Browser -ArgumentList "--app=$Target", '--window-size=1280,860' }
+    if ($Browser) { Start-Process $Browser -ArgumentList $appArgs }
     else { Start-Process $Target }
 }
 
@@ -57,26 +63,22 @@ if (-not (Test-Path (Join-Path $frontend 'dist\index.html'))) {
     Pop-Location
 }
 
-# Open the browser once the server answers (polls in the background for up to 30 s).
-if (-not $NoBrowser) {
-    Start-Job -ArgumentList $url, $appBrowser -ScriptBlock {
-        param($u, $b)
-        for ($i = 0; $i -lt 60; $i++) {
-            try {
-                $r = Invoke-WebRequest -Uri "$u/api/health" -UseBasicParsing -TimeoutSec 1
-                if ($r.StatusCode -eq 200) {
-                    if ($b) { Start-Process $b -ArgumentList "--app=$u", '--window-size=1280,860' }
-                    else { Start-Process $u }
-                    return
-                }
-            } catch { Start-Sleep -Milliseconds 500 }
-        }
-    } | Out-Null
+# Start the server in this console, wait until it answers, then open the app window.
+$server = Start-Process $python -ArgumentList '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', $Port `
+    -WorkingDirectory $backend -NoNewWindow -PassThru
+$ready = $false
+for ($i = 0; $i -lt 60 -and -not $server.HasExited; $i++) {
+    if (Test-AlgoRhythm $url) { $ready = $true; break }
+    Start-Sleep -Milliseconds 500
 }
+if (-not $ready) {
+    Write-Host 'The AlgoRhythm server did not start. See the messages above.'
+    exit 1
+}
+if (-not $NoBrowser) { Open-AlgoRhythm $url $appBrowser }
 
 Write-Host ''
 Write-Host "  AlgoRhythm is running at $url"
-Write-Host '  Keep this window open while you use the app. Close it (or press Ctrl+C) to stop.'
+Write-Host '  Keep this window open while you use the app. Close it to stop.'
 Write-Host ''
-Push-Location $backend
-try { & $python -m uvicorn app.main:app --host 127.0.0.1 --port $Port } finally { Pop-Location }
+Wait-Process -Id $server.Id
