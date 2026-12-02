@@ -87,7 +87,7 @@ EXPECTED = {
     "sort-retail-pos": ("recommendation", ["insertion_sort"]),
     "sort-marks-counting": ("recommendation", ["counting_sort"]),
     "sort-conflict": ("conflict", []),
-    "sort-unknowns": ("tie", ["merge_sort", "timsort"]),
+    "sort-unknowns": ("recommendation", ["timsort"]),
     "search-delivery-route": ("recommendation", ["astar"]),
     "search-branch-table": ("recommendation", ["floyd_warshall"]),
     "search-toll-refunds": ("recommendation", ["bellman_ford"]),

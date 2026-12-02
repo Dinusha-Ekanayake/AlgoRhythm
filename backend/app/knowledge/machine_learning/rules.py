@@ -68,15 +68,21 @@ class MachineLearningEngine(ConsultationEngine):
         self.ask("ml_modality", reason="This module covers tables only; text, images and sound need different methods.")
         self.ask("ml_labels", reason="The models here learn from past examples where the right answer is known.")
         self.ask("ml_rows", reason="Some models become very slow with many rows, and small datasets need simpler models.")
+
+    @rule(
+        "ML-Q06", "question",
+        Answer(q="ml_task"),
+        Answer(q="ml_modality", v=P(lambda v: v in ("tabular", UNKNOWN))),
+        conditions="The data is a table (or the user is not sure).",
+        conclusion="Ask about the table's columns and explanation needs.",
+        explanation="Table details",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def q_table(self) -> None:
         self.ask("ml_features", reason="With many columns and few rows, some models just memorise the data instead of learning.")
         self.ask("ml_feature_types", reason="Most models only accept numbers, so categories must be converted first.")
         self.ask("ml_missing", reason="Several models cannot handle empty cells unless they are filled in first.")
-        self.ask("ml_sparse", reason="Tables that are mostly zeros suit simpler, linear models.")
-        self.ask("ml_preprocessing", reason="Preparing the data can make more models usable.")
         self.ask("ml_interpret", reason="Some models are easy to read and explain; others are 'black boxes'.")
-        self.ask("ml_budget", reason="Some models train in seconds, others take hours.")
-        self.ask("ml_compute", reason="Having a powerful computer is not, by itself, a reason to pick a complex model.")
-        self.ask("ml_latency", reason="Some models (such as k-nearest neighbours) are slow to give each answer.")
 
     @rule(
         "ML-Q04", "question",
@@ -209,7 +215,29 @@ class MachineLearningEngine(ConsultationEngine):
                 "Otherwise multi-modal modelling is needed, which is outside this module.",
             ),
         }[m]
-        self.unsupported(steps=steps, m=m)
+        advice = {
+            "text": (
+                "TF-IDF + Logistic Regression",
+                "Turns each text into word scores, then a simple linear model learns from them. Fast, reliable and easy to explain for most text tasks (use Ridge regression instead if you predict a number).",
+                "For very large datasets or harder language tasks, fine-tune a pre-trained transformer such as DistilBERT.",
+            ),
+            "images": (
+                "Transfer learning with a pre-trained CNN (for example ResNet or EfficientNet)",
+                "Start from a network already trained on millions of photos and fine-tune it on your images. It works well even with a few hundred labelled images.",
+                "With very little data, use the pre-trained network as a fixed feature extractor and train a logistic regression on top.",
+            ),
+            "audio": (
+                "Spectrograms + a pre-trained audio network (for example YAMNet or PANNs)",
+                "Turn each recording into a spectrogram (a picture of its sound) and fine-tune a network already trained on audio.",
+                "For simple tasks, summary features such as MFCCs with a random forest can be enough.",
+            ),
+            "mixed": (
+                "Convert everything to table columns, then Random Forest",
+                "Reduce each input to numbers and categories (for example word counts for text) so one table describes each example, then use a robust table model.",
+                "If that loses too much information, multi-modal deep learning is needed, which is outside this module.",
+            ),
+        }[m]
+        self.unsupported(steps=steps, advice=advice, m=m)
 
     @rule(
         "ML-V03", "validation",
@@ -221,6 +249,11 @@ class MachineLearningEngine(ConsultationEngine):
     )
     def v_no_labels(self) -> None:
         self.unsupported(
+            advice=(
+                "K-Means clustering",
+                "Without recorded answers the computer cannot learn to predict, but it can group similar rows together. K-Means is simple, fast and a good first step.",
+                "If the groups have unusual shapes or there are many outliers, try DBSCAN; to label data for prediction later, label a sample of rows.",
+            ),
             steps=(
                 "Label a representative sample of rows, then return to this consultation.",
                 "If you want to discover structure rather than predict a target, unsupervised methods such as clustering apply; they are outside this module.",
@@ -445,6 +478,19 @@ class MachineLearningEngine(ConsultationEngine):
     )
     def x_scale(self, c: str) -> None:
         self.pipeline(c, 3, "Standardise numerical features (StandardScaler).")
+
+    @rule(
+        "ML-S13", "suitability",
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="everyday_default", value=MATCH.s),
+        conditions="Always; candidate has an everyday-default rating.",
+        conclusion="Give dependable general-purpose choices a small head start.",
+        explanation="{name} is a dependable everyday choice.",
+        weight=0.35, dim="everyday", sources=H,
+    )
+    def s_everyday_default(self, c: str, s: float) -> None:
+        # Small weight in its own dimension: it only decides when your answers do not.
+        self.support(c, factor=s)
 
     @rule(
         "ML-S01", "suitability",

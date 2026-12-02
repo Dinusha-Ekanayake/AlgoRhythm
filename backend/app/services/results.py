@@ -118,6 +118,32 @@ def _rank_key(order: dict[str, int]) -> Any:
     return lambda c: (-(c["cf"] or 0.0), order[c["id"]])
 
 
+def _best(
+    status: str,
+    primary: list[str],
+    compatible: list[dict[str, Any]],
+    conditional: list[dict[str, Any]],
+    excluded: list[dict[str, Any]],
+) -> str | None:
+    """The one option the result leads with, so every consultation ends in a clear answer.
+
+    Ties and weak evidence still name the top-ranked option; 'it depends' names the best
+    conditional option; 'nothing fits' names the option that breaks the fewest requirements.
+    The status keeps saying how firm that answer is.
+    """
+    if status in ("unsupported", "conflict"):
+        return None
+    if primary:
+        return primary[0]
+    if compatible:
+        return compatible[0]["id"]
+    if conditional:
+        return conditional[0]["id"]
+    if excluded:
+        return min(excluded, key=lambda c: (len(c["exclusions"]), -(c["cf"] or 0.0)))["id"]
+    return None
+
+
 def assemble(engine: ConsultationEngine, module: KnowledgeModule) -> dict[str, Any]:
     order = {c.id: i for i, c in enumerate(module.candidates)}
     all_candidates = [_candidate_result(engine, c) for c in module.candidates]
@@ -131,7 +157,12 @@ def assemble(engine: ConsultationEngine, module: KnowledgeModule) -> dict[str, A
         for f in sorted(facts_of(engine, Conflict), key=lambda f: f["rule"])
     ]
     unsupported = [
-        {"rule": f["rule"], "reason": f["reason"], "next_steps": list(f["steps"])}
+        {
+            "rule": f["rule"],
+            "reason": f["reason"],
+            "next_steps": list(f["steps"]),
+            "advice": dict(zip(("name", "why", "also"), f["advice"])) if f["advice"][0] else None,
+        }
         for f in sorted(facts_of(engine, Unsupported), key=lambda f: f["rule"])
     ]
 
@@ -163,6 +194,7 @@ def assemble(engine: ConsultationEngine, module: KnowledgeModule) -> dict[str, A
     return {
         "status": status,
         "primary": primary,
+        "best": _best(status, primary, compatible, conditional, excluded),
         "sole_compatible": len(compatible) == 1,
         "compatible": compatible,
         "conditional": conditional,

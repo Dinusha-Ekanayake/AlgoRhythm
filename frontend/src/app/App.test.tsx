@@ -135,12 +135,41 @@ describe('results', () => {
     expect(screen.getAllByRole('button', { name: /^Change:/ })).toHaveLength(2)
   })
 
-  it('shows unsupported tasks with next steps', async () => {
+  it('names a concrete method for cases outside the detailed rules', async () => {
     await showResult(
-      result({ status: 'unsupported', primary: [], unsupported: [{ rule: 'ML-V02', reason: 'Images are not supported.', next_steps: ['Use a vision model.'] }] }),
+      result({
+        status: 'unsupported',
+        primary: [],
+        best: null,
+        unsupported: [
+          {
+            rule: 'ML-V02',
+            reason: 'Images are not covered by the detailed rules.',
+            next_steps: ['Use a vision model.'],
+            advice: { name: 'Transfer learning with a pre-trained CNN', why: 'Works with few images.', also: 'Feature extractor plus logistic regression.' },
+          },
+        ],
+      }),
     )
-    expect(screen.getByText('Images are not supported.')).toBeInTheDocument()
-    expect(screen.getByText('Use a vision model.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Transfer learning with a pre-trained CNN' })).toBeInTheDocument()
+    expect(screen.getByText('Works with few images.')).toBeInTheDocument()
+    expect(screen.getByText(/Images are not covered/)).toBeInTheDocument()
+  })
+
+  it('still names one option when every option depends on an unsure answer', async () => {
+    await showResult(
+      result({
+        status: 'conditional_only',
+        primary: [],
+        best: 'merge_sort',
+        compatible: [],
+        conditional: [
+          { ...result().compatible[1], eligibility: 'conditional', conditions: [{ rule: 'SORT-C01', reason: 'Needs extra memory.', question: 'sort_memory' }] },
+        ],
+      }),
+    )
+    expect(screen.getByRole('heading', { name: 'Merge sort' })).toBeInTheDocument()
+    expect(screen.getByText(/This assumes: Needs extra memory\./)).toBeInTheDocument()
   })
 
   it('lets the user edit an answer from the results', async () => {

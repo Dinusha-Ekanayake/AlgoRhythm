@@ -14,13 +14,13 @@ interface ResultsProps {
 
 const HEADLINES: Record<ConsultationResult['status'], string> = {
   recommendation: 'Recommendation',
-  only_option: 'Only one option fits',
-  tie: 'Two or more equally good options',
-  insufficient_evidence: 'No clear winner',
-  conditional_only: 'It depends on what you were unsure about',
-  no_candidate: 'Nothing fits all your answers',
+  only_option: 'Recommendation',
+  tie: 'Recommendation',
+  insufficient_evidence: 'Recommendation',
+  conditional_only: 'Recommendation',
+  no_candidate: 'Closest option',
   conflict: 'Some answers contradict each other',
-  unsupported: 'Outside what this system covers',
+  unsupported: 'Recommendation',
 }
 
 /** Number of comparison columns shown as quick facts on the recommendation. */
@@ -42,13 +42,14 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
     const step = stepOf(qid)
     if (step) editStep(step)
   }
-  const byId = (id: string) => [...result.compatible, ...result.conditional].find((c) => c.id === id)
-  const leaders = result.primary.map(byId).filter((c): c is CandidateResult => Boolean(c))
+  const all = [...result.compatible, ...result.conditional, ...result.excluded]
+  const best = all.find((c) => c.id === result.best) ?? null
   const facts = result.comparison_columns.slice(0, QUICK_FACTS)
   // Unsupported or contradictory requests have no meaningful candidate list.
   const showCandidates = result.status !== 'unsupported' && result.status !== 'conflict'
-  const others = showCandidates ? result.compatible.filter((c) => !result.primary.includes(c.id)) : []
-  const conditional = showCandidates && result.status !== 'conditional_only' ? result.conditional : []
+  const others = showCandidates ? result.compatible.filter((c) => c.id !== result.best) : []
+  const conditional = showCandidates ? result.conditional.filter((c) => c.id !== result.best) : []
+  const notSuitable = result.excluded.filter((c) => c.id !== result.best)
 
   return (
     <section aria-labelledby="result-heading" className="animate-fade-in space-y-8">
@@ -69,7 +70,18 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         )}
       </div>
 
-      <Headline result={result} leaders={leaders} facts={facts} onEdit={editQuestion} />
+      <Headline result={result} best={best} facts={facts} onEdit={editQuestion} />
+
+      {result.assumed.length > 0 && showCandidates && (
+        <div className="rounded-xl border border-line bg-surface p-4 text-sm">
+          <p className="font-medium text-ink">To keep the questions short, we assumed:</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">
+            {result.assumed.map((a) => (
+              <li key={a.question}>{a.note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {result.general_notes.length > 0 && (
         <ul className="space-y-1 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
@@ -96,10 +108,10 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
         </Section>
       )}
 
-      {showCandidates && result.excluded.length > 0 && (
+      {showCandidates && notSuitable.length > 0 && (
         <Section title="Not suitable">
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-            {result.excluded.map((c) => (
+            {notSuitable.map((c) => (
               <li key={c.id} className="flex gap-3 px-4 py-3 text-sm">
                 <X aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
                 <p>
@@ -191,86 +203,102 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 interface HeadlineProps {
   result: ConsultationResult
-  leaders: CandidateResult[]
+  best: CandidateResult | null
   facts: ComparisonColumn[]
   onEdit: (question: string) => void
 }
 
-function Message({ tone, children }: { tone: 'warn' | 'bad' | 'plain'; children: React.ReactNode }) {
+type Tone = 'warn' | 'bad' | 'plain'
+
+function Message({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const style = { warn: 'border-warn/30 bg-warn-tint text-ink', bad: 'border-bad/30 bg-bad-tint text-ink', plain: 'border-line bg-surface text-muted' }[tone]
   return <p className={`rounded-xl border p-4 ${style}`}>{children}</p>
 }
 
-function Headline({ result, leaders, facts, onEdit }: HeadlineProps) {
+/** A short line saying how firm the recommendation is, when it needs saying. */
+function firmness(result: ConsultationResult, best: CandidateResult): { tone: Tone; text: string } | null {
+  const equallyGood = [...result.compatible, ...result.conditional]
+    .filter((c) => result.primary.includes(c.id) && c.id !== best.id)
+    .map((c) => c.name)
+    .join(' and ')
   switch (result.status) {
-    case 'recommendation':
-      return <CandidateCard candidate={leaders[0]} facts={facts} heading={result.sole_compatible ? 'The only option that fits' : 'Recommended'} />
-    case 'only_option':
-      return (
-        <div className="space-y-3">
-          <Message tone="warn">This is the only option that meets everything you need, but it is not a good match for your preferences.</Message>
-          <CandidateCard candidate={leaders[0]} facts={facts} heading="Only option" />
-        </div>
-      )
     case 'tie':
-      return (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {leaders.map((c) => (
-            <CandidateCard key={c.id} candidate={c} facts={facts} heading="Equally good" />
-          ))}
-        </div>
-      )
+      return { tone: 'plain', text: `${equallyGood} is just as good a choice for your answers.` }
     case 'insufficient_evidence':
-      return <Message tone="plain">All the options below would work, but your answers do not make one clearly better than the others.</Message>
+      return { tone: 'plain', text: 'Your answers do not separate the options strongly, so this is the dependable everyday choice.' }
+    case 'only_option':
+      return { tone: 'warn', text: 'This is the only option that meets everything you need, though it is not a great match for your preferences.' }
     case 'conditional_only':
-      return (
-        <div className="space-y-3">
-          <Message tone="warn">Every option depends on something you answered "Not sure" to. Confirm those answers for a firm recommendation.</Message>
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-            {result.conditional.map((c) => (
-              <OptionRow key={c.id} candidate={c} reason={`Only if: ${c.conditions[0]?.reason ?? 'an unsure answer is confirmed'}`} />
-            ))}
-          </ul>
-        </div>
-      )
+      return { tone: 'warn', text: `This assumes: ${best.conditions[0]?.reason ?? 'an answer you were unsure about'}` }
     case 'no_candidate':
-      return <Message tone="bad">No supported algorithm meets all your answers together. See "Not suitable" below, and "More details" for which answer to change.</Message>
-    case 'conflict':
-      return (
-        <div className="space-y-3">
-          {result.conflicts.map((c) => (
-            <div key={c.rule} className="rounded-xl border border-bad/30 bg-bad-tint p-4">
-              <p className="text-ink">{c.reason}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {c.relax.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => onEdit(q)}
-                    className="rounded-md border border-line bg-surface px-2.5 py-1 text-sm text-primary hover:border-primary/60"
-                  >
-                    Change: {result.answers.find((a) => a.question === q)?.prompt ?? q}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )
-    case 'unsupported':
-      return (
-        <div className="space-y-3">
-          {result.unsupported.map((u) => (
-            <div key={u.rule} className="rounded-xl border border-line bg-surface p-5">
-              <p className="text-ink">{u.reason}</p>
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-                {u.next_steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )
+      return { tone: 'bad', text: `Nothing meets every answer. This comes closest, but: ${best.exclusions[0]?.reason ?? 'it breaks one requirement'}` }
+    default:
+      return null
   }
+}
+
+function ConflictView({ result, onEdit }: { result: ConsultationResult; onEdit: (question: string) => void }) {
+  return (
+    <div className="space-y-3">
+      {result.conflicts.map((c) => (
+        <div key={c.rule} className="rounded-xl border border-bad/30 bg-bad-tint p-4">
+          <p className="text-ink">{c.reason}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {c.relax.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => onEdit(q)}
+                className="rounded-md border border-line bg-surface px-2.5 py-1 text-sm text-primary hover:border-primary/60"
+              >
+                Change: {result.answers.find((a) => a.question === q)?.prompt ?? q}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function AdviceView({ result }: { result: ConsultationResult }) {
+  return (
+    <div className="space-y-4">
+      {result.unsupported.map((u) =>
+        u.advice ? (
+          <article key={u.rule} className="rounded-2xl border border-primary/40 bg-surface p-6 shadow-sm ring-1 ring-primary/10">
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Recommended</p>
+            <h3 className="mt-1 text-3xl font-semibold tracking-tight text-ink">{u.advice.name}</h3>
+            <p className="mt-2 text-ink">{u.advice.why}</p>
+            <p className="mt-3 text-sm text-muted">Also consider: {u.advice.also}</p>
+            <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
+              {u.reason} This is general expert advice rather than a detailed rule-based ranking.
+            </p>
+          </article>
+        ) : (
+          <div key={u.rule} className="rounded-xl border border-line bg-surface p-5">
+            <p className="text-ink">{u.reason}</p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
+              {u.next_steps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
+
+function Headline({ result, best, facts, onEdit }: HeadlineProps) {
+  if (result.status === 'conflict') return <ConflictView result={result} onEdit={onEdit} />
+  if (result.status === 'unsupported') return <AdviceView result={result} />
+  if (!best) return <Message tone="bad">No supported algorithm matches these answers.</Message>
+  const note = firmness(result, best)
+  return (
+    <div className="space-y-3">
+      <CandidateCard candidate={best} facts={facts} heading={result.status === 'no_candidate' ? 'Closest option' : 'Recommended'} />
+      {note && <Message tone={note.tone}>{note.text}</Message>}
+    </div>
+  )
 }

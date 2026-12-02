@@ -30,24 +30,17 @@ test('a full sorting consultation by keyboard reaches an explained recommendatio
   await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
   await page.getByRole('button', { name: 'About 5,000' }).click()
-  await page.getByRole('radio', { name: /Yes, it loads without problems/ }).check({ force: true })
-  await page.getByRole('radio', { name: /In a normal list or array/ }).check({ force: true })
   await page.getByRole('radio', { name: /Several fields or my own rule/ }).check({ force: true })
+  await page.getByRole('radio', { name: /Almost in order already/ }).check({ force: true })
   await page.keyboard.press('Tab')
   await page.getByRole('button', { name: /Next/ }).press('Enter')
 
-  await expect(page.getByRole('heading', { name: 'Current order' })).toBeVisible()
-  await page.getByRole('radio', { name: /Almost in order already/ }).check({ force: true })
-  await page.getByRole('button', { name: /Next/ }).click()
-
   await expect(page.getByRole('heading', { name: 'What you need' })).toBeVisible()
-  const radios = [/^Yes, that must happen/, /^Not sure/, /^Enough for a second copy of the data/, /^No, the sorted version can replace it/]
+  const radios = [/^Yes, that must happen/, /^Not sure/, /^Enough for a second copy of the data/, /^Just use what my language already provides/]
   const groups = page.locator('fieldset')
   for (let i = 0; i < radios.length; i++) {
     await groups.nth(i).getByRole('radio', { name: radios[i] }).check({ force: true })
   }
-  await page.getByRole('button', { name: /Next/ }).click()
-  await page.getByRole('radio', { name: /Just use what my language already provides/ }).check({ force: true })
   await page.getByRole('button', { name: /Next/ }).click()
 
   await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
@@ -72,9 +65,10 @@ test('negative edge weights exclude Dijkstra', async ({ page }) => {
   await expect(page.getByText(/Standard Dijkstra's algorithm assumes no negative edge costs/)).toBeVisible()
 })
 
-test('an unsupported ML modality is explained honestly', async ({ page }) => {
+test('photo data gets a named method and says it is outside the detailed rules', async ({ page }) => {
   await openPreset(page, 'ml-leaf-images')
-  await expect(page.getByRole('heading', { name: 'Outside what this system covers' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recommendation', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Transfer learning with a pre-trained CNN/ })).toBeVisible()
   await expect(page.getByText(/covers tabular data only/)).toBeVisible()
 })
 

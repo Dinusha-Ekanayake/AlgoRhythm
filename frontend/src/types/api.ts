@@ -129,18 +129,22 @@ export interface ChangeEffect {
 export interface ConsultationResult {
   status: ResultStatus
   primary: string[]
+  /** The one option the page leads with (null for contradictions and out-of-scope requests). */
+  best: string | null
   sole_compatible: boolean
   compatible: CandidateResult[]
   conditional: CandidateResult[]
   excluded: CandidateResult[]
   out_of_scope: { id: string; name: string }[]
   conflicts: { rule: string; reason: string; relax: string[] }[]
-  unsupported: { rule: string; reason: string; next_steps: string[] }[]
+  unsupported: { rule: string; reason: string; next_steps: string[]; advice: Advice | null }[]
   general_notes: string[]
   derived: { name: string; value: unknown; cf: number; evidence: string[]; rule: string }[]
   comparison_columns: ComparisonColumn[]
   assumptions: { question: string; prompt: string; step: string }[]
   answers: { question: string; prompt: string; step: string; display: string }[]
+  /** Answers the system assumed instead of asking. */
+  assumed: { question: string; note: string }[]
   trace: TraceEntry[]
   agenda: AgendaSnapshot[]
   what_would_change: ChangeEffect[]
@@ -219,4 +223,10 @@ export interface KnowledgeOverview {
 export interface ComparisonColumn {
   key: string
   label: string
+}
+
+export interface Advice {
+  name: string
+  why: string
+  also: string
 }

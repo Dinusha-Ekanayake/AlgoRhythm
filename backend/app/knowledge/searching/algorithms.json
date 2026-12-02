@@ -1,112 +1,346 @@
 [
   {
-    "id": "linear_search", "name": "Linear search", "family": "collection search",
+    "id": "linear_search",
+    "name": "Linear search",
+    "family": "collection search",
     "variant": "Sequential scan from the first item; works on any storage and any order.",
     "summary": "Checks each item in turn until it finds a match (or, for boundary queries, scans everything).",
-    "props": {"considered_for": ["collection"]},
-    "complexity": [{"case": "worst", "bound": "O(n)", "assumptions": "Comparison cost O(1)."}],
+    "props": {
+      "considered_for": [
+        "collection"
+      ],
+      "everyday_default": 0.5
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O(n)",
+        "assumptions": "Comparison cost O(1)."
+      }
+    ],
     "memory": "O(1)",
-    "advantages": ["No preconditions on order or storage", "Trivial to implement", "Best for a single lookup in unsorted data"],
-    "limitations": ["O(n) per query, which adds up for repeated lookups on large collections"],
+    "advantages": [
+      "No preconditions on order or storage",
+      "Trivial to implement",
+      "Best for a single lookup in unsorted data"
+    ],
+    "limitations": [
+      "O(n) per query, which adds up for repeated lookups on large collections"
+    ],
     "tradeoff": "No preparation and no preconditions, but every query pays O(n).",
-    "sources": ["CLRS4", "KNUTH3"],
-    "comparison": {"solves": "Item lookup", "time": "O(n) per query", "memory": "O(1)", "weights": "-", "precondition": "None"}
+    "sources": [
+      "CLRS4",
+      "KNUTH3"
+    ],
+    "comparison": {
+      "solves": "Item lookup",
+      "time": "O(n) per query",
+      "memory": "O(1)",
+      "weights": "-",
+      "precondition": "None"
+    }
   },
   {
-    "id": "binary_search", "name": "Binary search", "family": "collection search",
+    "id": "binary_search",
+    "name": "Binary search",
+    "family": "collection search",
     "variant": "Iterative binary search over a random-access array sorted by the key; the lower-bound form finds the first item >= x.",
     "summary": "Halves the search interval at each step by comparing with the middle item.",
-    "props": {"considered_for": ["collection"]},
+    "props": {
+      "considered_for": [
+        "collection"
+      ],
+      "everyday_default": 0.6
+    },
     "complexity": [
-      {"case": "worst", "bound": "O(log n)", "assumptions": "Sorted array with O(1) random access."},
-      {"case": "preparation", "bound": "O(n log n)", "assumptions": "Only if the data must be sorted first."}
+      {
+        "case": "worst",
+        "bound": "O(log n)",
+        "assumptions": "Sorted array with O(1) random access."
+      },
+      {
+        "case": "preparation",
+        "bound": "O(n log n)",
+        "assumptions": "Only if the data must be sorted first."
+      }
     ],
     "memory": "O(1) (iterative)",
-    "advantages": ["O(log n) per lookup", "Directly answers boundary and range queries"],
-    "limitations": ["Requires sorted data", "Requires random access; on sequential storage each probe costs O(n)"],
+    "advantages": [
+      "O(log n) per lookup",
+      "Directly answers boundary and range queries"
+    ],
+    "limitations": [
+      "Requires sorted data",
+      "Requires random access; on sequential storage each probe costs O(n)"
+    ],
     "tradeoff": "Very fast lookups, provided the data is sorted and randomly accessible.",
-    "sources": ["CLRS4", "KNUTH3"],
-    "comparison": {"solves": "Item lookup, boundary queries", "time": "O(log n) per query", "memory": "O(1)", "weights": "-", "precondition": "Sorted, random access"}
+    "sources": [
+      "CLRS4",
+      "KNUTH3"
+    ],
+    "comparison": {
+      "solves": "Item lookup, boundary queries",
+      "time": "O(log n) per query",
+      "memory": "O(1)",
+      "weights": "-",
+      "precondition": "Sorted, random access"
+    }
   },
   {
-    "id": "bfs", "name": "Breadth-first search (BFS)", "family": "graph traversal",
+    "id": "bfs",
+    "name": "Breadth-first search (BFS)",
+    "family": "graph traversal",
     "variant": "Queue-based BFS with a visited set; records parents to recover paths.",
     "summary": "Explores the graph level by level from the start node.",
-    "props": {"considered_for": ["exploration", "shortest_path"]},
-    "complexity": [{"case": "worst", "bound": "O(V + E)", "assumptions": "Adjacency-list representation."}],
+    "props": {
+      "considered_for": [
+        "exploration",
+        "shortest_path"
+      ],
+      "everyday_default": 0.6
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O(V + E)",
+        "assumptions": "Adjacency-list representation."
+      }
+    ],
     "memory": "O(V) for the queue and visited set",
-    "advantages": ["Shortest paths in fewest edges on unweighted graphs", "Simple", "Linear time"],
-    "limitations": ["Ignores edge costs: not a shortest-path algorithm for weighted graphs"],
+    "advantages": [
+      "Shortest paths in fewest edges on unweighted graphs",
+      "Simple",
+      "Linear time"
+    ],
+    "limitations": [
+      "Ignores edge costs: not a shortest-path algorithm for weighted graphs"
+    ],
     "tradeoff": "Optimal and fast when all edges cost the same; wrong tool once costs differ.",
-    "sources": ["CLRS4", "RN-AIMA4", "NX-SP"],
-    "comparison": {"solves": "Traversal; fewest-edge paths", "time": "O(V + E)", "memory": "O(V)", "weights": "Unweighted only (for paths)", "precondition": "Equal edge costs for shortest paths"}
+    "sources": [
+      "CLRS4",
+      "RN-AIMA4",
+      "NX-SP"
+    ],
+    "comparison": {
+      "solves": "Traversal; fewest-edge paths",
+      "time": "O(V + E)",
+      "memory": "O(V)",
+      "weights": "Unweighted only (for paths)",
+      "precondition": "Equal edge costs for shortest paths"
+    }
   },
   {
-    "id": "dfs", "name": "Depth-first search (DFS)", "family": "graph traversal",
+    "id": "dfs",
+    "name": "Depth-first search (DFS)",
+    "family": "graph traversal",
     "variant": "DFS with an explicit stack (or recursion) and a visited set; records discovery/finish order.",
     "summary": "Follows one branch as deep as possible before backtracking.",
-    "props": {"considered_for": ["exploration", "shortest_path"]},
-    "complexity": [{"case": "worst", "bound": "O(V + E)", "assumptions": "Adjacency-list representation."}],
+    "props": {
+      "considered_for": [
+        "exploration",
+        "shortest_path"
+      ],
+      "everyday_default": 0.5
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O(V + E)",
+        "assumptions": "Adjacency-list representation."
+      }
+    ],
     "memory": "O(V) worst case for the stack and visited set",
-    "advantages": ["Basis for cycle detection, topological sort and strongly connected components", "Simple"],
-    "limitations": ["Does not find shortest paths", "Recursive versions can overflow the call stack on deep graphs"],
+    "advantages": [
+      "Basis for cycle detection, topological sort and strongly connected components",
+      "Simple"
+    ],
+    "limitations": [
+      "Does not find shortest paths",
+      "Recursive versions can overflow the call stack on deep graphs"
+    ],
     "tradeoff": "Ideal for structural analysis, but its paths carry no optimality guarantee.",
-    "sources": ["CLRS4", "RN-AIMA4"],
-    "comparison": {"solves": "Traversal; structural analysis", "time": "O(V + E)", "memory": "O(V)", "weights": "-", "precondition": "None"}
+    "sources": [
+      "CLRS4",
+      "RN-AIMA4"
+    ],
+    "comparison": {
+      "solves": "Traversal; structural analysis",
+      "time": "O(V + E)",
+      "memory": "O(V)",
+      "weights": "-",
+      "precondition": "None"
+    }
   },
   {
-    "id": "dijkstra", "name": "Dijkstra's algorithm", "family": "shortest path",
+    "id": "dijkstra",
+    "name": "Dijkstra's algorithm",
+    "family": "shortest path",
     "variant": "Binary-heap Dijkstra (lazy deletion) on an adjacency list.",
     "summary": "Repeatedly settles the closest unsettled vertex and relaxes its edges.",
-    "props": {"considered_for": ["shortest_path"]},
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.8
+    },
     "complexity": [
-      {"case": "worst", "bound": "O((V + E) log V)", "assumptions": "Binary heap; Fibonacci heaps give O(E + V log V)."},
-      {"case": "all pairs", "bound": "O(V (V + E) log V)", "assumptions": "Run once from every vertex."}
+      {
+        "case": "worst",
+        "bound": "O((V + E) log V)",
+        "assumptions": "Binary heap; Fibonacci heaps give O(E + V log V)."
+      },
+      {
+        "case": "all pairs",
+        "bound": "O(V (V + E) log V)",
+        "assumptions": "Run once from every vertex."
+      }
     ],
     "memory": "O(V) plus the heap",
-    "advantages": ["Standard choice for non-negative weighted shortest paths", "Single source to all destinations in one run"],
-    "limitations": ["Standard Dijkstra requires non-negative edge costs", "No heuristic guidance toward a single target"],
+    "advantages": [
+      "Standard choice for non-negative weighted shortest paths",
+      "Single source to all destinations in one run"
+    ],
+    "limitations": [
+      "Standard Dijkstra requires non-negative edge costs",
+      "No heuristic guidance toward a single target"
+    ],
     "tradeoff": "Reliable and efficient for non-negative costs; incorrect with negative ones.",
-    "sources": ["DIJKSTRA1959", "CLRS4", "NX-SP"],
-    "comparison": {"solves": "Single-source shortest paths", "time": "O((V + E) log V)", "memory": "O(V)", "weights": "Non-negative", "precondition": "No negative edges"}
+    "sources": [
+      "DIJKSTRA1959",
+      "CLRS4",
+      "NX-SP"
+    ],
+    "comparison": {
+      "solves": "Single-source shortest paths",
+      "time": "O((V + E) log V)",
+      "memory": "O(V)",
+      "weights": "Non-negative",
+      "precondition": "No negative edges"
+    }
   },
   {
-    "id": "astar", "name": "A* search", "family": "shortest path",
+    "id": "astar",
+    "name": "A* search",
+    "family": "shortest path",
     "variant": "Graph-search A* with a closed set and a binary heap. With a consistent heuristic, nodes never need reopening.",
     "summary": "Dijkstra guided by a heuristic estimate h(n) of the remaining cost to the target.",
-    "props": {"considered_for": ["shortest_path"]},
-    "complexity": [{"case": "worst", "bound": "Same order as Dijkstra", "assumptions": "Practical savings depend on heuristic quality and cannot be stated as a universal bound."}],
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.4
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "Same order as Dijkstra",
+        "assumptions": "Practical savings depend on heuristic quality and cannot be stated as a universal bound."
+      }
+    ],
     "memory": "O(V) for open and closed sets in the worst case",
-    "advantages": ["Often explores far fewer nodes than Dijkstra toward a single target"],
-    "limitations": ["Needs a single target and a heuristic", "Optimal only with an admissible heuristic (consistent for graph search without reopening)", "Non-negative edge costs"],
+    "advantages": [
+      "Often explores far fewer nodes than Dijkstra toward a single target"
+    ],
+    "limitations": [
+      "Needs a single target and a heuristic",
+      "Optimal only with an admissible heuristic (consistent for graph search without reopening)",
+      "Non-negative edge costs"
+    ],
     "tradeoff": "Faster single-target search when a good heuristic exists; optimality depends on the heuristic.",
-    "sources": ["HART1968", "RN-AIMA4"],
-    "comparison": {"solves": "Single-pair shortest path", "time": "Up to Dijkstra's", "memory": "O(V)", "weights": "Non-negative", "precondition": "Target + admissible heuristic"}
+    "sources": [
+      "HART1968",
+      "RN-AIMA4"
+    ],
+    "comparison": {
+      "solves": "Single-pair shortest path",
+      "time": "Up to Dijkstra's",
+      "memory": "O(V)",
+      "weights": "Non-negative",
+      "precondition": "Target + admissible heuristic"
+    }
   },
   {
-    "id": "bellman_ford", "name": "Bellman-Ford", "family": "shortest path",
+    "id": "bellman_ford",
+    "name": "Bellman-Ford",
+    "family": "shortest path",
     "variant": "Standard Bellman-Ford: V - 1 relaxation rounds plus one round to detect negative cycles.",
     "summary": "Relaxes every edge V - 1 times; a further improvement reveals a reachable negative cycle.",
-    "props": {"considered_for": ["shortest_path"]},
-    "complexity": [{"case": "worst", "bound": "O(V E)", "assumptions": "Single source."}],
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.3
+    },
+    "complexity": [
+      {
+        "case": "worst",
+        "bound": "O(V E)",
+        "assumptions": "Single source."
+      }
+    ],
     "memory": "O(V)",
-    "advantages": ["Handles negative edge costs", "Detects negative cycles reachable from the source"],
-    "limitations": ["Much slower than Dijkstra when costs are non-negative"],
+    "advantages": [
+      "Handles negative edge costs",
+      "Detects negative cycles reachable from the source"
+    ],
+    "limitations": [
+      "Much slower than Dijkstra when costs are non-negative"
+    ],
     "tradeoff": "Correct with negative costs and detects negative cycles, at O(VE) cost.",
-    "sources": ["BELLMAN1958", "CLRS4", "NX-SP"],
-    "comparison": {"solves": "Single-source shortest paths", "time": "O(V E)", "memory": "O(V)", "weights": "Negative allowed", "precondition": "No reachable negative cycle (detected)"}
+    "sources": [
+      "BELLMAN1958",
+      "CLRS4",
+      "NX-SP"
+    ],
+    "comparison": {
+      "solves": "Single-source shortest paths",
+      "time": "O(V E)",
+      "memory": "O(V)",
+      "weights": "Negative allowed",
+      "precondition": "No reachable negative cycle (detected)"
+    }
   },
   {
-    "id": "floyd_warshall", "name": "Floyd-Warshall", "family": "shortest path",
+    "id": "floyd_warshall",
+    "name": "Floyd-Warshall",
+    "family": "shortest path",
     "variant": "Dynamic-programming Floyd-Warshall over a V x V distance matrix.",
     "summary": "Computes shortest distances between every pair of vertices.",
-    "props": {"considered_for": ["shortest_path"]},
-    "complexity": [{"case": "all cases", "bound": "O(V^3)", "assumptions": "Distance matrix representation."}],
+    "props": {
+      "considered_for": [
+        "shortest_path"
+      ],
+      "everyday_default": 0.3
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(V^3)",
+        "assumptions": "Distance matrix representation."
+      }
+    ],
     "memory": "O(V^2)",
-    "advantages": ["All pairs in one simple triple loop", "Handles negative edges; a negative diagonal reveals negative cycles", "Good for small or dense graphs"],
-    "limitations": ["O(V^3) time and O(V^2) memory grow quickly", "Wasteful when only one source is needed"],
+    "advantages": [
+      "All pairs in one simple triple loop",
+      "Handles negative edges; a negative diagonal reveals negative cycles",
+      "Good for small or dense graphs"
+    ],
+    "limitations": [
+      "O(V^3) time and O(V^2) memory grow quickly",
+      "Wasteful when only one source is needed"
+    ],
     "tradeoff": "Simplest all-pairs method for small or dense graphs; impractical for large ones.",
-    "sources": ["FLOYD1962", "CLRS4", "NX-SP"],
-    "comparison": {"solves": "All-pairs shortest paths", "time": "O(V^3)", "memory": "O(V^2)", "weights": "Negative allowed", "precondition": "No negative cycle (detected)"}
+    "sources": [
+      "FLOYD1962",
+      "CLRS4",
+      "NX-SP"
+    ],
+    "comparison": {
+      "solves": "All-pairs shortest paths",
+      "time": "O(V^3)",
+      "memory": "O(V^2)",
+      "weights": "Negative allowed",
+      "precondition": "No negative cycle (detected)"
+    }
   }
 ]

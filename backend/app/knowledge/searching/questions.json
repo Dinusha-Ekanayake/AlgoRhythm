@@ -83,7 +83,9 @@
         "label": "Read one item after another",
         "description": "A linked list, a file read line by line, or a data stream"
       }
-    ]
+    ],
+    "assume": "random",
+    "assume_note": "The list is a normal list or array."
   },
   {
     "id": "coll_queries",
@@ -135,7 +137,9 @@
         "label": "Items in a range, or the nearest one",
         "description": "For example all orders between Rs 1,000 and Rs 5,000, or the first date after 1 June"
       }
-    ]
+    ],
+    "assume": "exact",
+    "assume_note": "You are looking for one exact item."
   },
   {
     "id": "explore_need",
@@ -200,7 +204,9 @@
         "label": "Most of them",
         "description": "Like flights between all the major cities"
       }
-    ]
+    ],
+    "assume": "sparse",
+    "assume_note": "Each place connects to only a few others."
   },
   {
     "id": "graph_directed",
@@ -218,7 +224,9 @@
         "label": "Yes, all work both ways",
         "description": "Two-way roads, friendships"
       }
-    ]
+    ],
+    "assume": "directed",
+    "assume_note": "Some connections may be one-way."
   },
   {
     "id": "graph_memory",
@@ -235,7 +243,9 @@
         "id": "flexible",
         "label": "No"
       }
-    ]
+    ],
+    "assume": "flexible",
+    "assume_note": "The computer is not short of memory."
   },
   {
     "id": "graph_weighted",
@@ -326,7 +336,9 @@
         "id": "not_required",
         "label": "No, a good route found quickly is enough"
       }
-    ]
+    ],
+    "assume": "required",
+    "assume_note": "The route must be the best one."
   },
   {
     "id": "graph_heuristic",

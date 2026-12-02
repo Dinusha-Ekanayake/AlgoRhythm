@@ -35,6 +35,19 @@ class SearchingEngine(ConsultationEngine):
         self.ask("search_objective")
 
     @rule(
+        "SRCH-Q10", "question",
+        Answer(q="search_objective", v="shortest_path"),
+        Answer(q="graph_pairs", v="all_pairs"),
+        conditions="Routes needed between every pair of places.",
+        conclusion="Ask about connectedness and memory.",
+        explanation="Routes between every pair",
+        status="sourced", sources=("FLOYD1962", "CLRS4"),
+    )
+    def q_all_pairs(self) -> None:
+        self.ask("graph_density", reason="When most places connect to each other, one table-based method beats running a route search from every place.")
+        self.ask("graph_memory", reason="Floyd-Warshall keeps a table with one entry for every pair of places, which needs a lot of memory.")
+
+    @rule(
         "SRCH-Q02", "question",
         Answer(q="search_objective", v="collection"),
         conditions="Objective: find an item in a collection.",
@@ -45,9 +58,7 @@ class SearchingEngine(ConsultationEngine):
     def q_collection(self) -> None:
         self.ask("coll_size", reason="Checking every item one by one is fine for small lists but slow for large ones.")
         self.ask("coll_sorted", reason="Binary search is only correct on data sorted by the key.")
-        self.ask("coll_access", reason="Binary search jumps to the middle of the list, so it needs a list you can jump around in.")
         self.ask("coll_queries", reason="One-off lookups and repeated lookups favour different approaches.")
-        self.ask("coll_match", reason="Boundary and range lookups favour sorted data and binary search.")
 
     @rule(
         "SRCH-Q03", "question",
@@ -71,9 +82,6 @@ class SearchingEngine(ConsultationEngine):
     )
     def q_graph(self) -> None:
         self.ask("graph_size", reason="Some methods (Floyd-Warshall) become far too slow when there are many places.")
-        self.ask("graph_density", reason="Dense graphs favour matrix-based all-pairs methods; sparse graphs favour repeated single-source runs.")
-        self.ask("graph_directed", reason="With two-way connections, a step that gives something back can be repeated forever.")
-        self.ask("graph_memory", reason="Floyd-Warshall keeps a table with one entry for every pair of places, which needs a lot of memory.")
 
     @rule(
         "SRCH-Q05", "question",
@@ -97,7 +105,6 @@ class SearchingEngine(ConsultationEngine):
     def q_paths(self) -> None:
         self.ask("graph_weighted", reason="Breadth-first search finds the shortest route only when every step costs the same.")
         self.ask("graph_pairs", reason="Single-pair, single-source and all-pairs problems need different algorithms.")
-        self.ask("graph_optimal", reason="Fast shortcuts may return a good route that is not the very best one.")
 
     @rule(
         "SRCH-Q07", "question",
@@ -121,6 +128,7 @@ class SearchingEngine(ConsultationEngine):
     )
     def q_neg_cycle(self) -> None:
         self.ask("graph_neg_cycle")
+        self.ask("graph_directed", reason="With two-way connections, a step that gives something back can be repeated forever.")
 
     @rule(
         "SRCH-Q09", "question",
@@ -359,6 +367,19 @@ class SearchingEngine(ConsultationEngine):
         self.pipeline("binary_search", 2, "Answer each lookup with binary search (O(log n)).")
 
     # ----------------------------------------------- collection suitability
+    @rule(
+        "SRCH-S31", "suitability",
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="everyday_default", value=MATCH.s),
+        conditions="Always; candidate has an everyday-default rating.",
+        conclusion="Give dependable general-purpose choices a small head start.",
+        explanation="{name} is a dependable everyday choice.",
+        weight=0.35, dim="everyday", sources=H,
+    )
+    def s_everyday_default(self, c: str, s: float) -> None:
+        # Small weight in its own dimension: it only decides when your answers do not.
+        self.support(c, factor=s)
+
     @rule(
         "SRCH-S01", "suitability",
         Answer(q="coll_queries", v="one"),

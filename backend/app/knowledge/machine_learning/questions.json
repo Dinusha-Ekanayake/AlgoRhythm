@@ -217,7 +217,9 @@
         "id": "sparse",
         "label": "Yes, most cells are 0"
       }
-    ]
+    ],
+    "assume": "dense",
+    "assume_note": "Most values in your table are not zero."
   },
   {
     "id": "ml_preprocessing",
@@ -243,7 +245,13 @@
         "label": "None of these",
         "exclusive": true
       }
-    ]
+    ],
+    "assume": [
+      "scale",
+      "encode",
+      "impute"
+    ],
+    "assume_note": "You can prepare the data in the standard ways (rescale numbers, convert categories, fill empty cells), as libraries such as scikit-learn do."
   },
   {
     "id": "ml_interpret",
@@ -302,7 +310,9 @@
         "id": "flexible",
         "label": "Plenty"
       }
-    ]
+    ],
+    "assume": "moderate",
+    "assume_note": "A few hours can be spent trying out models."
   },
   {
     "id": "ml_compute",
@@ -318,7 +328,9 @@
         "id": "gpu",
         "label": "A computer with a graphics card (GPU) for machine learning"
       }
-    ]
+    ],
+    "assume": "cpu",
+    "assume_note": "Training runs on a normal laptop or desktop."
   },
   {
     "id": "ml_latency",
@@ -340,6 +352,8 @@
         "id": "flexible",
         "label": "Not decided yet"
       }
-    ]
+    ],
+    "assume": "flexible",
+    "assume_note": "There is no strict requirement on prediction speed."
   }
 ]

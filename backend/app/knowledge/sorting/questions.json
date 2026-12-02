@@ -41,7 +41,9 @@
         "label": "No, it is too big to load at once",
         "description": "For example a multi-gigabyte file or a huge database table"
       }
-    ]
+    ],
+    "assume": "yes",
+    "assume_note": "All the data can be loaded into memory at once (asked only for very large lists)."
   },
   {
     "id": "sort_structure",
@@ -60,7 +62,9 @@
         "label": "In a linked list",
         "description": "Each item points to the next one, as in a LinkedList class"
       }
-    ]
+    ],
+    "assume": "array",
+    "assume_note": "The items are kept in a normal list or array."
   },
   {
     "id": "sort_key_type",
@@ -102,7 +106,7 @@
   },
   {
     "id": "sort_order",
-    "step": "order",
+    "step": "data",
     "type": "single",
     "prompt": "Before sorting, what order is the data usually in?",
     "options": [
@@ -204,11 +208,13 @@
         "label": "Yes, keep the original order as well",
         "description": "For example to show the list both ways"
       }
-    ]
+    ],
+    "assume": "modify",
+    "assume_note": "The sorted result can replace the original order."
   },
   {
     "id": "sort_priority",
-    "step": "priorities",
+    "step": "requirements",
     "type": "single",
     "allow_unknown": false,
     "prompt": "What matters most to you?",

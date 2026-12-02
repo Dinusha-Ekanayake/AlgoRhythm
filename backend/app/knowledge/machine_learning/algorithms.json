@@ -17,7 +17,8 @@
       "training_cost": "low",
       "fast_prediction": true,
       "sparse_friendly": true,
-      "simple_model": true
+      "simple_model": true,
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -66,7 +67,8 @@
       "interpretability": 0.5,
       "training_cost": "low",
       "fast_prediction": true,
-      "sparse_friendly": false
+      "sparse_friendly": false,
+      "everyday_default": 0.3
     },
     "complexity": [
       {
@@ -116,7 +118,8 @@
       "training_cost": "medium",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "tabular_ensemble": 0.8
+      "tabular_ensemble": 0.8,
+      "everyday_default": 0.8
     },
     "complexity": [
       {
@@ -167,7 +170,8 @@
       "fast_prediction": true,
       "sparse_friendly": false,
       "tabular_ensemble": 1.0,
-      "large_data": true
+      "large_data": true,
+      "everyday_default": 0.7
     },
     "complexity": [
       {
@@ -217,7 +221,8 @@
       "training_cost": "high",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "kernel": true
+      "kernel": true,
+      "everyday_default": 0.2
     },
     "complexity": [
       {
@@ -264,7 +269,8 @@
       "training_cost": "low",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "instance_based": true
+      "instance_based": true,
+      "everyday_default": 0.0
     },
     "complexity": [
       {
@@ -315,7 +321,8 @@
       "fast_prediction": true,
       "sparse_friendly": false,
       "numerical_only": true,
-      "simple_model": true
+      "simple_model": true,
+      "everyday_default": 0.0
     },
     "complexity": [
       {
@@ -365,7 +372,8 @@
       "fast_prediction": true,
       "sparse_friendly": true,
       "simple_model": true,
-      "unregularised": true
+      "unregularised": true,
+      "everyday_default": 0.5
     },
     "complexity": [
       {
@@ -415,7 +423,8 @@
       "fast_prediction": true,
       "sparse_friendly": true,
       "simple_model": true,
-      "regularised_linear": true
+      "regularised_linear": true,
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -464,7 +473,8 @@
       "interpretability": 0.5,
       "training_cost": "low",
       "fast_prediction": true,
-      "sparse_friendly": false
+      "sparse_friendly": false,
+      "everyday_default": 0.3
     },
     "complexity": [
       {
@@ -514,7 +524,8 @@
       "training_cost": "medium",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "tabular_ensemble": 0.8
+      "tabular_ensemble": 0.8,
+      "everyday_default": 0.8
     },
     "complexity": [
       {
@@ -565,7 +576,8 @@
       "fast_prediction": true,
       "sparse_friendly": false,
       "tabular_ensemble": 1.0,
-      "large_data": true
+      "large_data": true,
+      "everyday_default": 0.7
     },
     "complexity": [
       {
@@ -615,7 +627,8 @@
       "training_cost": "high",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "kernel": true
+      "kernel": true,
+      "everyday_default": 0.2
     },
     "complexity": [
       {
@@ -662,7 +675,8 @@
       "training_cost": "low",
       "fast_prediction": false,
       "sparse_friendly": false,
-      "instance_based": true
+      "instance_based": true,
+      "everyday_default": 0.0
     },
     "complexity": [
       {

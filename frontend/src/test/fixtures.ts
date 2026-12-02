@@ -58,6 +58,7 @@ export function result(overrides: Partial<ConsultationResult> = {}): Consultatio
   return {
     status: 'recommendation',
     primary: ['timsort'],
+    best: 'timsort',
     sole_compatible: false,
     compatible: [candidate(), candidate({ id: 'merge_sort', name: 'Merge sort', cf: 0.3, cf_label: 'weak support' })],
     conditional: [],
@@ -79,6 +80,7 @@ export function result(overrides: Partial<ConsultationResult> = {}): Consultatio
     comparison_columns: [{ key: 'stable', label: 'Stable' }],
     assumptions: [],
     answers: [{ question: 'sort_order', prompt: 'How ordered is the data?', step: 'order', display: 'Mostly sorted' }],
+    assumed: [],
     trace: [{ cycle: 1, rule: 'SORT-E01', type: 'exclusion', salience: 80, matched: [], asserted: ['Excluded quicksort'] }],
     agenda: [],
     what_would_change: [],

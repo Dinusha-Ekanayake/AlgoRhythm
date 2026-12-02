@@ -52,16 +52,24 @@ def _engine_run(binding: ModuleBinding, answers: dict[str, Any]) -> Any:
     return engine
 
 
+def assumed_answers(binding: ModuleBinding) -> dict[str, Any]:
+    """Answers the system assumes for questions it does not ask by default."""
+    raw = {q.id: q.assume for q in binding.module.questions if q.assume is not None}
+    return normalise_answers(binding.module, raw)
+
+
 def _settle(binding: ModuleBinding, answers: dict[str, Any]) -> _Run:
+    defaults = assumed_answers(binding)
     active = dict(answers)
-    engine = _engine_run(binding, active)
+    engine = _engine_run(binding, {**defaults, **active})
     for _ in range(len(binding.module.questions) + 2):
         asked_ids = {f["q"] for f in facts_of(engine, Ask)}
-        kept = {q: v for q, v in answers.items() if q in asked_ids}
+        # An answer to an assumed question is always honoured, even when it is not asked.
+        kept = {q: v for q, v in answers.items() if q in asked_ids or q in defaults}
         if kept == active:
             break
         active = kept
-        engine = _engine_run(binding, active)
+        engine = _engine_run(binding, {**defaults, **active})
     asks: dict[str, Any] = {}
     for fact in sorted(facts_of(engine, Ask), key=lambda f: f["rule"]):
         asks.setdefault(fact["q"], fact)
@@ -124,6 +132,11 @@ def evaluate(category: str, raw_answers: dict[str, Any], *, explain_changes: boo
         {"question": q.id, "prompt": q.prompt, "step": q.step, "display": display_value(q, run.answers[q.id])}
         for q in module.questions
         if q.id in run.answers
+    ]
+    result["assumed"] = [
+        {"question": q.id, "note": q.assume_note}
+        for q in module.questions
+        if q.assume is not None and q.id not in run.answers
     ]
     result["trace"] = run.engine.trace
     result["agenda"] = run.engine.agenda_log

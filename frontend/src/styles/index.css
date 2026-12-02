@@ -28,25 +28,6 @@
   color-scheme: light;
 }
 
-/* Dark palette: applied when the user picks Dark, or picks System on a dark OS (see theme.ts). */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-page: #0b1020;
-  --color-surface: #141b2d;
-  --color-ink: #e2e8f0;
-  --color-muted: #9aa7bd;
-  --color-primary: #818cf8;
-  --color-primary-hover: #a5b4fc;
-  --color-primary-tint: #1e2142;
-  --color-on-primary: #0b1020;
-  --color-line: #263049;
-  --color-ok: #34d399;
-  --color-ok-tint: #0f2a22;
-  --color-warn: #fbbf24;
-  --color-warn-tint: #2b210c;
-  --color-bad: #f87171;
-  --color-bad-tint: #2e1416;
-}
 
 @layer base {
   html {

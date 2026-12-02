@@ -14,19 +14,9 @@
       "description": "Whole numbers open up some much faster methods."
     },
     {
-      "id": "order",
-      "title": "Current order",
-      "description": "Some methods are much faster on data that is already partly in order."
-    },
-    {
       "id": "requirements",
       "title": "What you need",
       "description": "What must happen, and what would only be nice."
-    },
-    {
-      "id": "priorities",
-      "title": "Your preference",
-      "description": "Used only to choose between methods that all work."
     }
   ],
   "comparison_columns": [

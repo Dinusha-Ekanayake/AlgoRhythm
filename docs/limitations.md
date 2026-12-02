@@ -10,6 +10,10 @@
 
 ## Reasoning
 
+- **Assumed answers.** To keep consultations short, rare details are not asked; the common answer is assumed and listed on the result (for example "the items are in a normal list"). Some become follow-up questions only when relevant (for example memory for lists of 10 million items or more).
+- **Everyday default.** A small, provisional "dependable everyday choice" rating gives a clear answer when the user's answers do not separate the options.
+- **Out-of-scope advice** (text, images, audio, unlabelled data, data too big for memory) names the method an expert would point to, but it is general advice, not a rule-based ranking.
+
 - **Certainty factors are heuristic.** They rank eligible candidates and do not measure performance. The independence assumption between clusters is a simplification, and the clustering is deliberately conservative, so some genuinely distinct evidence may be under-counted.
 - **Gates must be declared by hand.** Questions that only establish applicability are declared per rule (`gates=`). A rule author who forgets a gate makes the policy more conservative, never less.
 - **No backward chaining.** The engine is forward chaining with targeted follow-up questions.

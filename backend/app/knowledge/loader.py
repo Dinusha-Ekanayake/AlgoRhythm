@@ -48,6 +48,9 @@ class Question:
     presets: tuple[dict[str, Any], ...] = ()
     integer: bool = False
     probe: bool = True
+    # When set, the question is not asked by default: this answer is assumed instead (and stated in the result).
+    assume: Any = None
+    assume_note: str = ""
 
     def option_ids(self) -> set[str]:
         return {o.id for o in self.options}
@@ -129,6 +132,8 @@ def _question(raw: dict[str, Any]) -> Question:
         presets=tuple(raw.get("presets", [])),
         integer=raw.get("integer", False),
         probe=raw.get("probe", True),
+        assume=raw.get("assume"),
+        assume_note=raw.get("assume_note", ""),
     )
 
 
@@ -177,6 +182,10 @@ def _check(module: KnowledgeModule) -> None:
             raise ValueError(f"{module.id}: question {q.id} uses unknown step {q.step}")
         if q.id in seen:
             raise ValueError(f"{module.id}: duplicate question {q.id}")
+        if q.assume is not None and q.type == "single" and q.assume not in q.option_ids():
+            raise ValueError(f"{module.id}: question {q.id} assumes unknown option {q.assume}")
+        if q.assume is not None and not q.assume_note:
+            raise ValueError(f"{module.id}: question {q.id} has an assumption without an assume_note")
         seen.add(q.id)
     known = set(load_sources())
     for c in module.candidates:

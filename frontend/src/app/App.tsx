@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api/client'
 import { ErrorBanner } from '../components/ErrorBanner'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
 import { ConsultationStep } from '../features/consultation/ConsultationStep'
 import { Home } from '../features/consultation/Home'
@@ -84,7 +83,6 @@ export function App() {
                 ))}
               </ul>
             </nav>
-            <ThemeToggle />
           </div>
         </div>
       </header>

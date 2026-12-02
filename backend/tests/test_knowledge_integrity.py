@@ -51,8 +51,9 @@ def test_rules_only_ask_questions_that_exist(binding) -> None:
     asked = set(re.findall(r'ask\(\s*"([a-z_]+)"', source))
     defined = {q.id for q in binding.module.questions}
     assert asked <= defined
-    # every defined question can be asked by some rule
-    assert defined <= asked
+    # every defined question is either asked by some rule or has a stated assumed answer
+    assumed = {q.id for q in binding.module.questions if q.assume is not None}
+    assert defined <= asked | assumed
 
 
 def test_algorithms_cite_sources_and_state_assumptions(binding) -> None:

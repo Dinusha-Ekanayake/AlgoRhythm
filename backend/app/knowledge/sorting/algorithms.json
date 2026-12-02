@@ -15,7 +15,8 @@
       "adaptive": true,
       "list_variant": true,
       "simplicity": 0.5,
-      "typical_speed": 0.0
+      "typical_speed": 0.0,
+      "everyday_default": 0.0
     },
     "complexity": [
       {
@@ -76,7 +77,8 @@
       "list_variant": true,
       "list_low_memory": true,
       "simplicity": 0.2,
-      "typical_speed": 0.2
+      "typical_speed": 0.2,
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -126,7 +128,8 @@
       "adaptive": false,
       "list_variant": false,
       "simplicity": 0.0,
-      "typical_speed": 0.4
+      "typical_speed": 0.4,
+      "everyday_default": 0.6
     },
     "complexity": [
       {
@@ -182,7 +185,8 @@
       "adaptive": false,
       "list_variant": false,
       "simplicity": -0.2,
-      "typical_speed": 0.1
+      "typical_speed": 0.1,
+      "everyday_default": 0.3
     },
     "complexity": [
       {
@@ -231,7 +235,8 @@
       "adaptive": false,
       "list_variant": true,
       "simplicity": 0.2,
-      "typical_speed": 0.0
+      "typical_speed": 0.0,
+      "everyday_default": 0.0
     },
     "complexity": [
       {
@@ -280,7 +285,8 @@
       "adaptive": false,
       "list_variant": true,
       "simplicity": -0.3,
-      "typical_speed": 0.0
+      "typical_speed": 0.0,
+      "everyday_default": 0.0
     },
     "complexity": [
       {
@@ -331,7 +337,8 @@
       "list_variant": false,
       "library": true,
       "simplicity": -0.6,
-      "typical_speed": 0.3
+      "typical_speed": 0.3,
+      "everyday_default": 1.0
     },
     "complexity": [
       {

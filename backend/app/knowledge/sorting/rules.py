@@ -36,15 +36,23 @@ class SortingEngine(ConsultationEngine):
     )
     def q_core(self) -> None:
         self.ask("sort_size", reason="Some simple methods are fine for a few hundred items but become very slow for large lists.")
-        self.ask("sort_fits_memory", reason="All the methods here work on data loaded into memory; data too big to load needs a different approach.")
-        self.ask("sort_structure", reason="Heapsort and quicksort jump around the data and only work well on normal lists; merge sort suits linked lists.")
         self.ask("sort_key_type", reason="Counting sort and radix sort are very fast, but only for whole numbers.")
         self.ask("sort_order", reason="Insertion sort and Timsort are much faster when the data is already nearly in order.")
         self.ask("sort_stability", reason="Quicksort and heapsort can swap equal items around, so they are ruled out if equal items must keep their order.")
         self.ask("sort_worst_case", reason="Quicksort and insertion sort can become very slow on some unlucky inputs.")
         self.ask("sort_memory", reason="Merge sort, counting sort, radix sort and Timsort need extra memory about the size of the data.")
-        self.ask("sort_preserve", reason="Keeping the original means sorting a copy, which needs extra memory.")
         self.ask("sort_priority", reason="Used only to choose between methods that already meet everything you need.")
+
+    @rule(
+        "SORT-Q03", "question",
+        Answer(q="sort_size", v=P(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 10_000_000)),
+        conditions="Very large list (10 million items or more).",
+        conclusion="Ask whether the data fits in memory.",
+        explanation="Lists this large may not fit in memory, and then none of these in-memory methods apply.",
+        status="sourced", sources=("CLRS4",),
+    )
+    def q_fits_memory(self) -> None:
+        self.ask("sort_fits_memory")
 
     @rule(
         "SORT-Q02", "question",
@@ -173,6 +181,11 @@ class SortingEngine(ConsultationEngine):
     )
     def v_external(self) -> None:
         self.unsupported(
+            advice=(
+                "External merge sort",
+                "Sort chunks that fit in memory, save each sorted chunk to disk, then merge the chunks. Databases (ORDER BY) and tools such as GNU sort do this for you.",
+                "If the data lives in a database, let the database sort it with an index or ORDER BY.",
+            ),
             steps=(
                 "Use an external merge sort: sort memory-sized chunks, write them out, then k-way merge the runs.",
                 "If the data is in a database, let the database sort it (ORDER BY), ideally with a suitable index.",
@@ -446,6 +459,19 @@ class SortingEngine(ConsultationEngine):
         self.condition(c, "sort_fits_memory")
 
     # ---------------------------------------------------------- suitability
+    @rule(
+        "SORT-S18", "suitability",
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="everyday_default", value=MATCH.s),
+        conditions="Always; candidate has an everyday-default rating.",
+        conclusion="Give dependable general-purpose choices a small head start.",
+        explanation="{name} is a dependable everyday choice.",
+        weight=0.35, dim="everyday", sources=H,
+    )
+    def s_everyday_default(self, c: str, s: float) -> None:
+        # Small weight in its own dimension: it only decides when your answers do not.
+        self.support(c, factor=s)
+
     @rule(
         "SORT-S01", "suitability",
         Answer(q="sort_order", v="nearly_sorted"),
