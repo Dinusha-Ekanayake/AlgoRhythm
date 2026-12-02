@@ -29,7 +29,7 @@ test('home shows the three categories', async ({ page }) => {
 test('a full sorting consultation by keyboard reaches an explained recommendation', async ({ page }) => {
   await page.getByRole('button', { name: /^Sorting.*Start consultation/ }).click()
   await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible()
-  await page.getByRole('button', { name: 'About 5,000' }).click()
+  await page.getByRole('radio', { name: /^Small/ }).check({ force: true })
   await page.getByRole('radio', { name: /Several fields or my own rule/ }).check({ force: true })
   await page.getByRole('radio', { name: /Almost in order already/ }).check({ force: true })
   await page.keyboard.press('Tab')

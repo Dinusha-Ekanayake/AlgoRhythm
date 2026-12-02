@@ -28,7 +28,7 @@ export interface Question {
   max: number | null
   integer: boolean
   unit: string
-  presets: { label: string; value: number }[]
+  presets: { label: string; description?: string; value: number }[]
   why: string
   asked_by: string
   answer: AnswerValue | null

@@ -109,15 +109,18 @@
     "unit": "rows",
     "presets": [
       {
-        "label": "About 500",
+        "label": "Small",
+        "description": "Under 1,000 rows",
         "value": 500
       },
       {
-        "label": "About 20,000",
+        "label": "Medium",
+        "description": "1,000 to 100,000 rows",
         "value": 20000
       },
       {
-        "label": "About 1 million",
+        "label": "Large",
+        "description": "Over 100,000 rows",
         "value": 1000000
       }
     ],
@@ -134,16 +137,19 @@
     "unit": "columns",
     "presets": [
       {
-        "label": "About 10",
+        "label": "Few",
+        "description": "Under 20 columns",
         "value": 10
       },
       {
-        "label": "About 200",
-        "value": 200
+        "label": "Some",
+        "description": "20 to 500 columns",
+        "value": 100
       },
       {
-        "label": "About 50,000",
-        "value": 50000
+        "label": "Many",
+        "description": "Over 500 columns",
+        "value": 5000
       }
     ],
     "help": "Count the columns other than the one you want to predict."
@@ -373,15 +379,18 @@
     "unit": "time points",
     "presets": [
       {
-        "label": "About 36",
+        "label": "Short",
+        "description": "Under 50 points, e.g. 3 years of monthly data",
         "value": 36
       },
       {
-        "label": "About 365",
+        "label": "Medium",
+        "description": "Hundreds, e.g. a year of daily data",
         "value": 365
       },
       {
-        "label": "About 2,000",
+        "label": "Long",
+        "description": "Thousands of points",
         "value": 2000
       }
     ]

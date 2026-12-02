@@ -29,13 +29,29 @@ describe('QuestionField', () => {
     const onChange = vi.fn()
     const q = question({ id: 'sort_size', type: 'count', options: [], min: 0, integer: true, prompt: 'How many items?' })
     render(<QuestionField question={q} value={undefined} onChange={onChange} />)
-    const input = screen.getByLabelText('How many items?')
+    const input = screen.getByLabelText(/Or type the number/)
     await userEvent.type(input, 'abc')
     expect(screen.getByRole('alert')).toHaveTextContent(/whole number/)
     expect(onChange).toHaveBeenLastCalledWith(null)
     await userEvent.clear(input)
     await userEvent.type(input, '1,500')
     expect(onChange).toHaveBeenLastCalledWith(1500)
+  })
+
+  it('offers size tiles that set a representative number', async () => {
+    const onChange = vi.fn()
+    const q = question({
+      id: 'sort_size',
+      type: 'count',
+      options: [],
+      min: 0,
+      integer: true,
+      presets: [{ label: 'Small', description: 'Hundreds to a few thousand', value: 2000 }],
+    })
+    render(<QuestionField question={q} value={undefined} onChange={onChange} number={1} />)
+    await userEvent.click(screen.getByRole('radio', { name: /Small/ }))
+    expect(onChange).toHaveBeenLastCalledWith(2000)
+    expect(screen.getByText('1.')).toBeInTheDocument()
   })
 
   it('does not submit a reversed range', async () => {

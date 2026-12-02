@@ -8,27 +8,38 @@ interface QuestionFieldProps {
   value: AnswerValue | undefined
   error?: string
   onChange: (value: AnswerValue | null) => void
+  /** Position on the page, shown before the question ("1."). */
+  number?: number
 }
 
 const tileBase =
-  'group relative flex w-full cursor-pointer flex-col rounded-xl border bg-surface px-4 py-3 text-left transition-colors hover:border-primary/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary'
-const tileOn = 'border-primary bg-primary-tint ring-1 ring-primary'
-const tileOff = 'border-line'
+  'flex w-full cursor-pointer flex-col rounded-xl border px-4 py-3 text-left transition-colors hover:border-primary/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary'
+const tileOn = 'border-primary bg-primary-tint'
+const tileOff = 'border-line bg-surface'
+const GRID = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'
 
-export function QuestionField({ question, value, error, onChange }: QuestionFieldProps) {
+export function QuestionField({ question, value, error, onChange, number }: QuestionFieldProps) {
   const id = useId()
   const helpId = `${id}-help`
   const errorId = `${id}-error`
   const describedBy = [question.help ? helpId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined
 
   return (
-    <fieldset className="space-y-3" aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
-      <legend className="text-base font-semibold text-ink">{question.prompt}</legend>
+    <fieldset
+      className="space-y-4 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6"
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
+    >
+      <legend className="float-left w-full text-lg font-semibold text-ink">
+        {number !== undefined && <span className="text-primary">{number}. </span>}
+        {question.prompt}
+      </legend>
       {question.help && (
-        <p id={helpId} className="-mt-1 text-sm text-muted">
+        <p id={helpId} className="clear-both -mt-1 text-sm text-muted">
           {question.help}
         </p>
       )}
+      <div className="clear-both" />
       {question.type === 'single' && <SingleChoice question={question} value={value} onChange={onChange} />}
       {question.type === 'multi' && <MultiChoice question={question} value={value} onChange={onChange} />}
       {question.type === 'count' && <CountInput question={question} value={value} onChange={onChange} />}
@@ -43,7 +54,7 @@ export function QuestionField({ question, value, error, onChange }: QuestionFiel
           <HelpCircle aria-hidden className="size-3.5" /> Why are you asking?
         </summary>
         <p className="mt-1 pl-5">
-          {question.why} <span className="font-mono text-xs text-muted">({question.asked_by})</span>
+          {question.why}
         </p>
       </details>
     </fieldset>
@@ -68,18 +79,8 @@ function Tile({
   return (
     <label className={`${tileBase} ${checked ? tileOn : tileOff}`}>
       <input type={type} name={name} checked={checked} onChange={onSelect} className="sr-only" />
-      <span className="flex items-center gap-2 font-medium text-ink">
-        <span
-          aria-hidden
-          className={`grid size-4 shrink-0 place-items-center border ${type === 'radio' ? 'rounded-full' : 'rounded'} ${
-            checked ? 'border-primary bg-primary' : 'border-muted bg-surface'
-          }`}
-        >
-          {checked && <span className={`size-1.5 bg-on-primary ${type === 'radio' ? 'rounded-full' : 'rounded-sm'}`} />}
-        </span>
-        {label}
-      </span>
-      {description && <span className="mt-0.5 pl-6 text-sm text-muted">{description}</span>}
+      <span className={`font-semibold ${checked ? 'text-primary' : 'text-ink'}`}>{label}</span>
+      {description && <span className="mt-1 text-sm text-muted">{description}</span>}
     </label>
   )
 }
@@ -87,7 +88,7 @@ function Tile({
 function SingleChoice({ question, value, onChange }: Omit<QuestionFieldProps, 'error'>) {
   const name = useId()
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className={GRID}>
       {question.options.map((o) => (
         <Tile
           key={o.id}
@@ -120,7 +121,7 @@ function MultiChoice({ question, value, onChange }: Omit<QuestionFieldProps, 'er
     onChange(exclusive ? [optionId] : [...selected.filter((v) => !exclusiveIds.includes(v)), optionId])
   }
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className={GRID}>
       {question.options.map((o) => (
         <Tile
           key={o.id}
@@ -168,23 +169,48 @@ function CountInput({ question, value, onChange }: Omit<QuestionFieldProps, 'err
     onChange(inRange ? n : null)
   }
 
+  const pick = (n: number) => {
+    setDraft('')
+    setInvalid(false)
+    onChange(n)
+  }
+  const isPreset = typeof value === 'number' && question.presets.some((p) => p.value === value)
+  const name = useId()
+
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={inputId} className="sr-only">
-          {question.prompt}
+    <div className="space-y-3">
+      <div className={GRID}>
+        {question.presets.map((p) => (
+          <Tile key={p.label} name={name} type="radio" checked={value === p.value} label={p.label} description={p.description} onSelect={() => pick(p.value)} />
+        ))}
+        {question.allow_unknown && (
+          <Tile
+            name={name}
+            type="radio"
+            checked={isUnknown}
+            label={question.unknown_label}
+            onSelect={() => {
+              setDraft('')
+              setInvalid(false)
+              onChange(UNKNOWN)
+            }}
+          />
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <label htmlFor={inputId} className="text-muted">
+          Or type the number:
         </label>
         <input
           id={inputId}
           inputMode="numeric"
-          value={isUnknown ? '' : draft}
-          disabled={isUnknown}
+          value={isUnknown || isPreset ? '' : draft}
           onChange={(e) => commit(e.target.value)}
           aria-invalid={invalid || undefined}
           placeholder="e.g. 5000"
-          className="w-40 rounded-lg border border-line bg-surface px-3 py-2 font-mono text-ink disabled:bg-page"
+          className="w-32 rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-ink"
         />
-        {question.unit && <span className="text-sm text-muted">{question.unit}</span>}
+        {question.unit && <span className="text-muted">{question.unit}</span>}
       </div>
       {invalid && (
         <p className="text-sm text-bad" role="alert">
@@ -192,37 +218,6 @@ function CountInput({ question, value, onChange }: Omit<QuestionFieldProps, 'err
           {question.min !== null ? ` from ${question.min.toLocaleString()}` : ''}.
         </p>
       )}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Quick estimates">
-        {question.presets.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            onClick={() => commit(String(p.value))}
-            aria-pressed={value === p.value}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              value === p.value ? 'border-primary bg-primary-tint text-primary' : 'border-line bg-surface text-muted hover:border-primary/60'
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-        {question.allow_unknown && (
-          <button
-            type="button"
-            onClick={() => {
-              setDraft('')
-              setInvalid(false)
-              onChange(isUnknown ? null : UNKNOWN)
-            }}
-            aria-pressed={isUnknown}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              isUnknown ? 'border-primary bg-primary-tint text-primary' : 'border-line bg-surface text-muted hover:border-primary/60'
-            }`}
-          >
-            {question.unknown_label}
-          </button>
-        )}
-      </div>
     </div>
   )
 }

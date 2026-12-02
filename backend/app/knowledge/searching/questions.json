@@ -35,16 +35,19 @@
     "unit": "items",
     "presets": [
       {
-        "label": "About 50",
+        "label": "Small",
+        "description": "Under 100 items",
         "value": 50
       },
       {
-        "label": "About 50,000",
-        "value": 50000
+        "label": "Medium",
+        "description": "Hundreds to thousands",
+        "value": 5000
       },
       {
-        "label": "About 10 million",
-        "value": 10000000
+        "label": "Large",
+        "description": "Tens of thousands or more",
+        "value": 100000
       }
     ],
     "help": "A rough guess is fine."
@@ -174,16 +177,19 @@
     "unit": "places",
     "presets": [
       {
-        "label": "About 100",
+        "label": "Small",
+        "description": "Under 500 places",
         "value": 100
       },
       {
-        "label": "About 5,000",
+        "label": "Medium",
+        "description": "A few thousand places",
         "value": 5000
       },
       {
-        "label": "About 1 million",
-        "value": 1000000
+        "label": "Large",
+        "description": "Tens of thousands or more",
+        "value": 100000
       }
     ],
     "help": "On a map these are towns or junctions; in a social network, people; in a course plan, courses."

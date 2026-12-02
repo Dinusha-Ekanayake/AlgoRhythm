@@ -60,15 +60,16 @@ export function ConsultationStep({ consultation, categoryTitle }: ConsultationSt
       )}
 
       <form
-        className="mt-6 space-y-8"
+        className="mt-6 space-y-5"
         onSubmit={(e) => {
           e.preventDefault()
           if (unanswered.length === 0 && !state.loading) next()
         }}
       >
-        {questions.map((q) => (
+        {questions.map((q, i) => (
           <QuestionField
             key={`${q.id}-${state.step}`}
+            number={i + 1}
             question={q}
             value={state.answers[q.id]}
             error={issues.get(q.id)}
