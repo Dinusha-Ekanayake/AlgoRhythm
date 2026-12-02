@@ -1,4 +1,4 @@
-import type { Answers, Category, CategoryId, EvaluateResponse, KnowledgeOverview } from '../types/api'
+import type { Answers, Category, CategoryId, EvaluateResponse, KnowledgeOverview, UserRuleIn } from '../types/api'
 
 export class ApiError extends Error {
   readonly status: number
@@ -25,8 +25,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok) {
     let issues: { question: string; message: string }[] = []
+    let detail = ''
     try {
       const body = await response.json()
+      if (typeof body.detail === 'string') detail = body.detail
       if (Array.isArray(body.detail)) {
         issues = body.detail.map((d: { question?: string; loc?: unknown[]; message?: string; msg?: string }) => ({
           question: d.question ?? String(d.loc?.at(-1) ?? ''),
@@ -37,9 +39,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // Non-JSON error body: fall through to the generic message.
     }
     const message =
-      response.status === 422 ? 'Some answers were not accepted.' : `The server returned an error (${response.status}).`
+      detail || (response.status === 422 ? 'Some answers were not accepted.' : `The server returned an error (${response.status}).`)
     throw new ApiError(message, response.status, issues)
   }
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
@@ -50,5 +53,14 @@ export const api = {
     request<EvaluateResponse>('/api/consultations/evaluate', {
       method: 'POST',
       body: JSON.stringify({ category, answers }),
+    }),
+  addRule: (category: CategoryId, rule: UserRuleIn) =>
+    request<{ id: string }>(`/api/knowledge/${category}/rules`, { method: 'POST', body: JSON.stringify(rule) }),
+  deleteRule: (category: CategoryId, ruleId: string) =>
+    request<void>(`/api/knowledge/${category}/rules/${encodeURIComponent(ruleId)}`, { method: 'DELETE' }),
+  setRuleEnabled: (category: CategoryId, ruleId: string, enabled: boolean) =>
+    request<{ enabled: boolean }>(`/api/knowledge/${category}/rules/${encodeURIComponent(ruleId)}/enabled`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
     }),
 }

@@ -9,8 +9,8 @@ It was built for the CM3610 Expert Systems assignment: investigate expert-system
 | Module | Candidates |
 |---|---|
 | **Sorting** (in memory) | Bubble, selection, insertion, merge, quick, heap, counting, radix (LSD) sort, Timsort |
-| **Searching & Pathfinding** | Linear and binary search; BFS, DFS, iterative deepening, uniform-cost search, Dijkstra, A*, Bellman-Ford, Floyd-Warshall |
-| **Machine Learning** | Classification and regression: logistic/linear/ridge regression, decision tree, random forest, gradient boosting (scikit-learn, XGBoost, LightGBM, CatBoost), SVM/SVR, k-NN, Gaussian Naive Bayes. Time-series forecasting: exponential smoothing (ETS), ARIMA/SARIMA, Prophet, LightGBM with lag features |
+| **Searching** | Linear and binary search; BFS, DFS, iterative deepening, uniform-cost search, greedy best-first search, Dijkstra, A*, Bellman-Ford, Floyd-Warshall |
+| **Machine Learning** | Classification and regression: logistic/linear/ridge regression, decision tree, random forest, gradient boosting (scikit-learn, XGBoost, LightGBM, CatBoost), SVM/SVR, k-NN, Gaussian Naive Bayes, neural network (MLP). Time-series forecasting: exponential smoothing (ETS), ARIMA/SARIMA, Prophet, LightGBM with lag features |
 
 The recommendations come from **Experta** forward-chaining rules (189 rules in total) and from documented knowledge files. There is no hard-coded decision tree in the frontend.
 
@@ -65,7 +65,7 @@ cd frontend && npx playwright test                            # 12 browser smoke
 
 ## Using it
 
-1. Choose **Sorting**, **Searching & Pathfinding** or **Machine Learning**. **Back** returns to the previous step (or, on the first step, to the category choice).
+1. Choose **Sorting**, **Searching** or **Machine Learning**. **Back** returns to the previous step (or, on the first step, to the category choice).
 2. Answer each short step. "Not sure" is always available where it makes sense, and **Why are you asking?** shows which rule asked the question.
 3. Read the result:
    - the recommended algorithm, or several when they are equally plausible;
@@ -76,6 +76,8 @@ cd frontend && npx playwright test                            # 12 browser smoke
 4. Edit any answer from the results page. The engine re-runs from scratch, so no conclusion survives from an earlier answer.
 
 The **Knowledge base** page lists every rule with its salience, sources and review status. The **How it works** page maps each lecture characteristic to where it can be seen in the application.
+
+**Editing the knowledge base.** On the Knowledge base page, **Add a rule** creates an IF ... THEN rule (IF these answers, THEN recommend more, recommend less, rule out, or add advice, FOR these algorithms). Built-in rules that judge algorithms can be switched off and on. Edits are validated, saved as JSON in `backend/data/user_rules/<module>.json`, turned into real Experta rules, and used from the next consultation on. Question and answer-checking rules cannot be switched off.
 
 ## Repository layout
 

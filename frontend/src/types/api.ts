@@ -175,10 +175,44 @@ export interface RuleMeta {
   conclusion: string
   explanation: string
   sources: string[]
-  status: 'sourced' | 'provisional' | 'expert_reviewed'
+  status: 'sourced' | 'provisional' | 'expert_reviewed' | 'user_defined'
   weight: number | null
   dimension: string | null
   gates: string[]
+  /** False when the rule has been switched off in the knowledge-base editor. */
+  enabled: boolean
+  /** Whether this built-in rule may be switched off. */
+  switchable: boolean
+  /** Added through the knowledge-base editor. */
+  user: boolean
+  spec?: UserRuleIn & { id: string }
+}
+
+export type RuleAction = 'support' | 'penalise' | 'exclude' | 'note'
+export type ConditionOperator = 'is' | 'includes' | 'at_least' | 'at_most'
+
+export interface RuleCondition {
+  question: string
+  operator: ConditionOperator
+  value: string | number
+}
+
+export interface UserRuleIn {
+  title: string
+  conditions: RuleCondition[]
+  action: RuleAction
+  candidates: string[]
+  strength: number
+  explanation: string
+}
+
+export interface EditorQuestion {
+  id: string
+  prompt: string
+  type: 'single' | 'multi' | 'count'
+  allow_unknown: boolean
+  unknown_label: string
+  options: { id: string; label: string }[]
 }
 
 export interface ModuleKnowledge {
@@ -203,6 +237,7 @@ export interface ModuleKnowledge {
   heuristics: { id: string; value: number; status: string; source: string; note: string }[]
   rules: RuleMeta[]
   rule_counts: Record<string, number>
+  editor: { actions: RuleAction[]; questions: EditorQuestion[] }
 }
 
 export interface Source {

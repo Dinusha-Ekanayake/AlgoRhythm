@@ -43,6 +43,7 @@ REVIEW_STATUSES = (
     "sourced",  # correctness condition or property backed by a cited source
     "provisional",  # practical heuristic, not yet reviewed by a domain expert
     "expert_reviewed",  # reviewed by a named local expert (none yet)
+    "user_defined",  # added through the knowledge-base editor
 )
 
 

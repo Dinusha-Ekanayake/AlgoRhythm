@@ -29,7 +29,8 @@ The three classic expert-system components map onto it as follows:
 | `services/validation.py` | Rejects unknown questions, invalid options, wrong types, non-finite numbers, reversed or out-of-bounds ranges, and contradictory multi-select answers (an exclusive option combined with others). |
 | `services/consultation.py` | Settles relevant questions to a fixed point, decides when a consultation is complete, and re-runs the engine for "what would change". |
 | `services/results.py` | Decides eligibility, then aggregates CFs, then ranks and assigns a status. |
-| `services/knowledge.py` | Read-only views for the knowledge explorer. |
+| `services/knowledge.py` | Views of the knowledge base for the knowledge explorer and editor. |
+| `knowledge/user_rules.py` | Knowledge acquisition: validates and stores rules added in the editor (JSON), switches built-in rules off, and builds a configured engine subclass with the added rules as real Experta rules. |
 
 ## Reasoning pipeline
 
@@ -79,6 +80,7 @@ Working memory is rebuilt from the submitted answers on every request, so retrac
 | `GET /api/categories` | Module metadata |
 | `POST /api/consultations/evaluate` | `{category, answers, explain_changes?}` → the asked questions (with *why*), the pending ids, ignored answers, and the result once complete |
 | `GET /api/knowledge`, `GET /api/knowledge/{category}` | Rules, algorithms, thresholds, sources |
+| `POST /api/knowledge/{category}/rules`, `DELETE .../rules/{id}`, `PUT .../rules/{id}/enabled` | Add or delete a user rule; switch a built-in rule off or on |
 | `GET /api/scenarios`, `GET /api/scenarios/{id}` | Fictional example cases (answer sets) used by the tests and the demo guide; not shown in the UI |
 
 Validation errors return HTTP 422 with `[{question, message}]`. Endpoints are synchronous because inference is CPU-bound, so FastAPI runs them in its thread pool. A complete evaluation, including counterfactual re-runs, takes about 0.02 to 0.3 s locally.

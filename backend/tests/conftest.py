@@ -103,3 +103,14 @@ def ml_run() -> Callable[..., dict[str, Any]]:
 @pytest.fixture(scope="session")
 def client() -> TestClient:
     return TestClient(create_app())
+
+
+@pytest.fixture(autouse=True)
+def _isolated_user_rules(tmp_path, monkeypatch):
+    """Tests never read or write the real knowledge-base edits."""
+    from app.knowledge import user_rules
+
+    monkeypatch.setenv("ALGORHYTHM_USER_RULES_DIR", str(tmp_path / "user_rules"))
+    user_rules._CACHE.clear()
+    yield
+    user_rules._CACHE.clear()

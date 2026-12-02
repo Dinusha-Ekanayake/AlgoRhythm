@@ -6,6 +6,7 @@ import pytest
 
 from app.engine.registry import rules_of
 from app.knowledge.loader import load_sources
+from app.knowledge.modules import base_engine
 from app.knowledge.modules import CATEGORY_IDS, get_binding
 
 HEURISTIC = "ALGORHYTHM-HEURISTIC"
@@ -47,7 +48,7 @@ def test_heuristic_thresholds_are_provisional(binding) -> None:
 
 
 def test_rules_only_ask_questions_that_exist(binding) -> None:
-    source = open(__import__("inspect").getsourcefile(binding.engine_cls), encoding="utf-8").read()
+    source = open(__import__("inspect").getsourcefile(base_engine(binding.module.id)), encoding="utf-8").read()
     asked = set(re.findall(r'ask\(\s*"([a-z_]+)"', source))
     defined = {q.id for q in binding.module.questions}
     assert asked <= defined

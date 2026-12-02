@@ -1,11 +1,13 @@
+import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../../api/client'
 import { ErrorBanner } from '../../components/ErrorBanner'
-import type { KnowledgeOverview, ModuleKnowledge } from '../../types/api'
+import type { CategoryId, KnowledgeOverview, ModuleKnowledge, RuleMeta, UserRuleIn } from '../../types/api'
+import { RuleEditor } from './RuleEditor'
 
 type Tab = 'rules' | 'algorithms' | 'heuristics' | 'sources'
 
-/** Read-only view of the knowledge base: rules with review status, algorithms, sources. */
+/** The knowledge base: rules (add your own, switch built-in ones off), algorithms, thresholds and sources. */
 export function KnowledgeExplorer() {
   const [data, setData] = useState<KnowledgeOverview | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
@@ -13,6 +15,8 @@ export function KnowledgeExplorer() {
   const [tab, setTab] = useState<Tab>('rules')
   const [typeFilter, setTypeFilter] = useState('all')
   const [attempt, setAttempt] = useState(0)
+  const [editing, setEditing] = useState(false)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     let active = true
@@ -29,6 +33,23 @@ export function KnowledgeExplorer() {
   if (!data) return <p role="status" className="text-muted">Loading the knowledge base...</p>
 
   const module = data.modules.find((m) => m.id === moduleId) as ModuleKnowledge
+  const reload = () => setAttempt((a) => a + 1)
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    setNotice('')
+    try {
+      await work()
+      setNotice(done)
+      reload()
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'The change could not be saved.')
+    }
+  }
+  const saveRule = async (category: CategoryId, rule: UserRuleIn) => {
+    const saved = await api.addRule(category, rule)
+    setEditing(false)
+    setNotice(`Rule ${saved.id} added. It is used in every new consultation.`)
+    reload()
+  }
   const provisional = data.modules.flatMap((m) => m.rules).filter((r) => r.status === 'provisional').length
   const total = data.modules.reduce((n, m) => n + m.rules.length, 0)
 
@@ -73,55 +94,47 @@ export function KnowledgeExplorer() {
       </div>
 
       {tab === 'rules' && (
-        <div className="space-y-3">
-          <label className="text-sm text-muted">
-            Rule type{' '}
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="ml-1 rounded-md border border-line bg-surface px-2 py-1 text-ink">
-              <option value="all">All ({module.rules.length})</option>
-              {data.rule_types.map((t) => (
-                <option key={t} value={t}>
-                  {t} ({module.rule_counts[t] ?? 0})
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-            <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="border-b border-line bg-page text-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Rule</th>
-                  <th className="px-3 py-2 font-medium">Type</th>
-                  <th className="px-3 py-2 font-medium">IF</th>
-                  <th className="px-3 py-2 font-medium">THEN</th>
-                  <th className="px-3 py-2 font-medium">Weight</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Sources</th>
-                </tr>
-              </thead>
-              <tbody>
-                {module.rules
-                  .filter((r) => typeFilter === 'all' || r.type === typeFilter)
-                  .map((r) => (
-                    <tr key={r.id} className="border-b border-line align-top last:border-0">
-                      <td className="px-3 py-2 font-mono text-xs text-ink">{r.id}</td>
-                      <td className="px-3 py-2 text-muted">
-                        {r.type}
-                      </td>
-                      <td className="px-3 py-2 text-ink">{r.conditions}</td>
-                      <td className="px-3 py-2 text-muted">{r.conclusion}</td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        {r.weight === null ? '-' : `${r.weight > 0 ? '+' : ''}${r.weight}`}
-                        {r.dimension && <span className="block text-muted">{r.dimension}</span>}
-                      </td>
-                      <td className="px-3 py-2">
-                        <span className={r.status === 'provisional' ? 'text-warn' : 'text-ok'}>{r.status}</span>
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs text-muted">{r.sources.join(', ')}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="text-sm text-muted">
+              Rule type{' '}
+              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="ml-1 rounded-md border border-line bg-surface px-2 py-1 text-ink">
+                <option value="all">All ({module.rules.length})</option>
+                {data.rule_types.map((t) => (
+                  <option key={t} value={t}>
+                    {t} ({module.rule_counts[t] ?? 0})
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
+              >
+                <Plus aria-hidden className="size-4" /> Add a rule
+              </button>
+            )}
           </div>
+          {notice && (
+            <p role="status" className="rounded-lg border border-primary/30 bg-primary-tint px-3 py-2 text-sm text-ink">
+              {notice}
+            </p>
+          )}
+          {editing && <RuleEditor module={module} onSave={saveRule} onCancel={() => setEditing(false)} />}
+          <ul className="space-y-3">
+            {module.rules
+              .filter((r) => typeFilter === 'all' || r.type === typeFilter)
+              .map((r) => (
+                <RuleCard
+                  key={r.id}
+                  rule={r}
+                  onToggle={(enabled) => run(() => api.setRuleEnabled(module.id, r.id, enabled), `${r.id} switched ${enabled ? 'on' : 'off'}.`)}
+                  onDelete={() => run(() => api.deleteRule(module.id, r.id), `${r.id} deleted.`)}
+                />
+              ))}
+          </ul>
         </div>
       )}
 
@@ -177,5 +190,49 @@ export function KnowledgeExplorer() {
         </ul>
       )}
     </div>
+  )
+}
+
+function RuleCard({ rule, onToggle, onDelete }: { rule: RuleMeta; onToggle: (enabled: boolean) => void; onDelete: () => void }) {
+  return (
+    <li className={`rounded-xl border bg-surface p-4 text-sm ${rule.enabled ? 'border-line' : 'border-dashed border-line opacity-60'}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-xs font-semibold text-ink">{rule.id}</span>
+        <span className="rounded-full bg-page px-2 py-0.5 text-xs text-muted">{rule.type}</span>
+        <span className={`text-xs ${rule.status === 'provisional' ? 'text-warn' : rule.user ? 'text-primary' : 'text-ok'}`}>
+          {rule.user ? 'added by you' : rule.status}
+        </span>
+        {rule.weight !== null && (
+          <span className="font-mono text-xs text-muted">
+            weight {rule.weight > 0 ? '+' : ''}
+            {rule.weight}
+          </span>
+        )}
+        <span className="ml-auto flex items-center gap-2">
+          {rule.switchable && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
+              <input type="checkbox" checked={rule.enabled} onChange={(e) => onToggle(e.target.checked)} className="size-4 accent-primary" />
+              {rule.enabled ? 'On' : 'Off'}
+            </label>
+          )}
+          {rule.user && (
+            <button type="button" onClick={onDelete} className="inline-flex items-center gap-1 text-xs font-medium text-bad hover:underline">
+              <Trash2 aria-hidden className="size-3.5" /> Delete
+            </button>
+          )}
+        </span>
+      </div>
+      {rule.spec?.title && <p className="mt-2 font-medium text-ink">{rule.spec.title}</p>}
+      <p className="mt-2 text-ink">
+        <span className="font-semibold text-primary">IF </span>
+        {rule.conditions}
+      </p>
+      <p className="mt-1 text-ink">
+        <span className="font-semibold text-primary">THEN </span>
+        {rule.conclusion}
+      </p>
+      <p className="mt-1 text-muted">{rule.explanation}</p>
+      <p className="mt-2 font-mono text-xs text-muted">{rule.sources.join(', ')}</p>
+    </li>
   )
 }
