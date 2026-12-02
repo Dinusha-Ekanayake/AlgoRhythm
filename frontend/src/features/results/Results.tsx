@@ -1,9 +1,9 @@
-import { ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, StickyNote, Table2, Workflow, X } from 'lucide-react'
+import { Check, ChevronDown, GitBranch, Lightbulb, ListChecks, Pencil, RotateCcw, StickyNote, Table2, Workflow, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
 import { ErrorBanner } from '../../components/ErrorBanner'
-import { CandidateCard, OptionRow } from './CandidateCard'
+import { CandidateCard, ConfidenceMeter, OptionRow } from './CandidateCard'
 import { ComparisonTable } from './ComparisonTable'
 import { ReasoningPanel } from './ReasoningPanel'
 
@@ -110,6 +110,19 @@ export function Results({ consultation, categoryTitle }: ResultsProps) {
             ))}
           </ul>
         </div>
+      ),
+    })
+  }
+  const nextSteps = result.unsupported.filter((u) => u.advice).flatMap((u) => u.next_steps)
+  if (nextSteps.length > 0) {
+    details.push({
+      id: 'steps', label: 'Next steps', title: 'Useful next steps', icon: ListChecks, count: nextSteps.length,
+      content: (
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
+          {nextSteps.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
       ),
     })
   }
@@ -307,31 +320,67 @@ function ConflictView({ result, onEdit }: { result: ConsultationResult; onEdit: 
   )
 }
 
+/** Named method for requests outside the detailed rules: same layout as a normal recommendation. */
 function AdviceView({ result }: { result: ConsultationResult }) {
+  const [showAlternative, setShowAlternative] = useState(false)
+  const advised = result.unsupported.filter((u) => u.advice)
+  const plain = result.unsupported.filter((u) => !u.advice)
   return (
     <div className="space-y-4">
-      {result.unsupported.map((u) =>
-        u.advice ? (
-          <article key={u.rule} className="rounded-2xl border border-primary/40 bg-surface p-6 shadow-sm ring-1 ring-primary/10">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Recommended</p>
-            <h3 className="mt-1 text-2xl font-semibold sm:text-3xl tracking-tight text-ink">{u.advice.name}</h3>
-            <p className="mt-2 text-ink">{u.advice.why}</p>
-            <p className="mt-3 text-sm text-muted">Also consider: {u.advice.also}</p>
-            <p className="mt-4 border-t border-line pt-3 text-sm text-muted">
-              {u.reason} This is general expert advice rather than a detailed rule-based ranking.
-            </p>
-          </article>
-        ) : (
-          <div key={u.rule} className="rounded-xl border border-line bg-surface p-5">
-            <p className="text-ink">{u.reason}</p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
-              {u.next_steps.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
+      {advised.map((u) => {
+        const advice = u.advice as NonNullable<typeof u.advice>
+        return (
+          <div key={u.rule} className="space-y-4">
+            <article className="rounded-2xl border border-primary/40 bg-surface p-6 shadow-sm ring-1 ring-primary/10">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-primary">Recommended</p>
+                  <h3 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{advice.name}</h3>
+                  <p className="mt-2 text-muted">{advice.why}</p>
+                </div>
+                <ConfidenceMeter cf={advice.confidence} />
+              </div>
+              <section className="mt-5" aria-label="Rules fired for this recommendation">
+                <p className="text-sm font-semibold text-ink">Why: rules fired</p>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  <li className="flex gap-2">
+                    <Check aria-label="supports" className="mt-0.5 size-4 shrink-0 text-ok" />
+                    <span className="shrink-0 rounded bg-page px-1.5 py-0.5 font-mono text-xs text-muted">{u.rule}</span>
+                    <span className="text-ink">{u.reason}</span>
+                  </li>
+                </ul>
+              </section>
+              <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+                This is general expert advice: the detailed, ranked rules cover the other cases.
+              </p>
+            </article>
+            <section>
+              <button
+                type="button"
+                aria-expanded={showAlternative}
+                onClick={() => setShowAlternative((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary/60"
+              >
+                {showAlternative ? 'Hide' : 'Show'} alternative solutions (1)
+                <ChevronDown aria-hidden className={`size-4 transition-transform ${showAlternative ? 'rotate-180' : ''}`} />
+              </button>
+              {showAlternative && (
+                <p className="mt-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink">{advice.also}</p>
+              )}
+            </section>
           </div>
-        ),
-      )}
+        )
+      })}
+      {plain.map((u) => (
+        <div key={u.rule} className="rounded-xl border border-line bg-surface p-5">
+          <p className="text-ink">{u.reason}</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
+            {u.next_steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }

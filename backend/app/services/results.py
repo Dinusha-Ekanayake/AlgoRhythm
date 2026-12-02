@@ -161,7 +161,7 @@ def assemble(engine: ConsultationEngine, module: KnowledgeModule) -> dict[str, A
             "rule": f["rule"],
             "reason": f["reason"],
             "next_steps": list(f["steps"]),
-            "advice": dict(zip(("name", "why", "also"), f["advice"])) if f["advice"][0] else None,
+            "advice": dict(zip(("name", "why", "also", "confidence"), f["advice"])) if f["advice"][0] else None,
         }
         for f in sorted(facts_of(engine, Unsupported), key=lambda f: f["rule"])
     ]

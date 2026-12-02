@@ -206,6 +206,7 @@ class MachineLearningEngine(ConsultationEngine):
                 "Random Forest",
                 "It works for predicting both groups and amounts, needs little tuning and is hard to get badly wrong, so it is a safe first model while you check your data.",
                 "Look at the column you want to predict: names of groups means classification, measured amounts means regression; then ask again for a precise recommendation.",
+                0.5,
             ),
             steps=(
                 "Open the data and inspect the column you want to predict.",
@@ -239,21 +240,25 @@ class MachineLearningEngine(ConsultationEngine):
                 "TF-IDF + Logistic Regression",
                 "Turns each text into word scores, then a simple linear model learns from them. Fast, reliable and easy to explain for most text tasks (use Ridge regression instead if you predict a number).",
                 "For very large datasets or harder language tasks, fine-tune a pre-trained transformer such as DistilBERT.",
+                0.7,
             ),
             "images": (
-                "Transfer learning with a pre-trained CNN (for example ResNet or EfficientNet)",
-                "Start from a network already trained on millions of photos and fine-tune it on your images. It works well even with a few hundred labelled images.",
+                "Transfer learning with a pre-trained CNN",
+                "Start from a network already trained on millions of photos (for example ResNet or EfficientNet) and fine-tune it on your images. It works well even with a few hundred labelled images.",
                 "With very little data, use the pre-trained network as a fixed feature extractor and train a logistic regression on top.",
+                0.75,
             ),
             "audio": (
-                "Spectrograms + a pre-trained audio network (for example YAMNet or PANNs)",
-                "Turn each recording into a spectrogram (a picture of its sound) and fine-tune a network already trained on audio.",
+                "Spectrograms with a pre-trained audio network",
+                "Turn each recording into a spectrogram (a picture of its sound) and fine-tune a network already trained on audio, such as YAMNet.",
                 "For simple tasks, summary features such as MFCCs with a random forest can be enough.",
+                0.6,
             ),
             "mixed": (
                 "Convert everything to table columns, then Random Forest",
                 "Reduce each input to numbers and categories (for example word counts for text) so one table describes each example, then use a robust table model.",
                 "If that loses too much information, multi-modal deep learning is needed, which is outside this module.",
+                0.5,
             ),
         }[m]
         self.unsupported(steps=steps, advice=advice, m=m)
@@ -272,6 +277,7 @@ class MachineLearningEngine(ConsultationEngine):
                 "K-Means clustering",
                 "Without recorded answers the computer cannot learn to predict, but it can group similar rows together. K-Means is simple, fast and a good first step.",
                 "If the groups have unusual shapes or there are many outliers, try DBSCAN; to label data for prediction later, label a sample of rows.",
+                0.5,
             ),
             steps=(
                 "Label a representative sample of rows, then return to this consultation.",

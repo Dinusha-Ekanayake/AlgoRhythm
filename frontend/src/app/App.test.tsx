@@ -158,7 +158,7 @@ describe('results', () => {
             rule: 'ML-V02',
             reason: 'Images are not covered by the detailed rules.',
             next_steps: ['Use a vision model.'],
-            advice: { name: 'Transfer learning with a pre-trained CNN', why: 'Works with few images.', also: 'Feature extractor plus logistic regression.' },
+            advice: { name: 'Transfer learning with a pre-trained CNN', why: 'Works with few images.', also: 'Feature extractor plus logistic regression.', confidence: 0.75 },
           },
         ],
       }),
@@ -166,6 +166,11 @@ describe('results', () => {
     expect(screen.getByRole('heading', { name: 'Transfer learning with a pre-trained CNN' })).toBeInTheDocument()
     expect(screen.getByText('Works with few images.')).toBeInTheDocument()
     expect(screen.getByText(/Images are not covered/)).toBeInTheDocument()
+    // Same layout as a normal recommendation: confidence, rules fired, alternatives.
+    expect(screen.getByText('High')).toBeInTheDocument()
+    expect(screen.getByText('ML-V02')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Show alternative solutions \(1\)/ }))
+    expect(screen.getByText('Feature extractor plus logistic regression.')).toBeInTheDocument()
   })
 
   it('still names one option when every option depends on an unsure answer', async () => {

@@ -271,6 +271,7 @@ class SearchingEngine(ConsultationEngine):
                 "Bellman-Ford (to find the problem loop)",
                 "No cheapest route exists while a loop keeps gaining, but Bellman-Ford finds and reports that loop, so you can fix the costs.",
                 "Often the loop is a data error, such as a discount counted twice; once it is fixed, ask again for a normal recommendation.",
+                0.8,
             ),
             steps=(
                 "Run Bellman-Ford from your source: it reports a reachable negative cycle, which lets you show where the model breaks.",

@@ -264,4 +264,5 @@ export interface Advice {
   name: string
   why: string
   also: string
+  confidence: number
 }

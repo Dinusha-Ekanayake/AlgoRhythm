@@ -274,15 +274,15 @@ class ConsultationEngine(KnowledgeEngine):
         )
 
     def unsupported(
-        self, steps: Iterable[str], reason: str | None = None, advice: tuple[str, str, str] | None = None, **fmt: Any
+        self, steps: Iterable[str], reason: str | None = None, advice: tuple[str, str, str, float] | None = None, **fmt: Any
     ) -> None:
-        """Outside the detailed knowledge base. `advice` names the method an expert would point to: (name, why, also)."""
+        """Outside the detailed knowledge base. `advice` names the method an expert would point to: (name, why, also, confidence)."""
         self._assert(
             Unsupported(
                 rule=self._cur().meta.id,
                 reason=self._text(reason, **fmt),
                 steps=tuple(steps),
-                advice=advice or ("", "", ""),
+                advice=advice or ("", "", "", 0.0),
                 evidence=self._cur().provenance,
             )
         )

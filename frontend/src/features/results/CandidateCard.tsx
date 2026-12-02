@@ -12,7 +12,7 @@ interface CandidateCardProps {
 /** Rule ids shown on the card before "and N more". */
 const MAX_RULES = 3
 
-function ConfidenceMeter({ cf }: { cf: number | null }) {
+export function ConfidenceMeter({ cf }: { cf: number | null }) {
   const pct = Math.round(Math.max(cf ?? 0, 0) * 100)
   return (
     <div className="w-full sm:w-48 sm:shrink-0">

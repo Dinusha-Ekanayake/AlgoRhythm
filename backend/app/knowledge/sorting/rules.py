@@ -188,6 +188,7 @@ class SortingEngine(ConsultationEngine):
                 "External merge sort",
                 "Sort chunks that fit in memory, save each sorted chunk to disk, then merge the chunks. Databases (ORDER BY) and tools such as GNU sort do this for you.",
                 "If the data lives in a database, let the database sort it with an index or ORDER BY.",
+                0.85,
             ),
             steps=(
                 "Use an external merge sort: sort memory-sized chunks, write them out, then k-way merge the runs.",
