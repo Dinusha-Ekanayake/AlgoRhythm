@@ -126,6 +126,8 @@ describe('results', () => {
     expect(screen.getAllByText('Confidence').length).toBeGreaterThan(0)
     expect(screen.getByText('SORT-S01')).toBeInTheDocument()
     expect(screen.getByText('Your data is mostly sorted.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Why this recommendation' })).toBeInTheDocument()
+    expect(screen.getByText('Good to know:')).toBeInTheDocument()
     // Alternatives appear on request.
     const toggle = screen.getByRole('button', { name: /Show alternative solutions \(1\)/ })
     expect(document.getElementById('alternatives')).toBeNull()

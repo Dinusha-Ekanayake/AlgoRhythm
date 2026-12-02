@@ -37,7 +37,7 @@
       "Linear decision boundary unless features are engineered",
       "Needs scaling and encoding"
     ],
-    "tradeoff": "Transparent and cheap, but limited to linear relationships in the given features.",
+    "tradeoff": "Easy to explain and cheap to train, but only finds straight-line relationships.",
     "sources": [
       "SKL-LINEAR",
       "ISLR2"
@@ -190,7 +190,7 @@
       "Several hyperparameters to tune",
       "Not readable as a whole"
     ],
-    "tradeoff": "Typically strong on tabular data, but needs tuning and is opaque.",
+    "tradeoff": "Typically very accurate on tables, but needs tuning and is hard to explain.",
     "sources": [
       "SKL-ENSEMBLE",
       "GRINSZTAJN2022"
@@ -239,7 +239,7 @@
       "Training scales poorly beyond tens of thousands of rows",
       "Sensitive to feature scaling and to C and gamma"
     ],
-    "tradeoff": "Flexible boundaries on modest data, but training cost grows quickly with rows.",
+    "tradeoff": "Flexible on modest amounts of data, but training slows down quickly as rows grow.",
     "sources": [
       "SKL-SVM"
     ],
@@ -289,7 +289,7 @@
       "Distances become less informative with many features",
       "Needs scaling"
     ],
-    "tradeoff": "Trivial to fit, but slow and memory-hungry at prediction time.",
+    "tradeoff": "Nothing to train, but slow and memory-hungry when predicting.",
     "sources": [
       "SKL-NEIGHBORS",
       "ISLR2"
@@ -341,7 +341,7 @@
       "Independence and Gaussian assumptions rarely hold, so predicted probabilities are often poorly calibrated",
       "Numerical features only in this variant (CategoricalNB and MultinomialNB are not modelled)"
     ],
-    "tradeoff": "Very cheap baseline, but its assumptions limit accuracy and calibration.",
+    "tradeoff": "A very cheap starting point, but its simple assumptions limit accuracy.",
     "sources": [
       "SKL-NB"
     ],
@@ -391,7 +391,7 @@
       "Linear relationships only",
       "Unstable with strongly correlated features; not uniquely defined with more features than rows"
     ],
-    "tradeoff": "Maximally transparent, but fragile when features outnumber rows or are strongly correlated.",
+    "tradeoff": "The easiest model to explain, but unreliable with many or closely related columns.",
     "sources": [
       "SKL-LINEAR",
       "ISLR2"
@@ -443,7 +443,7 @@
       "Linear relationships only",
       "Penalty strength must be tuned"
     ],
-    "tradeoff": "A safer linear baseline than OLS when features are many or correlated.",
+    "tradeoff": "A safer straight-line model when there are many or closely related columns.",
     "sources": [
       "SKL-LINEAR",
       "ISLR2"
@@ -596,7 +596,7 @@
       "Several hyperparameters to tune",
       "Not readable as a whole"
     ],
-    "tradeoff": "Typically strong on tabular data, but needs tuning and is opaque.",
+    "tradeoff": "Typically very accurate on tables, but needs tuning and is hard to explain.",
     "sources": [
       "SKL-ENSEMBLE",
       "GRINSZTAJN2022"
@@ -645,7 +645,7 @@
       "Training scales poorly beyond tens of thousands of rows",
       "Sensitive to feature scaling and to C and gamma"
     ],
-    "tradeoff": "Flexible boundaries on modest data, but training cost grows quickly with rows.",
+    "tradeoff": "Flexible on modest amounts of data, but training slows down quickly as rows grow.",
     "sources": [
       "SKL-SVM"
     ],
@@ -695,7 +695,7 @@
       "Distances become less informative with many features",
       "Needs scaling"
     ],
-    "tradeoff": "Trivial to fit, but slow and memory-hungry at prediction time.",
+    "tradeoff": "Nothing to train, but slow and memory-hungry when predicting.",
     "sources": [
       "SKL-NEIGHBORS",
       "ISLR2"

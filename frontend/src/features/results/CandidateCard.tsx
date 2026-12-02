@@ -1,4 +1,4 @@
-import { Check, Minus } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { CandidateResult, ComparisonColumn } from '../../types/api'
 import { confidenceWord } from './confidence'
 import { formatBound } from './formatBound'
@@ -10,7 +10,7 @@ interface CandidateCardProps {
 }
 
 /** Rule ids shown on the card before "and N more". */
-const MAX_RULES = 3
+const MAX_RULES = 5
 
 export function ConfidenceMeter({ cf }: { cf: number | null }) {
   const pct = Math.round(Math.max(cf ?? 0, 0) * 100)
@@ -56,23 +56,18 @@ export function CandidateCard({ candidate, facts, heading }: CandidateCardProps)
         </dl>
       )}
 
-      {shown.length > 0 && (
-        <section className="mt-5" aria-label="Rules fired for this recommendation">
-          <p className="text-sm font-semibold text-ink">Why: rules fired</p>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {shown.map((r) => (
-              <li key={r.rule} className="flex gap-2">
-                {r.positive ? (
-                  <Check aria-label="supports" className="mt-0.5 size-4 shrink-0 text-ok" />
-                ) : (
-                  <Minus aria-label="counts against" className="mt-0.5 size-4 shrink-0 text-warn" />
-                )}
-                <span className="shrink-0 rounded bg-page px-1.5 py-0.5 font-mono text-xs text-muted">{r.rule}</span>
-                <span className="text-ink">{r.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <WhyBox name={candidate.name} reasons={candidate.reasons_for.slice(0, 3).map((r) => r.reason)} goodToKnow={candidate.tradeoff} />
+
+      {fired.length > 0 && (
+        <p className="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Rules fired for this recommendation">
+          <span className="font-semibold text-ink">Rules fired:</span>
+          {shown.map((r) => (
+            <span key={r.rule} className={`rounded px-1.5 py-0.5 font-mono ${r.positive ? 'bg-ok-tint text-ok' : 'bg-warn-tint text-warn'}`}>
+              {r.rule}
+            </span>
+          ))}
+          {fired.length > shown.length && <span>and {fired.length - shown.length} more (see Details)</span>}
+        </p>
       )}
 
       {candidate.pipeline.length > 0 && (
@@ -101,5 +96,36 @@ export function OptionRow({ candidate, reason }: { candidate: CandidateResult; r
       )}
       {reason && <span className="basis-full text-sm text-muted">{reason}</span>}
     </li>
+  )
+}
+
+/** Plain-language summary of why this option was chosen, and the main thing to keep in mind. */
+export function WhyBox({ name, reasons, goodToKnow }: { name: string; reasons: string[]; goodToKnow?: string }) {
+  if (reasons.length === 0 && !goodToKnow) return null
+  return (
+    <section className="mt-5 rounded-xl bg-primary-tint p-4" aria-labelledby="why-heading">
+      <h4 id="why-heading" className="text-sm font-semibold text-primary">
+        Why this recommendation
+      </h4>
+      {reasons.length > 0 && (
+        <>
+          {(reasons.length > 1 || goodToKnow) && <p className="mt-1 text-sm text-ink">{name} best fits your answers because:</p>}
+          <ul className="mt-1.5 space-y-1 text-sm text-ink">
+            {reasons.map((r) => (
+              <li key={r} className="flex gap-2">
+                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {goodToKnow && (
+        <p className="mt-2 text-sm text-ink">
+          <span className="font-semibold">Good to know: </span>
+          {goodToKnow}
+        </p>
+      )}
+    </section>
   )
 }

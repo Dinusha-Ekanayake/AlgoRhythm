@@ -46,7 +46,7 @@
       "Quadratic on large inputs that are not nearly sorted",
       "'Nearly sorted' only helps when the number of inversions is small"
     ],
-    "tradeoff": "Minimal overhead and code, but quadratic time once inputs grow.",
+    "tradeoff": "Very little code and fast on small lists, but becomes slow as the list grows.",
     "sources": [
       "CLRS4",
       "KNUTH3"
@@ -98,7 +98,7 @@
       "O(n) extra memory on arrays",
       "Does not exploit existing order in its basic form"
     ],
-    "tradeoff": "Predictable and stable, paid for with an extra buffer on arrays.",
+    "tradeoff": "Reliable and keeps equal items in order, but needs extra memory.",
     "sources": [
       "CLRS4",
       "SEDGEWICK4"
@@ -154,7 +154,7 @@
       "Quadratic worst case unless a guard such as introsort is added",
       "A fixed first/last-element pivot degrades badly on already-sorted input"
     ],
-    "tradeoff": "Strong typical speed in place, without stability or a worst-case guarantee.",
+    "tradeoff": "Very fast on typical data and needs little memory, but can swap equal items and can be slow on unlucky data.",
     "sources": [
       "CLRS4",
       "SEDGEWICK4",
@@ -205,7 +205,7 @@
       "Usually slower than quicksort in practice because of poor cache locality",
       "Needs random access"
     ],
-    "tradeoff": "Hard guarantees on both time and memory, but not stable and usually slower than quicksort.",
+    "tradeoff": "Never slow and needs no extra memory, but can swap equal items and is usually slower than quicksort.",
     "sources": [
       "CLRS4",
       "SEDGEWICK4"
@@ -255,7 +255,7 @@
       "Integer keys with a known, bounded range only",
       "Time and memory grow with the key range, not just the item count"
     ],
-    "tradeoff": "Linear time for compact integer ranges, paid for with memory proportional to the range.",
+    "tradeoff": "Extremely fast for whole numbers in a small range, but needs memory for every possible value.",
     "sources": [
       "CLRS4",
       "KNUTH3"
@@ -305,7 +305,7 @@
       "Integer keys only in this documented variant",
       "Constant factors and memory traffic grow with the number of passes"
     ],
-    "tradeoff": "Linear-time sorting of wide integer keys, with extra memory and several passes over the data.",
+    "tradeoff": "Very fast for large whole numbers, but needs extra memory and several passes over the data.",
     "sources": [
       "CLRS4",
       "KNUTH3",
@@ -363,7 +363,7 @@
       "Complex to implement correctly yourself",
       "Needs O(n) auxiliary memory in the worst case"
     ],
-    "tradeoff": "Excellent general-purpose library sort, but too complex to hand-write for most projects.",
+    "tradeoff": "An excellent general-purpose sort that your language already provides, but too complex to write yourself.",
     "sources": [
       "CPY-LISTSORT",
       "PY-SORTING",
@@ -415,7 +415,7 @@
       "Quadratic even on sorted input",
       "Not stable in the usual swap form"
     ],
-    "tradeoff": "Fewest swaps of the simple sorts, but always quadratic.",
+    "tradeoff": "Moves items the fewest times of the simple sorts, but is always slow on large lists.",
     "sources": [
       "CLRS4",
       "SEDGEWICK4"
@@ -469,7 +469,7 @@
     "limitations": [
       "Quadratic and slower than insertion sort in practice"
     ],
-    "tradeoff": "Good for teaching; insertion sort does the same job faster.",
+    "tradeoff": "Good for learning how sorting works; insertion sort does the same job faster.",
     "sources": [
       "KNUTH3",
       "SEDGEWICK4"

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ConsultationApi } from '../consultation/useConsultation'
 import type { CandidateResult, ComparisonColumn, ConsultationResult, Question } from '../../types/api'
 import { ErrorBanner } from '../../components/ErrorBanner'
-import { CandidateCard, ConfidenceMeter, OptionRow } from './CandidateCard'
+import { CandidateCard, ConfidenceMeter, OptionRow, WhyBox } from './CandidateCard'
 import { ComparisonTable } from './ComparisonTable'
 import { ConflictSetPanel } from './ConflictSetPanel'
 import { ReasoningPanel } from './ReasoningPanel'
@@ -347,6 +347,7 @@ function AdviceView({ result }: { result: ConsultationResult }) {
                 </div>
                 <ConfidenceMeter cf={advice.confidence} />
               </div>
+              <WhyBox name={advice.name} reasons={[u.reason]} />
               <section className="mt-5" aria-label="Rules fired for this recommendation">
                 <p className="text-sm font-semibold text-ink">Why: rules fired</p>
                 <ul className="mt-2 space-y-1.5 text-sm">
@@ -357,9 +358,6 @@ function AdviceView({ result }: { result: ConsultationResult }) {
                   </li>
                 </ul>
               </section>
-              <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-                This is general expert advice: the detailed, ranked rules cover the other cases.
-              </p>
             </article>
             <section>
               <button

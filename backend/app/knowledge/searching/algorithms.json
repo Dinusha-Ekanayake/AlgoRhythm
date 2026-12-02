@@ -27,7 +27,7 @@
     "limitations": [
       "O(n) per query, which adds up for repeated lookups on large collections"
     ],
-    "tradeoff": "No preparation and no preconditions, but every query pays O(n).",
+    "tradeoff": "Needs no preparation, but each search checks every item.",
     "sources": [
       "CLRS4",
       "KNUTH3"
@@ -73,7 +73,7 @@
       "Requires sorted data",
       "Requires random access; on sequential storage each probe costs O(n)"
     ],
-    "tradeoff": "Very fast lookups, provided the data is sorted and randomly accessible.",
+    "tradeoff": "Very fast lookups, as long as the list is in order and stored as a normal list.",
     "sources": [
       "CLRS4",
       "KNUTH3"
@@ -115,7 +115,7 @@
     "limitations": [
       "Ignores edge costs: not a shortest-path algorithm for weighted graphs"
     ],
-    "tradeoff": "Optimal and fast when all edges cost the same; wrong tool once costs differ.",
+    "tradeoff": "Best when every step costs the same; gives wrong answers once costs differ.",
     "sources": [
       "CLRS4",
       "RN-AIMA4",
@@ -158,7 +158,7 @@
       "Does not find shortest paths",
       "Recursive versions can overflow the call stack on deep graphs"
     ],
-    "tradeoff": "Ideal for structural analysis, but its paths carry no optimality guarantee.",
+    "tradeoff": "Ideal for finding loops, order and groups, but its paths are not the shortest.",
     "sources": [
       "CLRS4",
       "RN-AIMA4"
@@ -204,7 +204,7 @@
       "Standard Dijkstra requires non-negative edge costs",
       "No heuristic guidance toward a single target"
     ],
-    "tradeoff": "Reliable and efficient for non-negative costs; incorrect with negative ones.",
+    "tradeoff": "Reliable when no step gives something back; wrong when one does.",
     "sources": [
       "DIJKSTRA1959",
       "CLRS4",
@@ -246,7 +246,7 @@
       "Optimal only with an admissible heuristic (consistent for graph search without reopening)",
       "Non-negative edge costs"
     ],
-    "tradeoff": "Faster single-target search when a good heuristic exists; optimality depends on the heuristic.",
+    "tradeoff": "Faster to one destination with a good distance estimate; the estimate decides whether the path is the best.",
     "sources": [
       "HART1968",
       "RN-AIMA4"
@@ -286,7 +286,7 @@
     "limitations": [
       "Much slower than Dijkstra when costs are non-negative"
     ],
-    "tradeoff": "Correct with negative costs and detects negative cycles, at O(VE) cost.",
+    "tradeoff": "Copes with steps that give something back and finds gaining loops, but is slower than Dijkstra's algorithm.",
     "sources": [
       "BELLMAN1958",
       "CLRS4",
@@ -329,7 +329,7 @@
       "O(V^3) time and O(V^2) memory grow quickly",
       "Wasteful when only one source is needed"
     ],
-    "tradeoff": "Simplest all-pairs method for small or dense graphs; impractical for large ones.",
+    "tradeoff": "The simplest way to get paths between every pair on a small network; far too slow on large ones.",
     "sources": [
       "FLOYD1962",
       "CLRS4",
@@ -416,7 +416,7 @@
       "Ignores step costs",
       "Needs care with cycles on general graphs"
     ],
-    "tradeoff": "BFS's answer with DFS's memory use, at the price of repeated work.",
+    "tradeoff": "Finds the fewest steps using very little memory, but repeats some work.",
     "sources": [
       "RN-AIMA4"
     ],
