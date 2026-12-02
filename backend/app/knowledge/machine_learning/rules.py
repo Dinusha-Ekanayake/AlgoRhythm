@@ -1,0 +1,747 @@
+"""Machine-learning knowledge module (tabular supervised learning): Experta rules.
+
+Output is a shortlist of candidate *pipelines* to evaluate. Where a
+preprocessing step makes a model eligible, the pipeline step is attached to
+the candidate rather than recommending the bare model.
+"""
+
+from __future__ import annotations
+
+from app.engine.base import UNKNOWN, ConsultationEngine
+from app.engine.compat import MATCH, TEST, P
+from app.engine.facts import Answer, Candidate, Derived, Prop
+from app.engine.registry import rule
+
+NUM = P(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool))
+H = ("ALGORHYTHM-HEURISTIC",)
+HAS_MISSING = P(lambda v: v in ("some", "extensive"))
+HAS_CATEGORICAL = P(lambda v: v in ("categorical", "mixed"))
+NOT_TABULAR = P(lambda v: v in ("text", "images", "audio", "mixed"))
+
+
+def has(step: str) -> P:
+    return P(lambda v: isinstance(v, tuple) and step in v)
+
+
+def lacks(step: str) -> P:
+    return P(lambda v: isinstance(v, tuple) and step not in v)
+
+
+def lacks_or_unknown(step: str) -> P:
+    return P(lambda v: v == UNKNOWN or (isinstance(v, tuple) and step not in v))
+
+
+class MachineLearningEngine(ConsultationEngine):
+    category = "machine_learning"
+
+    # ------------------------------------------------------------ questions
+    @rule(
+        "ML-Q01", "question",
+        conditions="A machine-learning consultation has started.",
+        conclusion="Ask for the prediction task.",
+        explanation="Classification and regression use different candidate models.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def q_task(self) -> None:
+        self.ask("ml_task")
+
+    @rule(
+        "ML-Q02", "question",
+        Answer(q="ml_task", v="unsure"),
+        conditions="The user is unsure of the task type.",
+        conclusion="Ask what the target column contains.",
+        explanation="The kind of value in the target column determines whether this is classification or regression.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def q_target_kind(self) -> None:
+        self.ask("ml_target_kind")
+
+    @rule(
+        "ML-Q03", "question",
+        Answer(q="ml_task"),
+        conditions="The task question has been answered.",
+        conclusion="Ask about data, features, preprocessing and constraints.",
+        explanation="Machine-learning requirements",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def q_data(self) -> None:
+        self.ask("ml_modality", reason="This module supports tabular data only; other modalities need different methods.")
+        self.ask("ml_labels", reason="Supervised learning needs labelled examples.")
+        self.ask("ml_rows", reason="Row count affects training cost (kernel SVMs scale poorly) and overfitting risk.")
+        self.ask("ml_features", reason="More features than rows calls for regularised models.")
+        self.ask("ml_feature_types", reason="Most models need categorical features encoded; Gaussian Naive Bayes needs numerical features.")
+        self.ask("ml_missing", reason="Several models cannot accept missing values without imputation.")
+        self.ask("ml_sparse", reason="Sparse, high-dimensional data favours linear models.")
+        self.ask("ml_preprocessing", reason="A preprocessing step can make a model eligible, as part of a pipeline.")
+        self.ask("ml_interpret", reason="Some models can be read directly; ensembles and kernel methods cannot.")
+        self.ask("ml_budget", reason="Training cost differs widely between model families.")
+        self.ask("ml_compute", reason="Recorded so that hardware is not mistaken for a reason to choose a complex model.")
+        self.ask("ml_latency", reason="Some models (notably k-NN) are slow at prediction time.")
+
+    @rule(
+        "ML-Q04", "question",
+        Derived(name="task", value="classification"),
+        conditions="The task is classification.",
+        conclusion="Ask about class balance.",
+        explanation="Class imbalance changes how candidates should be evaluated.",
+        status="sourced", sources=("SKL-METRICS",),
+    )
+    def q_imbalance(self) -> None:
+        self.ask("ml_imbalance")
+
+    @rule(
+        "ML-Q05", "question",
+        Answer(q="ml_interpret", v=P(lambda v: v in ("essential", "preferred"))),
+        conditions="Interpretability matters.",
+        conclusion="Ask what kind of interpretability is meant.",
+        explanation="'Interpretable' can mean a readable model or explanations of individual predictions; these lead to different candidates.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def q_interpret_kind(self) -> None:
+        self.ask("ml_interpret_kind")
+
+    # ---------------------------------------------------------- derivations
+    @rule(
+        "ML-D01", "derivation",
+        Answer(q="ml_task", v=MATCH.t & P(lambda v: v in ("classification", "regression"))),
+        conditions="Task stated directly.",
+        conclusion="Derive the task.",
+        explanation="Task taken from your answer.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def d_task(self, t: str) -> None:
+        self.derive("task", t)
+
+    @rule(
+        "ML-D02", "derivation",
+        Answer(q="ml_task", v="unsure"),
+        Answer(q="ml_target_kind", v=MATCH.k & P(lambda v: v in ("category", "number"))),
+        conditions="Task unsure, but the target's contents are known.",
+        conclusion="Derive classification (categories) or regression (quantities).",
+        explanation="Task inferred from the target column.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def d_task_from_target(self, k: str) -> None:
+        self.derive("task", "classification" if k == "category" else "regression")
+
+    @rule(
+        "ML-D03", "derivation",
+        Answer(q="ml_rows", v=MATCH.n & NUM),
+        conditions="Row count known.",
+        conclusion="Derive the row-count class.",
+        explanation="Row count classified with documented thresholds.",
+        sources=("SKL-ENSEMBLE",) + H,
+    )
+    def d_rows(self, n: float) -> None:
+        h = self.module.h
+        if n < h("rows_small_max"):
+            self.derive("rows", "small")
+        else:
+            self.derive("rows_not_small", True)
+            if n >= h("rows_large_min"):
+                self.derive("rows", "large")
+            elif n >= h("rows_medium_min"):
+                self.derive("rows", "many")
+
+    @rule(
+        "ML-D04", "derivation",
+        Answer(q="ml_rows", v=MATCH.n & NUM),
+        Answer(q="ml_features", v=MATCH.p & NUM),
+        TEST(lambda n, p: p >= n),
+        conditions="At least as many features as rows.",
+        conclusion="Derive wide_data.",
+        explanation="With p >= n, unregularised least squares has no unique solution.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def d_wide(self) -> None:
+        self.derive("wide_data", True)
+
+    # ---------------------------------------------- scope and unsupported
+    @rule(
+        "ML-E00", "exclusion",
+        Derived(name="task", value=MATCH.t),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="considered_for", value=MATCH.f),
+        TEST(lambda t, f: t not in f),
+        conditions="Candidate belongs to the other task.",
+        conclusion="Remove it from the consultation scope.",
+        explanation="{name} here is the variant for a different task.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def e_scope(self, c: str) -> None:
+        self.exclude(c, scope=True)
+
+    @rule(
+        "ML-V01", "validation",
+        Answer(q="ml_task", v="unsure"),
+        Answer(q="ml_target_kind", v=UNKNOWN),
+        conditions="Neither the task nor the target's contents are known.",
+        conclusion="Report that the task cannot be determined.",
+        explanation="Without knowing whether the target is a category or a quantity, the system cannot tell classification from regression.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def v_task_unknown(self) -> None:
+        self.unsupported(
+            steps=(
+                "Open the data and inspect the column you want to predict.",
+                "If it holds labels from a fixed set, restart with 'A category'; if it holds measured quantities, choose 'A number'.",
+            )
+        )
+
+    @rule(
+        "ML-V02", "validation",
+        Answer(q="ml_modality", v=MATCH.m & NOT_TABULAR),
+        conditions="Input is not tabular.",
+        conclusion="Report the modality as unsupported, with next steps.",
+        explanation="This knowledge base covers tabular data only; {m} input needs different methods.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def v_modality(self, m: str) -> None:
+        steps = {
+            "text": (
+                "A common, well-documented starting point is to turn text into TF-IDF features and evaluate a linear model (logistic regression or a linear SVM) on them; this pipeline is not validated by this knowledge base.",
+                "Transformer-based text models are another option; evaluate them with specialist guidance.",
+            ),
+            "images": ("Image tasks are usually handled with convolutional or pretrained vision models; seek specialist guidance.",),
+            "audio": ("Audio tasks usually need feature extraction (for example spectrograms) or pretrained audio models; seek specialist guidance.",),
+            "mixed": (
+                "If you can reduce every input to fixed columns (numbers and categories), restart with 'Tabular'.",
+                "Otherwise multi-modal modelling is needed, which is outside this module.",
+            ),
+        }[m]
+        self.unsupported(steps=steps, m=m)
+
+    @rule(
+        "ML-V03", "validation",
+        Answer(q="ml_labels", v="unavailable"),
+        conditions="No labels.",
+        conclusion="Report that supervised learning cannot proceed.",
+        explanation="Without labels the supported supervised workflow cannot proceed: there is nothing to learn the target from.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def v_no_labels(self) -> None:
+        self.unsupported(
+            steps=(
+                "Label a representative sample of rows, then return to this consultation.",
+                "If you want to discover structure rather than predict a target, unsupervised methods such as clustering apply; they are outside this module.",
+            )
+        )
+
+    @rule(
+        "ML-V04", "validation",
+        Answer(q="ml_labels", v="partial"),
+        conditions="Labels for only some rows.",
+        conclusion="Report partial labelling as outside the supported scope.",
+        explanation="Only some rows are labelled. This module covers fully supervised learning only.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def v_partial_labels(self) -> None:
+        self.unsupported(
+            steps=(
+                "You can restart the consultation using only the labelled rows as your dataset (enter that row count).",
+                "Semi-supervised methods (for example self-training) can use unlabelled rows too, but are outside this module.",
+                "Labelling more rows is often the most reliable improvement.",
+            )
+        )
+
+    @rule(
+        "ML-C01", "condition",
+        Answer(q="ml_modality", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        conditions="Data modality unknown.",
+        conclusion="Every candidate is conditional on tabular data.",
+        explanation="{name} is recommended here only for tabular data.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def c_modality(self, c: str) -> None:
+        self.condition(c, "ml_modality")
+
+    @rule(
+        "ML-C02", "condition",
+        Answer(q="ml_labels", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        conditions="Label availability unknown.",
+        conclusion="Every candidate is conditional on labelled data.",
+        explanation="{name} is a supervised method and needs labelled training rows.",
+        status="sourced", sources=("SKL-SUPERVISED",),
+    )
+    def c_labels(self, c: str) -> None:
+        self.condition(c, "ml_labels")
+
+    # ------------------------------------------------------- missing values
+    @rule(
+        "ML-E01", "exclusion",
+        Answer(q="ml_missing", v=HAS_MISSING),
+        Answer(q="ml_preprocessing", v=lacks("impute")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_missing", value=False),
+        conditions="Missing values AND no imputation step AND candidate cannot accept missing values.",
+        conclusion="Exclude the candidate.",
+        explanation="{name} cannot fit on data with missing values, and your pipeline cannot impute them.",
+        status="sourced", sources=("SKL-IMPUTE",),
+    )
+    def e_missing(self, c: str) -> None:
+        self.exclude(c)
+
+    @rule(
+        "ML-C03", "condition",
+        Answer(q="ml_missing", v=HAS_MISSING),
+        Answer(q="ml_preprocessing", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_missing", value=False),
+        conditions="Missing values AND unknown whether imputation is possible.",
+        conclusion="Candidate is conditional on an imputation step.",
+        explanation="{name} needs an imputation step for your missing values.",
+        status="sourced", sources=("SKL-IMPUTE",),
+    )
+    def c_missing_preprocess(self, c: str) -> None:
+        self.condition(c, "ml_preprocessing")
+
+    @rule(
+        "ML-C04", "condition",
+        Answer(q="ml_missing", v=UNKNOWN),
+        Answer(q="ml_preprocessing", v=lacks_or_unknown("impute")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_missing", value=False),
+        conditions="Unknown whether values are missing AND no confirmed imputation step.",
+        conclusion="Candidate is conditional on there being no missing values.",
+        explanation="{name} cannot handle missing values without imputation.",
+        status="sourced", sources=("SKL-IMPUTE",),
+    )
+    def c_missing_unknown(self, c: str) -> None:
+        self.condition(c, "ml_missing")
+
+    @rule(
+        "ML-X01", "explanation",
+        Answer(q="ml_missing", v=P(lambda v: v in ("some", "extensive", UNKNOWN))),
+        Answer(q="ml_preprocessing", v=has("impute")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_missing", value=False),
+        conditions="Missing values possible AND imputation available, for models that need it.",
+        conclusion="Add an imputation pipeline step.",
+        explanation="Pipeline",
+        status="sourced", sources=("SKL-IMPUTE",),
+    )
+    def x_impute(self, c: str) -> None:
+        self.pipeline(c, 1, "Impute missing values (for example SimpleImputer), fitted inside cross-validation.")
+
+    @rule(
+        "ML-X02", "explanation",
+        Answer(q="ml_missing", v="extensive"),
+        conditions="Many missing values.",
+        conclusion="Add a general note on missingness.",
+        explanation="With many missing values, check whether missingness itself is informative (missing-indicator features) and how imputation changes the data distribution.",
+        status="sourced", sources=("SKL-IMPUTE",),
+    )
+    def x_extensive_missing(self) -> None:
+        self.note()
+
+    # ---------------------------------------------------------- categorical
+    @rule(
+        "ML-E02", "exclusion",
+        Answer(q="ml_feature_types", v=HAS_CATEGORICAL),
+        Answer(q="ml_preprocessing", v=lacks("encode")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_categorical", value=False),
+        conditions="Categorical features AND no encoding step AND candidate needs numeric input.",
+        conclusion="Exclude the candidate.",
+        explanation="{name} needs categorical features encoded as numbers, and your pipeline cannot encode them.",
+        status="sourced", sources=("SKL-PREPROC",),
+    )
+    def e_categorical(self, c: str) -> None:
+        self.exclude(c)
+
+    @rule(
+        "ML-C05", "condition",
+        Answer(q="ml_feature_types", v=HAS_CATEGORICAL),
+        Answer(q="ml_preprocessing", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_categorical", value=False),
+        conditions="Categorical features AND unknown whether encoding is possible.",
+        conclusion="Candidate is conditional on an encoding step.",
+        explanation="{name} needs an encoding step for your categorical features.",
+        status="sourced", sources=("SKL-PREPROC",),
+    )
+    def c_categorical_preprocess(self, c: str) -> None:
+        self.condition(c, "ml_preprocessing")
+
+    @rule(
+        "ML-C06", "condition",
+        Answer(q="ml_feature_types", v=UNKNOWN),
+        Answer(q="ml_preprocessing", v=lacks_or_unknown("encode")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_categorical", value=False),
+        conditions="Feature types unknown AND no confirmed encoding step.",
+        conclusion="Candidate is conditional on numerical features.",
+        explanation="{name} accepts categorical features only after encoding.",
+        status="sourced", sources=("SKL-PREPROC",),
+    )
+    def c_types_unknown(self, c: str) -> None:
+        self.condition(c, "ml_feature_types")
+
+    @rule(
+        "ML-X03", "explanation",
+        Answer(q="ml_feature_types", v=P(lambda v: v in ("categorical", "mixed", UNKNOWN))),
+        Answer(q="ml_preprocessing", v=has("encode")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_categorical", value=False),
+        conditions="Categorical features possible AND encoding available, for models that need it.",
+        conclusion="Add an encoding pipeline step.",
+        explanation="Pipeline",
+        status="sourced", sources=("SKL-PREPROC",),
+    )
+    def x_encode(self, c: str) -> None:
+        self.pipeline(c, 2, "Encode categorical features (one-hot for linear, kernel and distance-based models; ordinal encoding is usually adequate for trees).")
+
+    @rule(
+        "ML-X04", "explanation",
+        Answer(q="ml_feature_types", v=HAS_CATEGORICAL),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="native_categorical", value=True),
+        conditions="Categorical features, for a model with native categorical support.",
+        conclusion="Add an implementation note.",
+        explanation="Declare your categorical columns (the categorical_features parameter) so {name} handles them natively.",
+        status="sourced", sources=("SKL-ENSEMBLE",),
+    )
+    def x_native_categorical(self, c: str) -> None:
+        self.note(c)
+
+    @rule(
+        "ML-E03", "exclusion",
+        Answer(q="ml_feature_types", v=HAS_CATEGORICAL),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="numerical_only", value=True),
+        conditions="Categorical features, for a numerical-only variant.",
+        conclusion="Exclude the candidate.",
+        explanation="{name} models each feature as a per-class Gaussian, which does not fit categorical features (other Naive Bayes variants are not modelled here).",
+        status="sourced", sources=("SKL-NB",),
+    )
+    def e_gaussian_nb(self, c: str) -> None:
+        self.exclude(c)
+
+    @rule(
+        "ML-C07", "condition",
+        Answer(q="ml_feature_types", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="numerical_only", value=True),
+        conditions="Feature types unknown, for a numerical-only variant.",
+        conclusion="Candidate is conditional on numerical features.",
+        explanation="{name} applies only to numerical features.",
+        status="sourced", sources=("SKL-NB",),
+    )
+    def c_gaussian_nb(self, c: str) -> None:
+        self.condition(c, "ml_feature_types")
+
+    # -------------------------------------------------------------- scaling
+    @rule(
+        "ML-X05", "explanation",
+        Answer(q="ml_preprocessing", v=has("scale")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="needs_scaling", value=True),
+        conditions="Scaling available, for scale-sensitive models.",
+        conclusion="Add a scaling pipeline step.",
+        explanation="Pipeline",
+        status="sourced", sources=("SKL-PREPROC", "SKL-SVM"),
+    )
+    def x_scale(self, c: str) -> None:
+        self.pipeline(c, 3, "Standardise numerical features (StandardScaler).")
+
+    @rule(
+        "ML-S01", "suitability",
+        Answer(q="ml_preprocessing", v=lacks("scale")),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="needs_scaling", value=True),
+        conditions="No scaling step, for scale-sensitive models.",
+        conclusion="Weigh against the candidate.",
+        explanation="{name} is sensitive to feature scales (distances, margins or penalties), and your pipeline cannot scale features.",
+        weight=-0.6, dim="scaling", sources=("SKL-PREPROC", "SKL-SVM") + H,
+    )
+    def s_no_scaling(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-X06", "explanation",
+        Answer(q="ml_preprocessing", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="needs_scaling", value=True),
+        conditions="Unknown preprocessing, for scale-sensitive models.",
+        conclusion="Add a scaling reminder.",
+        explanation="{name} should be preceded by feature scaling (StandardScaler).",
+        status="sourced", sources=("SKL-PREPROC",),
+    )
+    def x_scale_reminder(self, c: str) -> None:
+        self.note(c)
+
+    # ------------------------------------------------------ interpretability
+    @rule(
+        "ML-E04", "exclusion",
+        Answer(q="ml_interpret", v="essential"),
+        Answer(q="ml_interpret_kind", v="global"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="intrinsic_global", value=False),
+        conditions="A readable global model is essential AND candidate is not intrinsically interpretable.",
+        conclusion="Exclude the candidate.",
+        explanation="You need to read how the whole model decides, and {name} cannot be read directly.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def e_interpret(self, c: str) -> None:
+        self.exclude(c)
+
+    @rule(
+        "ML-C08", "condition",
+        Answer(q="ml_interpret", v="essential"),
+        Answer(q="ml_interpret_kind", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="intrinsic_global", value=False),
+        conditions="Interpretability essential, kind unknown, model not intrinsically interpretable.",
+        conclusion="Candidate is conditional on per-prediction explanations being enough.",
+        explanation="{name} is acceptable only if post-hoc, per-prediction explanations satisfy your interpretability need.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def c_interpret_kind(self, c: str) -> None:
+        self.condition(c, "ml_interpret_kind")
+
+    @rule(
+        "ML-C09", "condition",
+        Answer(q="ml_interpret", v=UNKNOWN),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="intrinsic_global", value=False),
+        conditions="Unknown whether interpretability is essential, for opaque models.",
+        conclusion="Candidate is conditional on interpretability not being essential.",
+        explanation="{name} is opaque, so it fits only if a directly readable model is not essential.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def c_interpret(self, c: str) -> None:
+        self.condition(c, "ml_interpret")
+
+    @rule(
+        "ML-X07", "explanation",
+        Answer(q="ml_interpret", v="essential"),
+        Answer(q="ml_interpret_kind", v="local"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="intrinsic_global", value=False),
+        conditions="Per-prediction explanations essential, for opaque models.",
+        conclusion="Add a note on post-hoc explanation.",
+        explanation="Explain individual predictions of {name} with post-hoc methods (for example permutation importance or SHAP), and check that the explanations are stable.",
+        status="sourced", sources=("ISLR2",),
+    )
+    def x_post_hoc(self, c: str) -> None:
+        self.note(c)
+
+    @rule(
+        "ML-S02", "suitability",
+        Answer(q="ml_interpret", v=P(lambda v: v in ("essential", "preferred"))),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="interpretability", value=MATCH.r),
+        conditions="Interpretability matters; candidate has an interpretability rating.",
+        conclusion="Adjust support by the rating.",
+        explanation="Interpretability matters to you; {name} has an interpretability rating of {r:+.1f}.",
+        weight=0.8, dim="interpretability", sources=("ISLR2",) + H,
+    )
+    def s_interpret(self, c: str, r: float) -> None:
+        # When post-hoc, per-prediction explanations are acceptable, opacity is not held against a model.
+        if r < 0 and self.answer("ml_interpret_kind") == "local":
+            return
+        # A stated preference counts for 60% of an essential requirement.
+        strength = 1.0 if self.answer("ml_interpret") == "essential" else 0.6
+        self.support(c, factor=r * strength, r=r)
+
+    @rule(
+        "ML-X08", "explanation",
+        Answer(q="ml_interpret", v=P(lambda v: v in ("essential", "preferred"))),
+        Candidate(id=MATCH.c & P(lambda c: c.endswith("_tree"))),
+        conditions="Interpretability matters, for a decision tree.",
+        conclusion="Add a depth note.",
+        explanation="Keep the tree shallow (for example a maximum depth of 3 to 5) so it stays readable.",
+        status="sourced", sources=("SKL-TREE",),
+    )
+    def x_tree_depth(self, c: str) -> None:
+        self.note(c)
+
+    # ------------------------------------------------------------ data scale
+    @rule(
+        "ML-S03", "suitability",
+        Derived(name="rows", value=MATCH.size & P(lambda v: v in ("many", "large"))),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="kernel", value=True),
+        conditions="Many rows, for kernel SVM/SVR.",
+        conclusion="Weigh against kernel methods (strongly when rows are large).",
+        explanation="Kernel {name} fit time grows at least quadratically with the number of rows (scikit-learn documentation), which is costly at your row count.",
+        weight=-0.8, dim="scale", sources=("SKL-SVM",) + H,
+    )
+    def s_kernel_rows(self, size: str, c: str) -> None:
+        self.support(c, factor=1.0 if size == "large" else 0.5)
+
+    @rule(
+        "ML-S04", "suitability",
+        Derived(name="rows", value=P(lambda v: v in ("many", "large"))),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="large_data", value=True),
+        conditions="Many rows, for histogram-based gradient boosting.",
+        conclusion="Support the candidate.",
+        explanation="scikit-learn documents its histogram-based gradient boosting as much faster than classic gradient boosting once data reaches tens of thousands of rows.",
+        weight=0.4, dim="scale", sources=("SKL-ENSEMBLE",) + H,
+    )
+    def s_large_data(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S05", "suitability",
+        Derived(name="rows", value="small"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="simple_model", value=True),
+        conditions="Few rows, for simple low-variance models.",
+        conclusion="Support the candidate.",
+        explanation="With few rows, {name} has fewer parameters to estimate and lower overfitting risk.",
+        weight=0.3, dim="scale", sources=("ISLR2",) + H,
+    )
+    def s_small_data(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S06", "suitability",
+        Derived(name="rows", value="large"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="instance_based", value=True),
+        conditions="Very many rows, for k-NN.",
+        conclusion="Weigh against k-NN.",
+        explanation="{name} stores and searches the whole training set, which becomes expensive with this many rows.",
+        weight=-0.4, dim="scale", sources=("SKL-NEIGHBORS",) + H,
+    )
+    def s_knn_rows(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S07", "suitability",
+        Answer(q="ml_modality", v="tabular"),
+        Derived(name="rows_not_small", value=True),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="tabular_ensemble", value=MATCH.r),
+        conditions="Tabular data with at least ~1,000 rows, for tree ensembles.",
+        conclusion="Support tree ensembles.",
+        explanation="On medium-sized tabular data, tree ensembles such as {name} are consistently strong baselines in published benchmarks.",
+        weight=0.5, dim="tabular", sources=("GRINSZTAJN2022",) + H, gates=('ml_modality',),
+    )
+    def s_tabular_ensemble(self, c: str, r: float) -> None:
+        self.support(c, factor=r)
+
+    @rule(
+        "ML-S08", "suitability",
+        Derived(name="wide_data", value=True),
+        Candidate(id=MATCH.c & P(lambda c: c in ("ml_reg_ridge", "ml_clf_logreg"))),
+        conditions="At least as many features as rows, for regularised linear models.",
+        conclusion="Support the candidate.",
+        explanation="With at least as many features as rows, {name}'s L2 penalty keeps the fit stable.",
+        weight=0.5, dim="shape", status="sourced", sources=("ISLR2", "SKL-LINEAR"),
+    )
+    def s_wide_regularised(self, c: str) -> None:
+        self.support(c)
+
+    @rule(
+        "ML-S09", "suitability",
+        Derived(name="wide_data", value=True),
+        Candidate(id="ml_reg_linear"),
+        conditions="At least as many features as rows, for OLS.",
+        conclusion="Weigh strongly against OLS.",
+        explanation="With at least as many features as rows, ordinary least squares has no unique solution and will overfit.",
+        weight=-0.7, dim="shape", status="sourced", sources=("ISLR2",),
+    )
+    def s_wide_ols(self) -> None:
+        self.support("ml_reg_linear")
+
+    # ---------------------------------------------------- budget and latency
+    @rule(
+        "ML-S10", "suitability",
+        Answer(q="ml_budget", v="limited"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="training_cost", value=MATCH.cost & P(lambda v: v in ("low", "high"))),
+        conditions="Limited training budget.",
+        conclusion="Support cheap-to-train models; weigh against expensive ones.",
+        explanation="Your training budget is limited and {name} is {verdict} to train.",
+        weight=0.4, dim="budget", sources=("SKL-SVM", "SKL-LINEAR") + H,
+    )
+    def s_budget(self, c: str, cost: str) -> None:
+        if cost == "low":
+            self.support(c, verdict="cheap")
+        else:
+            self.support(c, factor=-1.25, verdict="expensive")
+
+    @rule(
+        "ML-S11", "suitability",
+        Answer(q="ml_latency", v="low"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="fast_prediction", value=MATCH.fast),
+        conditions="Low-latency single predictions needed.",
+        conclusion="Support models that predict cheaply; weigh against those that do not.",
+        explanation="You need quick single predictions; {name} {verdict}.",
+        weight=0.3, dim="latency", sources=("SKL-PERF", "SKL-NEIGHBORS") + H,
+    )
+    def s_latency(self, c: str, fast: bool) -> None:
+        if fast:
+            self.support(c, verdict="predicts cheaply")
+        else:
+            self.support(c, factor=-1.5, verdict="has a comparatively expensive prediction step")
+
+    @rule(
+        "ML-S12", "suitability",
+        Answer(q="ml_sparse", v="sparse"),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="sparse_friendly", value=MATCH.ok),
+        conditions="Sparse features.",
+        conclusion="Support linear models; weigh mildly against others.",
+        explanation="Your features are sparse; {name} {verdict}.",
+        weight=0.4, dim="sparse", sources=("SKL-LINEAR",) + H,
+    )
+    def s_sparse(self, c: str, ok: bool) -> None:
+        if ok:
+            self.support(c, verdict="is a standard strong baseline on sparse, high-dimensional data")
+        else:
+            self.support(c, factor=-0.5, verdict="is less suited to very sparse, high-dimensional inputs")
+
+    # ------------------------------------------------------- general notes
+    @rule(
+        "ML-X09", "explanation",
+        Answer(q="ml_imbalance", v="imbalanced"),
+        conditions="Imbalanced classes.",
+        conclusion="Add an evaluation note; do not change model support.",
+        explanation="Imbalance does not decide the model by itself. Use stratified cross-validation, class weights or resampling, and metrics such as balanced accuracy, F1 or precision-recall AUC rather than plain accuracy.",
+        status="sourced", sources=("SKL-METRICS", "SKL-MODELSEL"),
+    )
+    def x_imbalance(self) -> None:
+        self.note()
+
+    @rule(
+        "ML-X10", "explanation",
+        Answer(q="ml_compute", v="gpu"),
+        conditions="A GPU is available.",
+        conclusion="State that GPU availability does not favour complex models.",
+        explanation="A GPU does not make a more complex model more suitable. The scikit-learn estimators listed here train on the CPU; some gradient-boosting libraries can use a GPU, which matters only if training time becomes a bottleneck.",
+        sources=H,
+    )
+    def x_gpu(self) -> None:
+        self.note()
+
+    @rule(
+        "ML-X11", "explanation",
+        Derived(name="task", value=MATCH.t),
+        conditions="A supported task is established.",
+        conclusion="State that the output is a shortlist to evaluate.",
+        explanation="These are candidate pipelines to compare with cross-validation on your own data. No accuracy is implied, and the best model can only be found by evaluation.",
+        status="sourced", sources=("SKL-MODELSEL",),
+    )
+    def x_evaluate(self, t: str) -> None:
+        self.note()
+
+    @rule(
+        "ML-X12", "explanation",
+        Derived(name="task", value=MATCH.t),
+        Candidate(id=MATCH.c),
+        Prop(cand=MATCH.c, key="considered_for", value=MATCH.f),
+        TEST(lambda t, f: t in f),
+        conditions="Candidate in scope.",
+        conclusion="Close each pipeline with a fit-and-evaluate step.",
+        explanation="Pipeline",
+        status="sourced", sources=("SKL-MODELSEL",),
+    )
+    def x_fit_step(self, t: str, c: str) -> None:
+        self.pipeline(c, 9, f"Fit {self.module.candidate(c).name} and compare candidates with cross-validation.")

@@ -1,0 +1,697 @@
+[
+  {
+    "id": "ml_clf_logreg",
+    "name": "Logistic regression",
+    "family": "linear model",
+    "variant": "scikit-learn LogisticRegression (L2-regularised by default).",
+    "summary": "Models the log-odds of each class as a linear function of the features.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": true,
+      "interpretability": 0.6,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "simple_model": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterative optimisation",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Proportional to the number of features",
+    "advantages": [
+      "Readable coefficients",
+      "Fast to train and predict",
+      "Strong baseline, works with sparse features"
+    ],
+    "limitations": [
+      "Linear decision boundary unless features are engineered",
+      "Needs scaling and encoding"
+    ],
+    "tradeoff": "Transparent and cheap, but limited to linear relationships in the given features.",
+    "sources": [
+      "SKL-LINEAR",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "High (coefficients)",
+      "training": "Low",
+      "prediction": "Very low",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_clf_tree",
+    "name": "Decision tree",
+    "family": "tree",
+    "variant": "scikit-learn DecisionTreeClassifier with limited depth for readability.",
+    "summary": "Splits the data with a sequence of if-then threshold rules.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": true,
+      "interpretability": 0.5,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": false
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Grows with rows x features x depth",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Proportional to the tree size",
+    "advantages": [
+      "Readable rules when shallow",
+      "No scaling needed",
+      "Captures non-linear interactions"
+    ],
+    "limitations": [
+      "High variance: small data changes alter the tree",
+      "Deep trees overfit and lose readability"
+    ],
+    "tradeoff": "Readable rules, at the cost of stability and usually accuracy.",
+    "sources": [
+      "SKL-TREE",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "High if shallow",
+      "training": "Low",
+      "prediction": "Very low",
+      "preprocessing": "Encode",
+      "missing": "Native (current scikit-learn)"
+    }
+  },
+  {
+    "id": "ml_clf_rf",
+    "name": "Random forest",
+    "family": "tree ensemble",
+    "variant": "scikit-learn RandomForestClassifier.",
+    "summary": "Averages many decorrelated decision trees.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "tabular_ensemble": 0.8
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Roughly the number of trees x one tree",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number and depth of trees",
+    "advantages": [
+      "Strong, robust default on tabular data",
+      "Little tuning needed",
+      "No scaling needed"
+    ],
+    "limitations": [
+      "Not readable as a whole",
+      "Large forests can be slow to predict and large to store"
+    ],
+    "tradeoff": "Robust accuracy with little tuning, at the cost of transparency and model size.",
+    "sources": [
+      "SKL-ENSEMBLE",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Medium",
+      "preprocessing": "Encode",
+      "missing": "Native (current scikit-learn)"
+    }
+  },
+  {
+    "id": "ml_clf_gbt",
+    "name": "Gradient-boosted trees",
+    "family": "tree ensemble",
+    "variant": "scikit-learn HistGradientBoostingClassifier.",
+    "summary": "Adds shallow trees one after another, each correcting the previous errors.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": false,
+      "tabular_ensemble": 1.0,
+      "large_data": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of iterations",
+    "advantages": [
+      "Often among the strongest methods on tabular data",
+      "Native missing-value and categorical support",
+      "Designed for large row counts"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole"
+    ],
+    "tradeoff": "Typically strong on tabular data, but needs tuning and is opaque.",
+    "sources": [
+      "SKL-ENSEMBLE",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_clf_svm",
+    "name": "Support vector machine (RBF)",
+    "family": "kernel method",
+    "variant": "scikit-learn SVC with the RBF kernel.",
+    "summary": "Finds a maximum-margin boundary (or epsilon-tube) in a kernel-induced feature space.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.5,
+      "training_cost": "high",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "kernel": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "At least quadratic in the number of samples",
+        "assumptions": "scikit-learn SVC/SVR documentation; may be impractical beyond tens of thousands of samples."
+      }
+    ],
+    "memory": "Stores the support vectors",
+    "advantages": [
+      "Effective on small and medium data with complex boundaries"
+    ],
+    "limitations": [
+      "Training scales poorly beyond tens of thousands of rows",
+      "Sensitive to feature scaling and to C and gamma"
+    ],
+    "tradeoff": "Flexible boundaries on modest data, but training cost grows quickly with rows.",
+    "sources": [
+      "SKL-SVM"
+    ],
+    "comparison": {
+      "interpretability": "Low",
+      "training": "High for many rows",
+      "prediction": "Grows with support vectors",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_clf_knn",
+    "name": "k-nearest neighbours",
+    "family": "instance-based",
+    "variant": "scikit-learn KNeighborsClassifier.",
+    "summary": "Predicts from the k most similar training rows.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.1,
+      "training_cost": "low",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "instance_based": true
+    },
+    "complexity": [
+      {
+        "case": "prediction",
+        "bound": "Brute force: proportional to training rows x features per query",
+        "assumptions": "Tree indexes help mainly in low dimensions."
+      }
+    ],
+    "memory": "Stores the whole training set",
+    "advantages": [
+      "No training phase",
+      "Predictions can be explained by pointing to the neighbours"
+    ],
+    "limitations": [
+      "Prediction cost grows with training-set size",
+      "Distances become less informative with many features",
+      "Needs scaling"
+    ],
+    "tradeoff": "Trivial to fit, but slow and memory-hungry at prediction time.",
+    "sources": [
+      "SKL-NEIGHBORS",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "Medium (by example)",
+      "training": "None",
+      "prediction": "High",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_clf_gnb",
+    "name": "Gaussian Naive Bayes",
+    "family": "probabilistic",
+    "variant": "scikit-learn GaussianNB: assumes features are conditionally independent given the class and normally distributed within each class. Numerical features only.",
+    "summary": "Applies Bayes' theorem with a per-class Gaussian model for each feature.",
+    "props": {
+      "considered_for": [
+        "classification"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": true,
+      "interpretability": 0.4,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": false,
+      "numerical_only": true,
+      "simple_model": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "One pass over the data",
+        "assumptions": "Computes per-class means and variances."
+      }
+    ],
+    "memory": "Two parameters per feature per class",
+    "advantages": [
+      "Extremely fast",
+      "Works with little data",
+      "Simple probabilistic interpretation"
+    ],
+    "limitations": [
+      "Independence and Gaussian assumptions rarely hold, so predicted probabilities are often poorly calibrated",
+      "Numerical features only in this variant (CategoricalNB and MultinomialNB are not modelled)"
+    ],
+    "tradeoff": "Very cheap baseline, but its assumptions limit accuracy and calibration.",
+    "sources": [
+      "SKL-NB"
+    ],
+    "comparison": {
+      "interpretability": "Medium-high",
+      "training": "Very low",
+      "prediction": "Very low",
+      "preprocessing": "Impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_reg_linear",
+    "name": "Linear regression (OLS)",
+    "family": "linear model",
+    "variant": "scikit-learn LinearRegression (ordinary least squares, no regularisation).",
+    "summary": "Fits a linear function minimising squared error.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": true,
+      "interpretability": 0.6,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "simple_model": true,
+      "unregularised": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Least-squares solve",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Proportional to the number of features",
+    "advantages": [
+      "Readable coefficients",
+      "Very fast"
+    ],
+    "limitations": [
+      "Linear relationships only",
+      "Unstable with strongly correlated features; not uniquely defined with more features than rows"
+    ],
+    "tradeoff": "Maximally transparent, but fragile when features outnumber rows or are strongly correlated.",
+    "sources": [
+      "SKL-LINEAR",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "High (coefficients)",
+      "training": "Low",
+      "prediction": "Very low",
+      "preprocessing": "Encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_reg_ridge",
+    "name": "Ridge regression",
+    "family": "linear model",
+    "variant": "scikit-learn Ridge (L2-regularised least squares).",
+    "summary": "Linear regression with an L2 penalty that shrinks coefficients.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": true,
+      "interpretability": 0.5,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": true,
+      "simple_model": true,
+      "regularised_linear": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Regularised least-squares solve",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Proportional to the number of features",
+    "advantages": [
+      "Stable with correlated or many features",
+      "Readable coefficients",
+      "Very fast"
+    ],
+    "limitations": [
+      "Linear relationships only",
+      "Penalty strength must be tuned"
+    ],
+    "tradeoff": "A safer linear baseline than OLS when features are many or correlated.",
+    "sources": [
+      "SKL-LINEAR",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "High (shrunk coefficients)",
+      "training": "Low",
+      "prediction": "Very low",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_reg_tree",
+    "name": "Decision tree",
+    "family": "tree",
+    "variant": "scikit-learn DecisionTreeRegressor with limited depth for readability.",
+    "summary": "Splits the data with a sequence of if-then threshold rules.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": true,
+      "interpretability": 0.5,
+      "training_cost": "low",
+      "fast_prediction": true,
+      "sparse_friendly": false
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Grows with rows x features x depth",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Proportional to the tree size",
+    "advantages": [
+      "Readable rules when shallow",
+      "No scaling needed",
+      "Captures non-linear interactions"
+    ],
+    "limitations": [
+      "High variance: small data changes alter the tree",
+      "Deep trees overfit and lose readability"
+    ],
+    "tradeoff": "Readable rules, at the cost of stability and usually accuracy.",
+    "sources": [
+      "SKL-TREE",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "High if shallow",
+      "training": "Low",
+      "prediction": "Very low",
+      "preprocessing": "Encode",
+      "missing": "Native (current scikit-learn)"
+    }
+  },
+  {
+    "id": "ml_reg_rf",
+    "name": "Random forest",
+    "family": "tree ensemble",
+    "variant": "scikit-learn RandomForestRegressor.",
+    "summary": "Averages many decorrelated decision trees.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": false,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "tabular_ensemble": 0.8
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Roughly the number of trees x one tree",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number and depth of trees",
+    "advantages": [
+      "Strong, robust default on tabular data",
+      "Little tuning needed",
+      "No scaling needed"
+    ],
+    "limitations": [
+      "Not readable as a whole",
+      "Large forests can be slow to predict and large to store"
+    ],
+    "tradeoff": "Robust accuracy with little tuning, at the cost of transparency and model size.",
+    "sources": [
+      "SKL-ENSEMBLE",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Medium",
+      "preprocessing": "Encode",
+      "missing": "Native (current scikit-learn)"
+    }
+  },
+  {
+    "id": "ml_reg_gbt",
+    "name": "Gradient-boosted trees",
+    "family": "tree ensemble",
+    "variant": "scikit-learn HistGradientBoostingRegressor.",
+    "summary": "Adds shallow trees one after another, each correcting the previous errors.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": true,
+      "native_categorical": true,
+      "needs_scaling": false,
+      "intrinsic_global": false,
+      "interpretability": -0.4,
+      "training_cost": "medium",
+      "fast_prediction": true,
+      "sparse_friendly": false,
+      "tabular_ensemble": 1.0,
+      "large_data": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "Iterations x histogram building",
+        "assumptions": "Cost depends on data, hyperparameters and implementation; no universal bound is claimed."
+      }
+    ],
+    "memory": "Grows with the number of iterations",
+    "advantages": [
+      "Often among the strongest methods on tabular data",
+      "Native missing-value and categorical support",
+      "Designed for large row counts"
+    ],
+    "limitations": [
+      "Several hyperparameters to tune",
+      "Not readable as a whole"
+    ],
+    "tradeoff": "Typically strong on tabular data, but needs tuning and is opaque.",
+    "sources": [
+      "SKL-ENSEMBLE",
+      "GRINSZTAJN2022"
+    ],
+    "comparison": {
+      "interpretability": "Low (post-hoc only)",
+      "training": "Medium",
+      "prediction": "Low",
+      "preprocessing": "None required",
+      "missing": "Native"
+    }
+  },
+  {
+    "id": "ml_reg_svr",
+    "name": "Support vector regression (RBF)",
+    "family": "kernel method",
+    "variant": "scikit-learn SVR with the RBF kernel.",
+    "summary": "Finds a maximum-margin boundary (or epsilon-tube) in a kernel-induced feature space.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.5,
+      "training_cost": "high",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "kernel": true
+    },
+    "complexity": [
+      {
+        "case": "training",
+        "bound": "At least quadratic in the number of samples",
+        "assumptions": "scikit-learn SVC/SVR documentation; may be impractical beyond tens of thousands of samples."
+      }
+    ],
+    "memory": "Stores the support vectors",
+    "advantages": [
+      "Effective on small and medium data with complex boundaries"
+    ],
+    "limitations": [
+      "Training scales poorly beyond tens of thousands of rows",
+      "Sensitive to feature scaling and to C and gamma"
+    ],
+    "tradeoff": "Flexible boundaries on modest data, but training cost grows quickly with rows.",
+    "sources": [
+      "SKL-SVM"
+    ],
+    "comparison": {
+      "interpretability": "Low",
+      "training": "High for many rows",
+      "prediction": "Grows with support vectors",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  },
+  {
+    "id": "ml_reg_knn",
+    "name": "k-nearest neighbours",
+    "family": "instance-based",
+    "variant": "scikit-learn KNeighborsRegressor.",
+    "summary": "Predicts from the k most similar training rows.",
+    "props": {
+      "considered_for": [
+        "regression"
+      ],
+      "native_missing": false,
+      "native_categorical": false,
+      "needs_scaling": true,
+      "intrinsic_global": false,
+      "interpretability": -0.1,
+      "training_cost": "low",
+      "fast_prediction": false,
+      "sparse_friendly": false,
+      "instance_based": true
+    },
+    "complexity": [
+      {
+        "case": "prediction",
+        "bound": "Brute force: proportional to training rows x features per query",
+        "assumptions": "Tree indexes help mainly in low dimensions."
+      }
+    ],
+    "memory": "Stores the whole training set",
+    "advantages": [
+      "No training phase",
+      "Predictions can be explained by pointing to the neighbours"
+    ],
+    "limitations": [
+      "Prediction cost grows with training-set size",
+      "Distances become less informative with many features",
+      "Needs scaling"
+    ],
+    "tradeoff": "Trivial to fit, but slow and memory-hungry at prediction time.",
+    "sources": [
+      "SKL-NEIGHBORS",
+      "ISLR2"
+    ],
+    "comparison": {
+      "interpretability": "Medium (by example)",
+      "training": "None",
+      "prediction": "High",
+      "preprocessing": "Scale, encode, impute",
+      "missing": "Needs imputation"
+    }
+  }
+]

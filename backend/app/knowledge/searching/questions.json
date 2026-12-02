@@ -1,0 +1,346 @@
+[
+  {
+    "id": "search_objective",
+    "step": "objective",
+    "type": "single",
+    "allow_unknown": false,
+    "prompt": "What must the search achieve?",
+    "options": [
+      {
+        "id": "collection",
+        "label": "Find an item in a collection",
+        "description": "Look up a value or record in a list or array"
+      },
+      {
+        "id": "exploration",
+        "label": "Explore a graph or check reachability",
+        "description": "Visit connected nodes, detect cycles, order dependencies"
+      },
+      {
+        "id": "shortest_path",
+        "label": "Find shortest paths",
+        "description": "Routes, minimum cost, fewest hops"
+      }
+    ],
+    "probe": false
+  },
+  {
+    "id": "coll_size",
+    "step": "collection",
+    "type": "count",
+    "integer": true,
+    "min": 0,
+    "max": 1000000000000,
+    "prompt": "Roughly how many items are in the collection?",
+    "unit": "items",
+    "presets": [
+      {
+        "label": "About 50",
+        "value": 50
+      },
+      {
+        "label": "About 50,000",
+        "value": 50000
+      },
+      {
+        "label": "About 10 million",
+        "value": 10000000
+      }
+    ]
+  },
+  {
+    "id": "coll_sorted",
+    "step": "collection",
+    "type": "single",
+    "prompt": "Is the collection sorted by the search key?",
+    "options": [
+      {
+        "id": "sorted",
+        "label": "Yes, sorted"
+      },
+      {
+        "id": "unsorted",
+        "label": "No"
+      }
+    ]
+  },
+  {
+    "id": "coll_access",
+    "step": "collection",
+    "type": "single",
+    "prompt": "Can you jump directly to any position?",
+    "help": "Random access means reading the i-th item takes constant time, as in an array.",
+    "options": [
+      {
+        "id": "random",
+        "label": "Yes, random access",
+        "description": "Array, Python list, ArrayList"
+      },
+      {
+        "id": "sequential",
+        "label": "No, sequential only",
+        "description": "Linked list, stream, file read front to back"
+      }
+    ]
+  },
+  {
+    "id": "coll_queries",
+    "step": "collection",
+    "type": "single",
+    "prompt": "How often will you search this collection?",
+    "options": [
+      {
+        "id": "one",
+        "label": "Once, or very rarely"
+      },
+      {
+        "id": "repeated",
+        "label": "Many times without the data changing"
+      }
+    ]
+  },
+  {
+    "id": "coll_preprocess",
+    "step": "collection",
+    "type": "single",
+    "prompt": "May you sort the data once before the searches start?",
+    "help": "Sorting costs O(n log n) once, then each lookup can be O(log n).",
+    "options": [
+      {
+        "id": "allowed",
+        "label": "Yes"
+      },
+      {
+        "id": "not_allowed",
+        "label": "No, its order must stay as is"
+      }
+    ]
+  },
+  {
+    "id": "coll_match",
+    "step": "collection",
+    "type": "single",
+    "prompt": "What kind of lookup do you need?",
+    "options": [
+      {
+        "id": "exact",
+        "label": "Exact match",
+        "description": "Is value x present?"
+      },
+      {
+        "id": "boundary",
+        "label": "Boundary or range",
+        "description": "First item >= x, all items between a and b"
+      }
+    ]
+  },
+  {
+    "id": "explore_need",
+    "step": "graph",
+    "type": "single",
+    "prompt": "What do you need from the exploration?",
+    "options": [
+      {
+        "id": "reachability",
+        "label": "Just which nodes are reachable"
+      },
+      {
+        "id": "nearest_first",
+        "label": "Visit nodes nearest-first",
+        "description": "Levels, fewest hops from the start"
+      },
+      {
+        "id": "structure",
+        "label": "Structural analysis",
+        "description": "Cycle detection, dependency (topological) order, components"
+      }
+    ]
+  },
+  {
+    "id": "graph_size",
+    "step": "graph",
+    "type": "count",
+    "integer": true,
+    "min": 0,
+    "max": 1000000000000,
+    "prompt": "Roughly how many nodes (vertices) does the graph have?",
+    "unit": "nodes",
+    "presets": [
+      {
+        "label": "About 100",
+        "value": 100
+      },
+      {
+        "label": "About 5,000",
+        "value": 5000
+      },
+      {
+        "label": "About 1 million",
+        "value": 1000000
+      }
+    ]
+  },
+  {
+    "id": "graph_density",
+    "step": "graph",
+    "type": "single",
+    "prompt": "How densely connected is the graph?",
+    "help": "Road networks are sparse: each junction connects to only a few others. A dense graph has edges between most pairs.",
+    "options": [
+      {
+        "id": "sparse",
+        "label": "Sparse"
+      },
+      {
+        "id": "dense",
+        "label": "Dense"
+      }
+    ]
+  },
+  {
+    "id": "graph_directed",
+    "step": "graph",
+    "type": "single",
+    "prompt": "Are the edges one-way (directed) or two-way (undirected)?",
+    "options": [
+      {
+        "id": "directed",
+        "label": "Directed (one-way)"
+      },
+      {
+        "id": "undirected",
+        "label": "Undirected (two-way)"
+      }
+    ]
+  },
+  {
+    "id": "graph_memory",
+    "step": "graph",
+    "type": "single",
+    "prompt": "Is memory tight?",
+    "options": [
+      {
+        "id": "limited",
+        "label": "Yes, memory is limited"
+      },
+      {
+        "id": "flexible",
+        "label": "No"
+      }
+    ]
+  },
+  {
+    "id": "graph_weighted",
+    "step": "paths",
+    "type": "single",
+    "prompt": "Do edges have different costs?",
+    "help": "Unweighted means every edge costs the same (one hop). Weighted means distances, times or prices differ.",
+    "options": [
+      {
+        "id": "unweighted",
+        "label": "No, every edge costs the same"
+      },
+      {
+        "id": "weighted",
+        "label": "Yes, edges have different costs"
+      }
+    ]
+  },
+  {
+    "id": "graph_negative",
+    "step": "paths",
+    "type": "single",
+    "prompt": "Can any edge cost be negative?",
+    "help": "Negative costs arise from refunds, discounts or gains. Standard Dijkstra and A* require non-negative costs.",
+    "options": [
+      {
+        "id": "none",
+        "label": "No, all costs are zero or positive"
+      },
+      {
+        "id": "some",
+        "label": "Yes, some are negative"
+      }
+    ]
+  },
+  {
+    "id": "graph_neg_cycle",
+    "step": "paths",
+    "type": "single",
+    "prompt": "Is there a negative-cost cycle reachable from where your paths start?",
+    "help": "Going round such a cycle lowers the cost without limit, so no shortest path exists through it.",
+    "options": [
+      {
+        "id": "none",
+        "label": "No negative cycle"
+      },
+      {
+        "id": "present",
+        "label": "Yes, there is one"
+      }
+    ]
+  },
+  {
+    "id": "graph_pairs",
+    "step": "paths",
+    "type": "single",
+    "prompt": "Which shortest paths do you need?",
+    "options": [
+      {
+        "id": "single_pair",
+        "label": "One start to one destination"
+      },
+      {
+        "id": "single_source",
+        "label": "One start to every destination"
+      },
+      {
+        "id": "all_pairs",
+        "label": "Between every pair of nodes",
+        "description": "For example a distance table between all branches"
+      }
+    ]
+  },
+  {
+    "id": "graph_optimal",
+    "step": "paths",
+    "type": "single",
+    "prompt": "Must the path be guaranteed shortest?",
+    "options": [
+      {
+        "id": "required",
+        "label": "Yes, it must be optimal"
+      },
+      {
+        "id": "not_required",
+        "label": "No, a good path found quickly is enough"
+      }
+    ]
+  },
+  {
+    "id": "graph_heuristic",
+    "step": "heuristic",
+    "type": "single",
+    "prompt": "Do you have an estimate of the remaining cost to the destination?",
+    "help": "Admissible: never overestimates the true remaining cost. Consistent: also satisfies h(u) <= cost(u, v) + h(v) for every edge. Straight-line distance on a road map is consistent when edge costs are road lengths.",
+    "options": [
+      {
+        "id": "consistent",
+        "label": "Yes, and it is consistent",
+        "description": "e.g. straight-line distance with distance costs"
+      },
+      {
+        "id": "admissible",
+        "label": "Yes, admissible but not known to be consistent"
+      },
+      {
+        "id": "inadmissible",
+        "label": "Yes, but it may overestimate"
+      },
+      {
+        "id": "none",
+        "label": "No estimate available"
+      }
+    ]
+  }
+]

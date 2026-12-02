@@ -1,0 +1,375 @@
+[
+  {
+    "id": "insertion_sort",
+    "name": "Insertion sort",
+    "family": "comparison",
+    "variant": "Standard in-place insertion sort on an array (a linked-list version has the same properties).",
+    "summary": "Builds the sorted output one item at a time by inserting each item into the sorted prefix.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": false,
+      "aux": "constant",
+      "needs_random_access": false,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": true,
+      "list_variant": true,
+      "simplicity": 0.5,
+      "typical_speed": 0.0
+    },
+    "complexity": [
+      {
+        "case": "best",
+        "bound": "O(n)",
+        "assumptions": "Input already sorted."
+      },
+      {
+        "case": "general",
+        "bound": "O(n + I)",
+        "assumptions": "I = number of inversions (out-of-order pairs)."
+      },
+      {
+        "case": "worst",
+        "bound": "O(n^2)",
+        "assumptions": "Reverse-sorted input."
+      }
+    ],
+    "memory": "O(1) auxiliary",
+    "advantages": [
+      "Very simple",
+      "Stable",
+      "Fast on tiny or nearly sorted inputs",
+      "No extra memory"
+    ],
+    "limitations": [
+      "Quadratic on large inputs that are not nearly sorted",
+      "'Nearly sorted' only helps when the number of inversions is small"
+    ],
+    "tradeoff": "Minimal overhead and code, but quadratic time once inputs grow.",
+    "sources": [
+      "CLRS4",
+      "KNUTH3"
+    ],
+    "comparison": {
+      "time": "O(n) / O(n^2) / O(n^2)",
+      "memory": "O(1)",
+      "stable": "Yes",
+      "adaptive": "Yes",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "merge_sort",
+    "name": "Merge sort",
+    "family": "comparison",
+    "variant": "Top-down merge sort. Array version uses an O(n) buffer; linked-list version relinks nodes and needs only the O(log n) recursion stack.",
+    "summary": "Splits the input in halves, sorts each half and merges the sorted halves.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": true,
+      "aux": "linear",
+      "needs_random_access": false,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": false,
+      "list_variant": true,
+      "list_low_memory": true,
+      "simplicity": 0.2,
+      "typical_speed": 0.2
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(n log n)",
+        "assumptions": "Comparison cost O(1)."
+      }
+    ],
+    "memory": "O(n) auxiliary for arrays; O(log n) for linked lists",
+    "advantages": [
+      "Guaranteed O(n log n)",
+      "Stable",
+      "Natural fit for linked lists",
+      "Basis of external sorting"
+    ],
+    "limitations": [
+      "O(n) extra memory on arrays",
+      "Does not exploit existing order in its basic form"
+    ],
+    "tradeoff": "Predictable and stable, paid for with an extra buffer on arrays.",
+    "sources": [
+      "CLRS4",
+      "SEDGEWICK4"
+    ],
+    "comparison": {
+      "time": "O(n log n) in all cases",
+      "memory": "O(n) array / O(log n) list",
+      "stable": "Yes",
+      "adaptive": "No (basic form)",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "quicksort",
+    "name": "Quicksort",
+    "family": "comparison",
+    "variant": "In-place array quicksort with a random pivot, recursing into the smaller partition first. Introsort (Musser 1997) adds a heapsort fallback for an O(n log n) worst case.",
+    "summary": "Partitions around a pivot and recursively sorts both partitions.",
+    "props": {
+      "stable": false,
+      "worst_nlogn": false,
+      "aux": "log",
+      "needs_random_access": true,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": false,
+      "list_variant": false,
+      "simplicity": 0.0,
+      "typical_speed": 0.4
+    },
+    "complexity": [
+      {
+        "case": "expected",
+        "bound": "O(n log n)",
+        "assumptions": "Random pivot; expectation over the pivot choices, for any input."
+      },
+      {
+        "case": "worst",
+        "bound": "O(n^2)",
+        "assumptions": "Consistently unbalanced partitions."
+      }
+    ],
+    "memory": "O(log n) stack when the smaller partition is processed first",
+    "advantages": [
+      "Usually fast in practice on arrays",
+      "In place",
+      "Good cache behaviour"
+    ],
+    "limitations": [
+      "Not stable",
+      "Quadratic worst case unless a guard such as introsort is added",
+      "A fixed first/last-element pivot degrades badly on already-sorted input"
+    ],
+    "tradeoff": "Strong typical speed in place, without stability or a worst-case guarantee.",
+    "sources": [
+      "CLRS4",
+      "SEDGEWICK4",
+      "MUSSER1997"
+    ],
+    "comparison": {
+      "time": "O(n log n) / O(n log n) expected / O(n^2)",
+      "memory": "O(log n)",
+      "stable": "No",
+      "adaptive": "No",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "heapsort",
+    "name": "Heapsort",
+    "family": "comparison",
+    "variant": "In-place binary-heap heapsort on an array.",
+    "summary": "Builds a max-heap, then repeatedly moves the maximum to the end.",
+    "props": {
+      "stable": false,
+      "worst_nlogn": true,
+      "aux": "constant",
+      "needs_random_access": true,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": false,
+      "list_variant": false,
+      "simplicity": -0.2,
+      "typical_speed": 0.1
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(n log n)",
+        "assumptions": "Array with O(1) random access."
+      }
+    ],
+    "memory": "O(1) auxiliary",
+    "advantages": [
+      "Guaranteed O(n log n)",
+      "In place with O(1) extra memory"
+    ],
+    "limitations": [
+      "Not stable",
+      "Usually slower than quicksort in practice because of poor cache locality",
+      "Needs random access"
+    ],
+    "tradeoff": "Hard guarantees on both time and memory, but not stable and usually slower than quicksort.",
+    "sources": [
+      "CLRS4",
+      "SEDGEWICK4"
+    ],
+    "comparison": {
+      "time": "O(n log n) in all cases",
+      "memory": "O(1)",
+      "stable": "No",
+      "adaptive": "No",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "counting_sort",
+    "name": "Counting sort",
+    "family": "distribution",
+    "variant": "Stable counting sort with prefix sums and a separate output array (CLRS 8.2). Negative keys are handled by subtracting the minimum key.",
+    "summary": "Counts occurrences of each key value and places records directly into their final positions.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": true,
+      "aux": "range",
+      "needs_random_access": false,
+      "requires_integer_keys": true,
+      "requires_known_range": true,
+      "adaptive": false,
+      "list_variant": true,
+      "simplicity": 0.2,
+      "typical_speed": 0.0
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(n + k)",
+        "assumptions": "k = max key - min key + 1."
+      }
+    ],
+    "memory": "O(n + k) auxiliary (output array plus count array)",
+    "advantages": [
+      "Linear time when k is not much larger than n",
+      "Stable",
+      "No comparisons"
+    ],
+    "limitations": [
+      "Integer keys with a known, bounded range only",
+      "Time and memory grow with the key range, not just the item count"
+    ],
+    "tradeoff": "Linear time for compact integer ranges, paid for with memory proportional to the range.",
+    "sources": [
+      "CLRS4",
+      "KNUTH3"
+    ],
+    "comparison": {
+      "time": "O(n + k)",
+      "memory": "O(n + k)",
+      "stable": "Yes",
+      "adaptive": "No",
+      "keys": "Integers, known small range"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "radix_sort",
+    "name": "Radix sort (LSD)",
+    "family": "distribution",
+    "variant": "Least-significant-digit radix sort over fixed-width integer keys, using a stable counting sort per digit (base 256 here). Negative keys are handled by an offset.",
+    "summary": "Sorts by each digit in turn, from least to most significant, with a stable sort per pass.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": true,
+      "aux": "linear",
+      "needs_random_access": false,
+      "requires_integer_keys": true,
+      "requires_known_range": false,
+      "adaptive": false,
+      "list_variant": true,
+      "simplicity": -0.3,
+      "typical_speed": 0.0
+    },
+    "complexity": [
+      {
+        "case": "all cases",
+        "bound": "O(d (n + b))",
+        "assumptions": "d = number of digit passes, b = base (256 here)."
+      }
+    ],
+    "memory": "O(n + b) auxiliary",
+    "advantages": [
+      "Linear in n for a fixed key width",
+      "Stable",
+      "Not limited to compact ranges"
+    ],
+    "limitations": [
+      "Integer keys only in this documented variant",
+      "Constant factors and memory traffic grow with the number of passes"
+    ],
+    "tradeoff": "Linear-time sorting of wide integer keys, with extra memory and several passes over the data.",
+    "sources": [
+      "CLRS4",
+      "KNUTH3",
+      "SEDGEWICK4"
+    ],
+    "comparison": {
+      "time": "O(d (n + b))",
+      "memory": "O(n + b)",
+      "stable": "Yes",
+      "adaptive": "No",
+      "keys": "Fixed-width integers"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  },
+  {
+    "id": "timsort",
+    "name": "Timsort",
+    "family": "hybrid comparison",
+    "variant": "Timsort as implemented by CPython's list.sort() and sorted(); Java's Arrays.sort(Object[]) uses a Timsort-derived merge sort.",
+    "summary": "Detects existing ascending and descending runs (reversing descending runs while keeping it stable), extends short runs with binary insertion sort and merges runs with galloping.",
+    "props": {
+      "stable": true,
+      "worst_nlogn": true,
+      "aux": "linear",
+      "needs_random_access": true,
+      "requires_integer_keys": false,
+      "requires_known_range": false,
+      "adaptive": true,
+      "list_variant": false,
+      "library": true,
+      "simplicity": -0.6,
+      "typical_speed": 0.3
+    },
+    "complexity": [
+      {
+        "case": "best",
+        "bound": "O(n)",
+        "assumptions": "Input already ordered (one ascending or descending run)."
+      },
+      {
+        "case": "worst",
+        "bound": "O(n log n)",
+        "assumptions": "Proved by Auger et al. (2018)."
+      }
+    ],
+    "memory": "Up to about n/2 element pointers for merging",
+    "advantages": [
+      "Stable",
+      "Exploits existing runs",
+      "Guaranteed O(n log n)",
+      "Already built into Python and Java (objects)"
+    ],
+    "limitations": [
+      "Complex to implement correctly yourself",
+      "Needs O(n) auxiliary memory in the worst case"
+    ],
+    "tradeoff": "Excellent general-purpose library sort, but too complex to hand-write for most projects.",
+    "sources": [
+      "CPY-LISTSORT",
+      "PY-SORTING",
+      "JAVA-ARRAYS",
+      "AUGER2018"
+    ],
+    "comparison": {
+      "time": "O(n) / O(n log n) / O(n log n)",
+      "memory": "O(n)",
+      "stable": "Yes",
+      "adaptive": "Yes (runs)",
+      "keys": "Any comparable"
+    },
+    "provisional_ratings": "simplicity and typical_speed are provisional developer ratings in [-1, 1] awaiting expert review."
+  }
+]

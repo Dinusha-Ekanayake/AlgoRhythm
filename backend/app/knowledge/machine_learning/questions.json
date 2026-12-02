@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ml_task",
+    "step": "task",
+    "type": "single",
+    "allow_unknown": false,
+    "prompt": "What do you want to predict?",
+    "options": [
+      {
+        "id": "classification",
+        "label": "A category",
+        "description": "Classification: churn yes/no, loan approved, disease present"
+      },
+      {
+        "id": "regression",
+        "label": "A number",
+        "description": "Regression: demand, price, delivery time"
+      },
+      {
+        "id": "unsure",
+        "label": "I am not sure which"
+      }
+    ],
+    "probe": false
+  },
+  {
+    "id": "ml_target_kind",
+    "step": "task",
+    "type": "single",
+    "prompt": "Look at the column you want to predict. What does it contain?",
+    "options": [
+      {
+        "id": "category",
+        "label": "Labels from a fixed set",
+        "description": "e.g. 'paid', 'late', 'defaulted'"
+      },
+      {
+        "id": "number",
+        "label": "Measured quantities",
+        "description": "e.g. 12.5 kg, Rs 3,400, 41 minutes"
+      }
+    ]
+  },
+  {
+    "id": "ml_modality",
+    "step": "data",
+    "type": "single",
+    "prompt": "What kind of data is the input?",
+    "help": "Tabular data has rows (examples) and columns (features), as in a spreadsheet or database table.",
+    "options": [
+      {
+        "id": "tabular",
+        "label": "Tabular"
+      },
+      {
+        "id": "text",
+        "label": "Free text"
+      },
+      {
+        "id": "images",
+        "label": "Images"
+      },
+      {
+        "id": "audio",
+        "label": "Audio"
+      },
+      {
+        "id": "mixed",
+        "label": "A mix of these"
+      }
+    ],
+    "probe": false
+  },
+  {
+    "id": "ml_labels",
+    "step": "data",
+    "type": "single",
+    "prompt": "Do your training examples have the correct answer (label) recorded?",
+    "help": "Supervised learning needs examples whose target value is known.",
+    "options": [
+      {
+        "id": "available",
+        "label": "Yes, for all or nearly all rows"
+      },
+      {
+        "id": "partial",
+        "label": "Only for some rows"
+      },
+      {
+        "id": "unavailable",
+        "label": "No labels"
+      }
+    ]
+  },
+  {
+    "id": "ml_rows",
+    "step": "data",
+    "type": "count",
+    "integer": true,
+    "min": 1,
+    "max": 100000000000,
+    "prompt": "Roughly how many labelled rows do you have?",
+    "unit": "rows",
+    "presets": [
+      {
+        "label": "About 500",
+        "value": 500
+      },
+      {
+        "label": "About 20,000",
+        "value": 20000
+      },
+      {
+        "label": "About 1 million",
+        "value": 1000000
+      }
+    ]
+  },
+  {
+    "id": "ml_features",
+    "step": "data",
+    "type": "count",
+    "integer": true,
+    "min": 1,
+    "max": 100000000,
+    "prompt": "Roughly how many input features (columns) are there?",
+    "unit": "features",
+    "presets": [
+      {
+        "label": "About 10",
+        "value": 10
+      },
+      {
+        "label": "About 200",
+        "value": 200
+      },
+      {
+        "label": "About 50,000",
+        "value": 50000
+      }
+    ]
+  },
+  {
+    "id": "ml_imbalance",
+    "step": "data",
+    "type": "single",
+    "prompt": "Are the classes roughly balanced?",
+    "help": "Imbalanced: one class is much rarer than the others, for example 2% fraud cases.",
+    "options": [
+      {
+        "id": "balanced",
+        "label": "Roughly balanced"
+      },
+      {
+        "id": "imbalanced",
+        "label": "One class is much rarer"
+      }
+    ]
+  },
+  {
+    "id": "ml_feature_types",
+    "step": "features",
+    "type": "single",
+    "prompt": "What types of features do you have?",
+    "options": [
+      {
+        "id": "numerical",
+        "label": "Numerical only"
+      },
+      {
+        "id": "categorical",
+        "label": "Categorical only",
+        "description": "District, product type, payment method"
+      },
+      {
+        "id": "mixed",
+        "label": "A mix of both"
+      }
+    ]
+  },
+  {
+    "id": "ml_missing",
+    "step": "features",
+    "type": "single",
+    "prompt": "Are there missing values in the features?",
+    "options": [
+      {
+        "id": "none",
+        "label": "None"
+      },
+      {
+        "id": "some",
+        "label": "Some"
+      },
+      {
+        "id": "extensive",
+        "label": "Many"
+      }
+    ]
+  },
+  {
+    "id": "ml_sparse",
+    "step": "features",
+    "type": "single",
+    "prompt": "Are most feature values zero (a sparse representation)?",
+    "help": "Typical for one-hot encodings of many categories or word counts.",
+    "options": [
+      {
+        "id": "dense",
+        "label": "No, mostly non-zero (dense)"
+      },
+      {
+        "id": "sparse",
+        "label": "Yes, mostly zeros (sparse)"
+      }
+    ]
+  },
+  {
+    "id": "ml_preprocessing",
+    "step": "preprocessing",
+    "type": "multi",
+    "prompt": "Which preprocessing steps can your pipeline include?",
+    "help": "Preprocessing must be fitted inside cross-validation (for example with a scikit-learn Pipeline) to avoid data leakage.",
+    "options": [
+      {
+        "id": "scale",
+        "label": "Scale numerical features",
+        "description": "StandardScaler"
+      },
+      {
+        "id": "encode",
+        "label": "Encode categorical features",
+        "description": "One-hot or ordinal encoding"
+      },
+      {
+        "id": "impute",
+        "label": "Impute missing values",
+        "description": "Fill with mean, median or a constant"
+      },
+      {
+        "id": "none",
+        "label": "None of these",
+        "exclusive": true
+      }
+    ]
+  },
+  {
+    "id": "ml_interpret",
+    "step": "constraints",
+    "type": "single",
+    "prompt": "How important is it to understand how the model decides?",
+    "options": [
+      {
+        "id": "essential",
+        "label": "Essential",
+        "description": "Regulated decisions, academic explanation"
+      },
+      {
+        "id": "preferred",
+        "label": "Preferred"
+      },
+      {
+        "id": "flexible",
+        "label": "Not important"
+      }
+    ]
+  },
+  {
+    "id": "ml_interpret_kind",
+    "step": "constraints",
+    "type": "single",
+    "prompt": "What kind of understanding do you need?",
+    "options": [
+      {
+        "id": "global",
+        "label": "How the whole model works",
+        "description": "Readable coefficients or rules"
+      },
+      {
+        "id": "local",
+        "label": "Why each individual prediction was made",
+        "description": "Post-hoc explanations are acceptable"
+      }
+    ]
+  },
+  {
+    "id": "ml_budget",
+    "step": "constraints",
+    "type": "single",
+    "prompt": "How much time and compute can you spend on training?",
+    "options": [
+      {
+        "id": "limited",
+        "label": "Limited",
+        "description": "A laptop, minutes per run"
+      },
+      {
+        "id": "moderate",
+        "label": "Moderate"
+      },
+      {
+        "id": "flexible",
+        "label": "Flexible"
+      }
+    ]
+  },
+  {
+    "id": "ml_compute",
+    "step": "constraints",
+    "type": "single",
+    "prompt": "What hardware is available?",
+    "options": [
+      {
+        "id": "cpu",
+        "label": "CPU only"
+      },
+      {
+        "id": "gpu",
+        "label": "A GPU is available"
+      }
+    ]
+  },
+  {
+    "id": "ml_latency",
+    "step": "constraints",
+    "type": "single",
+    "prompt": "How will predictions be made?",
+    "options": [
+      {
+        "id": "low",
+        "label": "One at a time, quickly",
+        "description": "Live app or API responses"
+      },
+      {
+        "id": "batch",
+        "label": "In batches",
+        "description": "Nightly or weekly reports"
+      },
+      {
+        "id": "flexible",
+        "label": "No particular requirement"
+      }
+    ]
+  }
+]

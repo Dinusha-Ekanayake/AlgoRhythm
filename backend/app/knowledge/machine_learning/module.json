@@ -1,0 +1,74 @@
+{
+  "title": "Machine Learning",
+  "description": "Choose candidate methods for a prediction task.",
+  "scope_note": "Supervised classification and regression on tabular data. The output is a shortlist of candidate pipelines to evaluate with cross-validation, never a promise of accuracy. Text, image, audio and unlabelled tasks are recognised but not supported.",
+  "steps": [
+    {
+      "id": "task",
+      "title": "Prediction task",
+      "description": "What you want to predict."
+    },
+    {
+      "id": "data",
+      "title": "Your data",
+      "description": "Data modality, labels and shape are separate questions."
+    },
+    {
+      "id": "features",
+      "title": "Features",
+      "description": "Feature types, missing values and representation."
+    },
+    {
+      "id": "preprocessing",
+      "title": "Preprocessing",
+      "description": "What your pipeline can include."
+    },
+    {
+      "id": "constraints",
+      "title": "Constraints",
+      "description": "Interpretability, budget and deployment."
+    }
+  ],
+  "comparison_columns": [
+    {
+      "key": "interpretability",
+      "label": "Interpretability"
+    },
+    {
+      "key": "training",
+      "label": "Training cost"
+    },
+    {
+      "key": "prediction",
+      "label": "Prediction cost"
+    },
+    {
+      "key": "preprocessing",
+      "label": "Needs"
+    },
+    {
+      "key": "missing",
+      "label": "Missing values"
+    }
+  ],
+  "heuristics": {
+    "rows_small_max": {
+      "value": 1000,
+      "status": "provisional",
+      "source": "ALGORHYTHM-HEURISTIC",
+      "note": "Below this, simpler models with fewer parameters are favoured to limit overfitting."
+    },
+    "rows_medium_min": {
+      "value": 10000,
+      "status": "provisional",
+      "source": "ALGORHYTHM-HEURISTIC",
+      "note": "scikit-learn's documentation states its histogram-based gradient boosting is orders of magnitude faster than the classic version once samples reach tens of thousands, and that kernel SVM fit time is at least quadratic in samples. 10,000 is AlgoRhythm's provisional cut-off."
+    },
+    "rows_large_min": {
+      "value": 100000,
+      "status": "provisional",
+      "source": "ALGORHYTHM-HEURISTIC",
+      "note": "Kernel SVM/SVR training (at least quadratic in samples) is treated as impractical from here."
+    }
+  }
+}
