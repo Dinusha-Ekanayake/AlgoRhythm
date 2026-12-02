@@ -13,10 +13,30 @@ function Test-AlgoRhythm([string]$BaseUrl) {
     } catch { return $false }
 }
 
+# Prefer a chromeless app window (Edge or Chrome --app) so AlgoRhythm shows with its own
+# name and icon; fall back to the default browser.
+function Find-AppBrowser {
+    $candidates = @(
+        "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+        "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+        "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+        "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+    )
+    foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { return $c } }
+    return ''
+}
+$appBrowser = Find-AppBrowser
+
+function Open-AlgoRhythm([string]$Target, [string]$Browser) {
+    if ($Browser) { Start-Process $Browser -ArgumentList "--app=$Target", '--window-size=1280,860' }
+    else { Start-Process $Target }
+}
+
 # Already running (for example, launched twice): just open the page.
 if (Test-AlgoRhythm $url) {
     Write-Host "AlgoRhythm is already running at $url"
-    if (-not $NoBrowser) { Start-Process $url }
+    if (-not $NoBrowser) { Open-AlgoRhythm $url $appBrowser }
     exit 0
 }
 
@@ -39,12 +59,16 @@ if (-not (Test-Path (Join-Path $frontend 'dist\index.html'))) {
 
 # Open the browser once the server answers (polls in the background for up to 30 s).
 if (-not $NoBrowser) {
-    Start-Job -ArgumentList $url -ScriptBlock {
-        param($u)
+    Start-Job -ArgumentList $url, $appBrowser -ScriptBlock {
+        param($u, $b)
         for ($i = 0; $i -lt 60; $i++) {
             try {
                 $r = Invoke-WebRequest -Uri "$u/api/health" -UseBasicParsing -TimeoutSec 1
-                if ($r.StatusCode -eq 200) { Start-Process $u; return }
+                if ($r.StatusCode -eq 200) {
+                    if ($b) { Start-Process $b -ArgumentList "--app=$u", '--window-size=1280,860' }
+                    else { Start-Process $u }
+                    return
+                }
             } catch { Start-Sleep -Milliseconds 500 }
         }
     } | Out-Null

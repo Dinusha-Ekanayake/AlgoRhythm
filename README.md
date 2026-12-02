@@ -36,7 +36,13 @@ cd ../backend
 # open http://127.0.0.1:8765
 ```
 
-On Windows you can simply **double-click `AlgoRhythm.cmd`** in the project folder. It runs `start.ps1`, which installs or builds only what is missing, starts the server and opens the app in your browser. Keep the console window open while you use the app; close it to stop. Launching it again while it is already running just opens the page.
+### Run it like a desktop app (Windows)
+
+1. Once: `powershell -ExecutionPolicy Bypass -File install-shortcuts.ps1`. This adds an **AlgoRhythm** shortcut with the app icon to the Desktop and the Start menu (right-click it there to pin it to Start or the taskbar).
+2. Click **AlgoRhythm**. It installs or builds only what is missing, starts the server in a minimised console and opens AlgoRhythm in its own window (Edge or Chrome app mode, otherwise the default browser).
+3. To stop it, close the minimised **AlgoRhythm** console window. Clicking the shortcut again while it is running just reopens the window.
+
+Double-clicking `AlgoRhythm.cmd` in the project folder does the same thing without a shortcut.
 
 ### Development mode (hot reload)
 
